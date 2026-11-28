@@ -567,7 +567,7 @@ public final class SlimefunItems {
     public static final SlimefunItemStack COMPRESSOR = new SlimefunItemStack("COMPRESSOR", XMaterial.PISTON.parseMaterial());
     public static final SlimefunItemStack PRESSURE_CHAMBER = new SlimefunItemStack("PRESSURE_CHAMBER", Material.GLASS);
     public static final SlimefunItemStack MAGIC_WORKBENCH = new SlimefunItemStack("MAGIC_WORKBENCH", XMaterial.CRAFTING_TABLE.parseMaterial());
-    public static final SlimefunItemStack ORE_WASHER = new SlimefunItemStack("ORE_WASHER", Material.CAULDRON);
+    public static final SlimefunItemStack ORE_WASHER = new SlimefunItemStack("ORE_WASHER", XMaterial.CAULDRON.parseMaterial());
     public static final SlimefunItemStack TABLE_SAW = new SlimefunItemStack("TABLE_SAW", XMaterial.STONECUTTER.parseMaterial());
     public static final SlimefunItemStack JUICER = new SlimefunItemStack("JUICER", Material.GLASS_BOTTLE);
     public static final SlimefunItemStack AUTOMATED_PANNING_MACHINE = new SlimefunItemStack("AUTOMATED_PANNING_MACHINE", Material.BOWL);
@@ -586,8 +586,8 @@ public final class SlimefunItems {
     }
 
     /* Machines */
-    public static final SlimefunItemStack COMPOSTER = new SlimefunItemStack("COMPOSTER", Material.CAULDRON);
-    public static final SlimefunItemStack CRUCIBLE = new SlimefunItemStack("CRUCIBLE", Material.CAULDRON);
+    public static final SlimefunItemStack COMPOSTER = new SlimefunItemStack("COMPOSTER", XMaterial.CAULDRON.parseMaterial());
+    public static final SlimefunItemStack CRUCIBLE = new SlimefunItemStack("CRUCIBLE", XMaterial.CAULDRON.parseMaterial());
     public static final SlimefunItemStack OUTPUT_CHEST = new SlimefunItemStack("OUTPUT_CHEST", Material.CHEST);
     public static final SlimefunItemStack IGNITION_CHAMBER = new SlimefunItemStack("IGNITION_CHAMBER", Material.DROPPER);
     public static final SlimefunItemStack HOLOGRAM_PROJECTOR = new SlimefunItemStack("HOLOGRAM_PROJECTOR", XMaterial.QUARTZ_SLAB.parseMaterial());

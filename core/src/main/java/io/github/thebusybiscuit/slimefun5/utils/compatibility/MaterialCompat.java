@@ -8,6 +8,8 @@ import org.bukkit.inventory.ItemStack;
 
 import com.cryptomorin.xseries.XMaterial;
 
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.packet.PacketReflect;
+
 /**
  * Java-8 universal port: cross-version {@link Material} helpers for APIs added after 1.8.8.
  *
@@ -151,12 +153,19 @@ public final class MaterialCompat {
     }
 
     /**
-     * Reflective {@code Material#isItem()} (1.13+). Returns {@code true} on older servers, where every
-     * material can exist as an item.
+     * Whether {@code material} exists as an item: {@code Material#isItem()} from 1.13; before that, whether the
+     * server can make an item of it at all, because 1.8 to 1.12 have block-only materials ({@code CAULDRON},
+     * {@code BURNING_FURNACE}, the double slabs) that reach a client as an empty slot.
      */
     public static boolean isItem(@Nullable Material material) {
         Object result = ReflectionCompat.invoke(material, "isItem");
-        return result instanceof Boolean ? (Boolean) result : true;
+        if (result instanceof Boolean) {
+            return (Boolean) result;
+        }
+        if (material == null || PacketReflect.asNmsParamType() == null) {
+            return material != null;
+        }
+        return PacketReflect.asNms(new ItemStack(material)) != null;
     }
 
     /**
@@ -210,7 +219,8 @@ public final class MaterialCompat {
      * On 1.13+ this is just {@link Material#isBlock()}. On legacy versions (pre-1.13) some placeable
      * blocks only have an <em>item</em> form whose {@code isBlock()} returns {@code false} - most
      * importantly {@code SKULL_ITEM} (player/mob heads), which Slimefun uses for the vast majority of
-     * its machine blocks. Those are treated as placeable here so head-textured machines can register
+     * its machine blocks, and the cauldron, brewing stand and flower pot items, whose placed forms are
+     * separate block-only materials. Those are treated as placeable here so such machines can register
      * and function on 1.8-1.12 instead of being rejected.
      *
      * @param material
@@ -230,6 +240,9 @@ public final class MaterialCompat {
         // Legacy item-form materials that are nonetheless placeable as blocks.
         switch (material.name()) {
             case "SKULL_ITEM": // player/mob heads (the placed form is SKULL)
+            case "CAULDRON_ITEM":
+            case "BREWING_STAND_ITEM":
+            case "FLOWER_POT_ITEM":
                 return true;
             default:
                 return false;
