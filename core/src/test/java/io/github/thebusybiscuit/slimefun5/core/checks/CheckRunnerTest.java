@@ -102,8 +102,11 @@ class CheckRunnerTest {
         new CheckRunner(Arrays.asList(crashing, other)).runBlocking(Stage.LOW, context(false), ticks -> { });
 
         Assertions.assertEquals(1, findings.count());
-        Assertions.assertEquals("[check:a] a: the check itself crashed: java.lang.IllegalStateException: boom",
-                findings.lines().get(0));
+        String finding = findings.lines().get(0);
+        String message = "[check:a] a: the check itself crashed: java.lang.IllegalStateException: boom";
+        String throwingFrame = " at " + CheckRunnerTest.class.getName() + ".lambda$crashingStepBecomesOneFindingAndRunContinues$";
+        Assertions.assertTrue(finding.startsWith(message + throwingFrame), finding);
+        Assertions.assertTrue(finding.matches(".*\\(CheckRunnerTest\\.java:\\d+\\)$"), finding);
         Assertions.assertEquals(0, thirdStepRuns.get());
         Assertions.assertEquals(1, otherCheckRuns.get());
     }
