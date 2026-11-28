@@ -66,10 +66,12 @@ final class MachinePlacement {
         final DirtyChestMenu menu;
         private final int[] storageSlots;
         private final int[] fillableSlots;
+        private final int[] outputSlots;
 
         PlacedMenu(BlockMenuPreset preset, DirtyChestMenu menu) {
             this.preset = preset;
             this.menu = menu;
+            this.outputSlots = toArray(outputSlots(preset, menu));
             TreeSet<Integer> declared = declaredSlots(preset, menu);
             TreeSet<Integer> storage = new TreeSet<>(declared);
             TreeSet<Integer> fillable = new TreeSet<>(declared);
@@ -104,6 +106,24 @@ final class MachinePlacement {
          */
         int[] fillableSlots() {
             return fillableSlots;
+        }
+
+        /** The slots cargo may take from but never put into: where only the machine itself places items. */
+        int[] outputSlots() {
+            return outputSlots;
+        }
+
+        private static TreeSet<Integer> outputSlots(BlockMenuPreset preset, DirtyChestMenu menu) {
+            TreeSet<Integer> withdraw = slotsFor(preset, menu, ItemTransportFlow.WITHDRAW);
+            withdraw.removeAll(slotsFor(preset, menu, ItemTransportFlow.INSERT));
+            return withdraw;
+        }
+
+        private static TreeSet<Integer> slotsFor(BlockMenuPreset preset, DirtyChestMenu menu, ItemTransportFlow flow) {
+            TreeSet<Integer> slots = new TreeSet<>();
+            addAll(slots, preset.getSlotsAccessedByItemTransport(flow));
+            addAll(slots, preset.getSlotsAccessedByItemTransport(menu, flow, new ItemStack(Material.IRON_INGOT)));
+            return slots;
         }
 
         private static TreeSet<Integer> declaredSlots(BlockMenuPreset preset, DirtyChestMenu menu) {
