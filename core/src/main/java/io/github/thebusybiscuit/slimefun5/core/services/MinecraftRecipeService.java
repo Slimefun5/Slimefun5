@@ -73,9 +73,7 @@ public class MinecraftRecipeService {
      * This method refreshes the {@link RecipeSnapshot} that is used by the {@link MinecraftRecipeService}.
      */
     public void refresh() {
-        // RecipeSnapshot relies on org.bukkit.Keyed (1.12+); on older servers it cannot be built, so the
-        // recipe service is left empty - every getter already tolerates a null snapshot.
-        if (!classExists("org.bukkit.Keyed")) {
+        if (!canSnapshot()) {
             return;
         }
 
@@ -84,6 +82,15 @@ public class MinecraftRecipeService {
         for (Consumer<RecipeSnapshot> subscriber : subscriptions) {
             subscriber.accept(snapshot);
         }
+    }
+
+    /**
+     * Whether this server can have a {@link RecipeSnapshot}: it relies on {@code org.bukkit.Keyed} (1.12+). Before
+     * that the service stays empty, every getter tolerates it, and a subscriber is never called, so a machine that
+     * takes vanilla recipes reads them from {@link org.bukkit.Bukkit#recipeIterator()} itself.
+     */
+    public static boolean canSnapshot() {
+        return classExists("org.bukkit.Keyed");
     }
 
     private static boolean classExists(@Nonnull String name) {
