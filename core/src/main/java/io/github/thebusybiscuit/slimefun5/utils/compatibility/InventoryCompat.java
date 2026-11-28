@@ -31,8 +31,8 @@ public final class InventoryCompat {
      * handle and does <em>not</em> clear the backing NMS slot (fixed by Mojang in 1.11+). Consuming the last
      * item of a live container mirror there silently leaves it in place - an infinite duplication. Cloning the
      * slot, consuming the clone, then re-setting the slot rebuilds the NMS slot and behaves identically on
-     * every version. Use only on real inventories (dispensers, chests, player inventories), never on the
-     * virtual {@code DirtyChestMenu} stacks, which are not mirrors and are unaffected.
+     * every version. A Slimefun menu is a real server inventory too, so {@code DirtyChestMenu#consumeItem}
+     * consumes through here.
      */
     public static void consumeSlot(@Nonnull Inventory inventory, int slot, int amount, boolean replaceConsumables) {
         ItemStack item = inventory.getItem(slot);

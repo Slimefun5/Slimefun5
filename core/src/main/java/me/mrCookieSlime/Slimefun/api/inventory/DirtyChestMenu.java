@@ -18,6 +18,7 @@ import io.github.bakedlibs.dough.inventory.InvUtils;
 import io.github.bakedlibs.dough.items.CustomItemStack;
 import io.github.bakedlibs.dough.items.ItemUtils;
 import io.github.thebusybiscuit.slimefun5.core.services.localization.MenuSlotStamp;
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.InventoryCompat;
 import me.mrCookieSlime.Slimefun.api.item_transport.ItemTransportFlow;
 import io.github.thebusybiscuit.slimefun5.utils.itemstack.ItemStackWrapper;
 
@@ -196,8 +197,9 @@ public class DirtyChestMenu extends ChestMenu {
         consumeItem(slot, amount, false);
     }
 
+    /** Through {@link InventoryCompat#consumeSlot}: a menu is a real server inventory, so its stacks are live mirrors. */
     public void consumeItem(int slot, int amount, boolean replaceConsumables) {
-        ItemUtils.consumeItem(getItemInSlot(slot), amount, replaceConsumables);
+        InventoryCompat.consumeSlot(toInventory(), slot, amount, replaceConsumables);
         markDirty();
     }
 
