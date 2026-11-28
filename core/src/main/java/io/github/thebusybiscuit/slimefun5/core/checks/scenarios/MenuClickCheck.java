@@ -13,6 +13,8 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
+import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItem;
+import io.github.thebusybiscuit.slimefun5.core.attributes.VirtualItemStorage;
 import io.github.thebusybiscuit.slimefun5.core.checks.Check;
 import io.github.thebusybiscuit.slimefun5.core.checks.CheckContext;
 import io.github.thebusybiscuit.slimefun5.core.checks.CheckStep;
@@ -24,6 +26,7 @@ import io.github.thebusybiscuit.slimefun5.core.checks.sandbox.ItemTally;
 import io.github.thebusybiscuit.slimefun5.core.checks.sandbox.Sandbox;
 import io.github.thebusybiscuit.slimefun5.core.checks.sandbox.SandboxPlayer;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
+import me.mrCookieSlime.Slimefun.api.inventory.BlockMenu;
 
 /**
  * Clicks every slot of every machine menu with every click type, once with the machine's storage full and
@@ -205,6 +208,10 @@ public final class MenuClickCheck implements Check {
                 .addAll(sandbox.world().drops());
             for (int slot : storage) {
                 tally.add(placed.menu.getItemInSlot(slot));
+            }
+            SlimefunItem machine = SlimefunItem.getById(placed.preset.getID());
+            if (machine instanceof VirtualItemStorage && placed.menu instanceof BlockMenu) {
+                tally.addAll(((VirtualItemStorage) machine).getVirtuallyStored(((BlockMenu) placed.menu).getLocation()));
             }
             return tally;
         }
