@@ -37,7 +37,7 @@ final class CheckExecution {
             return Math.max(wait, 0);
         } catch (Exception | LinkageError failure) {
             finished = true;
-            context.findings().report(check.name(), check.name(), "the check itself crashed: " + failure);
+            context.findings().report(check.name(), check.name(), "the check itself crashed: " + Crashes.describe(failure));
             return 0;
         } finally {
             context.describe(null);
