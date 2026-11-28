@@ -493,9 +493,11 @@ public abstract class AContainer extends SlimefunItem implements InventoryBlock,
         return null;
     }
 
-    private static boolean needsMoreOfASharedInput(MachineRecipe candidate, MachineRecipe current) {
-        for (ItemStack candidateInput : candidate.getInput()) {
-            for (ItemStack currentInput : current.getInput()) {
+    private boolean needsMoreOfASharedInput(MachineRecipe candidate, MachineRecipe current) {
+        List<ItemStack> currentIngredients = getIngredients(current);
+
+        for (ItemStack candidateInput : getIngredients(candidate)) {
+            for (ItemStack currentInput : currentIngredients) {
                 if (candidateInput.getAmount() > currentInput.getAmount() && SlimefunUtils.isItemSimilar(candidateInput, currentInput, true, false)) {
                     return true;
                 }
@@ -505,8 +507,28 @@ public abstract class AContainer extends SlimefunItem implements InventoryBlock,
         return false;
     }
 
+    /**
+     * The inputs a recipe is compared by when deciding which of two recipes needs more of a shared input.
+     */
+    @Nonnull
+    protected List<ItemStack> getIngredients(@Nonnull MachineRecipe recipe) {
+        return Arrays.asList(recipe.getInput());
+    }
+
     @Nullable
     private RecipeMatch match(Map<Integer, ItemStack> inventory, MachineRecipe recipe) {
+        Map<Integer, Integer> consumption = findConsumption(inventory, recipe);
+        return consumption == null ? null : new RecipeMatch(recipe, consumption);
+    }
+
+    /**
+     * How much to take from each input slot to run the recipe, or null when the slots cannot feed it.
+     *
+     * @param inventory
+     *            the occupied input slots and their stacks
+     */
+    @Nullable
+    protected Map<Integer, Integer> findConsumption(@Nonnull Map<Integer, ItemStack> inventory, @Nonnull MachineRecipe recipe) {
         Map<Integer, Integer> consumption = new HashMap<>();
 
         for (ItemStack input : recipe.getInput()) {
@@ -518,7 +540,7 @@ public abstract class AContainer extends SlimefunItem implements InventoryBlock,
             }
         }
 
-        return consumption.size() == recipe.getInput().length ? new RecipeMatch(recipe, consumption) : null;
+        return consumption.size() == recipe.getInput().length ? consumption : null;
     }
 
     private static final class RecipeMatch {
