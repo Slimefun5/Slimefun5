@@ -17,6 +17,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.HandCompat;
+import me.mrCookieSlime.Slimefun.api.inventory.DirtyChestMenu;
 
 import me.mrCookieSlime.CSCoreLibPlugin.general.Inventory.ChestMenu.AdvancedMenuClickHandler;
 import me.mrCookieSlime.CSCoreLibPlugin.general.Inventory.ChestMenu.MenuClickHandler;
@@ -106,6 +108,11 @@ public class MenuListener implements Listener {
                 return;
             }
 
+            if (menu instanceof DirtyChestMenu && placesIntoOutputSlot(e, (DirtyChestMenu) menu)) {
+                e.setCancelled(true);
+                return;
+            }
+
             if (e.getRawSlot() < e.getInventory().getSize()) {
                 MenuClickHandler handler = menu.getMenuClickHandler(e.getSlot());
 
@@ -118,6 +125,11 @@ public class MenuListener implements Listener {
                 }
             } else {
                 e.setCancelled(!menu.getPlayerInventoryClickHandler().onClick((Player) e.getWhoClicked(), e.getSlot(), e.getCurrentItem(), new ClickAction(e.isRightClick(), e.isShiftClick())));
+
+                if (!e.isCancelled() && menu instanceof DirtyChestMenu && isShiftIntoOutputMenu(e, (DirtyChestMenu) menu)) {
+                    e.setCancelled(true);
+                    shiftIntoInputSlots(e, (DirtyChestMenu) menu);
+                }
             }
         }
     }
@@ -132,7 +144,8 @@ public class MenuListener implements Listener {
     public void onDrag(InventoryDragEvent e) {
         ChestMenu menu = menus.get(e.getWhoClicked().getUniqueId());
 
-        if (menu != null && dragTouchesProtectedSlot(e.getRawSlots(), e.getInventory().getSize(), menu)) {
+        if (menu != null && (dragTouchesProtectedSlot(e.getRawSlots(), e.getInventory().getSize(), menu)
+                || menu instanceof DirtyChestMenu && dragTouchesOutputSlot(e.getRawSlots(), e.getInventory().getSize(), (DirtyChestMenu) menu, e.getOldCursor()))) {
             e.setCancelled(true);
         }
     }
@@ -182,6 +195,91 @@ public class MenuListener implements Listener {
         }
 
         return false;
+    }
+
+    /**
+     * Whether this click would put an item into one of the menu's output-only slots, by cursor, hotbar key or
+     * off-hand key. Taking from such a slot stays allowed.
+     *
+     * @implNote Checked here for every menu rather than in each slot's click handler: a handler is shown only
+     *           the cursor, which is empty during a hotbar swap, and many addon menus give their output slots
+     *           no handler at all.
+     */
+    static boolean placesIntoOutputSlot(InventoryClickEvent e, DirtyChestMenu menu) {
+        if (e.getRawSlot() < 0 || e.getRawSlot() >= e.getInventory().getSize()) {
+            return false;
+        }
+
+        ItemStack placed = itemPlacedBy(e);
+        return placed != null && contains(menu.getOutputOnlySlots(placed), e.getSlot());
+    }
+
+    /** What the click would put into the clicked slot, or null when it would only take from it. */
+    private static ItemStack itemPlacedBy(InventoryClickEvent e) {
+        switch (e.getAction()) {
+            case PLACE_ALL:
+            case PLACE_SOME:
+            case PLACE_ONE:
+            case SWAP_WITH_CURSOR:
+                return presentOrNull(e.getCursor());
+            case HOTBAR_SWAP:
+            case HOTBAR_MOVE_AND_READD:
+                return presentOrNull(swappedIn(e));
+            default:
+                return null;
+        }
+    }
+
+    /** @implNote A hotbar button of -1 is the off-hand key (1.16+). */
+    private static ItemStack swappedIn(InventoryClickEvent e) {
+        int button = e.getHotbarButton();
+        return button >= 0 ? e.getWhoClicked().getInventory().getItem(button) : HandCompat.getOffHand(e.getWhoClicked().getInventory());
+    }
+
+    /** Whether this is a shift-click from the player's inventory into a menu that has output-only slots. */
+    static boolean isShiftIntoOutputMenu(InventoryClickEvent e, DirtyChestMenu menu) {
+        ItemStack moving = presentOrNull(e.getCurrentItem());
+        return e.getAction() == InventoryAction.MOVE_TO_OTHER_INVENTORY && moving != null && menu.getOutputOnlySlots(moving).length > 0;
+    }
+
+    /**
+     * Moves the shift-clicked stack into the slots cargo would fill, as a cargo node would, and leaves the rest
+     * where it was. Vanilla would fill the first empty slot, which can be an output slot.
+     */
+    private static void shiftIntoInputSlots(InventoryClickEvent e, DirtyChestMenu menu) {
+        ItemStack moving = e.getCurrentItem().clone();
+        int[] inputs = menu.getInputSlots(moving);
+        e.setCurrentItem(inputs.length == 0 ? moving : menu.pushItem(moving, inputs));
+    }
+
+    static boolean dragTouchesOutputSlot(Iterable<Integer> rawSlots, int topSize, DirtyChestMenu menu, ItemStack dragged) {
+        ItemStack item = presentOrNull(dragged);
+        if (item == null) {
+            return false;
+        }
+
+        int[] outputs = menu.getOutputOnlySlots(item);
+        for (int rawSlot : rawSlots) {
+            if (rawSlot < topSize && contains(outputs, rawSlot)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static boolean contains(int[] slots, int slot) {
+        for (int candidate : slots) {
+            if (candidate == slot) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static ItemStack presentOrNull(ItemStack item) {
+        return item == null || item.getType() == Material.AIR || item.getAmount() <= 0 ? null : item;
     }
 
 }

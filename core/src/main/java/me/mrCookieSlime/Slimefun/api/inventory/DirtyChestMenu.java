@@ -1,6 +1,8 @@
 package me.mrCookieSlime.Slimefun.api.inventory;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -16,6 +18,7 @@ import io.github.bakedlibs.dough.inventory.InvUtils;
 import io.github.bakedlibs.dough.items.CustomItemStack;
 import io.github.bakedlibs.dough.items.ItemUtils;
 import io.github.thebusybiscuit.slimefun5.core.services.localization.MenuSlotStamp;
+import me.mrCookieSlime.Slimefun.api.item_transport.ItemTransportFlow;
 import io.github.thebusybiscuit.slimefun5.utils.itemstack.ItemStackWrapper;
 
 import me.mrCookieSlime.CSCoreLibPlugin.general.Inventory.ChestMenu;
@@ -71,6 +74,38 @@ public class DirtyChestMenu extends ChestMenu {
 
     public boolean canOpen(Block b, Player p) {
         return preset.canOpen(b, p);
+    }
+
+    /**
+     * The slots cargo may take {@code item} from but never put it into, which only the machine itself fills.
+     * A player may take from them and never place into them.
+     */
+    @Nonnull
+    public int[] getOutputOnlySlots(@Nonnull ItemStack item) {
+        Set<Integer> outputs = transportSlots(ItemTransportFlow.WITHDRAW, item);
+        outputs.removeAll(transportSlots(ItemTransportFlow.INSERT, item));
+        return outputs.stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    /** The slots cargo may put {@code item} into, in the order cargo fills them. */
+    @Nonnull
+    public int[] getInputSlots(@Nonnull ItemStack item) {
+        return transportSlots(ItemTransportFlow.INSERT, item).stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    private Set<Integer> transportSlots(ItemTransportFlow flow, ItemStack item) {
+        Set<Integer> slots = new LinkedHashSet<>();
+        addAll(slots, preset.getSlotsAccessedByItemTransport(this, flow, item));
+        addAll(slots, preset.getSlotsAccessedByItemTransport(flow));
+        return slots;
+    }
+
+    private static void addAll(Set<Integer> slots, @Nullable int[] declared) {
+        if (declared != null) {
+            for (int slot : declared) {
+                slots.add(slot);
+            }
+        }
     }
 
     @Override
