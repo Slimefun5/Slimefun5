@@ -282,6 +282,7 @@ public class Slimefun extends JavaPlugin implements SlimefunAddon {
         checkRegistry.register(new io.github.thebusybiscuit.slimefun5.core.checks.scenarios.MenuTitleCheck());
         checkRegistry.register(new io.github.thebusybiscuit.slimefun5.core.checks.scenarios.MenuClickCheck());
         checkRegistry.register(new io.github.thebusybiscuit.slimefun5.core.checks.scenarios.OutputSlotCheck());
+        checkRegistry.register(new io.github.thebusybiscuit.slimefun5.core.checks.scenarios.MachineClockCheck());
         checkRegistry.register(new io.github.thebusybiscuit.slimefun5.core.checks.scenarios.HiddenLoreCheck());
         checkRegistry.register(new io.github.thebusybiscuit.slimefun5.core.checks.scenarios.VanillaContainerCheck());
         checkRegistry.register(new io.github.thebusybiscuit.slimefun5.core.checks.scenarios.ItemPacketCheck());
