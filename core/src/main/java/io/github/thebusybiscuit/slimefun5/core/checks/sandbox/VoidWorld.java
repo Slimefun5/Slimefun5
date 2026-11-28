@@ -6,6 +6,7 @@ import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
@@ -66,11 +67,29 @@ public final class VoidWorld implements AutoCloseable {
     private final List<String> closeFailures = new ArrayList<>();
     private boolean closed;
     private boolean unloaded;
+    private final boolean inMemory;
 
-    private VoidWorld(World world, List<File> folders, Guard guard) {
+    private VoidWorld(World world, List<File> folders, Guard guard, boolean inMemory) {
         this.world = world;
         this.folders = folders;
         this.guard = guard;
+        this.inMemory = inMemory;
+    }
+
+    /**
+     * The version harness's form of the world: its server answers {@code createWorld} with an in-memory sandbox
+     * world, so there is no folder to mark or delete, no real player to keep out and nothing to unload; the world
+     * lives as long as the harness's server does. Main thread only, and only from {@link Sandbox#openVoidWorld()}.
+     */
+    @Nonnull
+    static VoidWorld createInMemory() {
+        World world = newCreator().createWorld();
+        if (world == null) {
+            throw new IllegalStateException("The server did not create the world " + NAME);
+        }
+        MADE_BY_CHECKS.add(world.getUID());
+        BlockStorage.getOrCreate(world);
+        return new VoidWorld(world, Collections.<File>emptyList(), null, true);
     }
 
     /**
@@ -104,7 +123,7 @@ public final class VoidWorld implements AutoCloseable {
             MADE_BY_CHECKS.add(world.getUID());
             markRealFolder(world, folders);
             settle(world);
-            return new VoidWorld(world, folders, guard);
+            return new VoidWorld(world, folders, guard, false);
         } catch (RuntimeException | LinkageError failure) {
             if (discardFailedCreation(folders)) {
                 HandlerList.unregisterAll(guard);
@@ -142,6 +161,10 @@ public final class VoidWorld implements AutoCloseable {
             return;
         }
         closed = true;
+        if (inMemory) {
+            attempt("ticker", () -> Slimefun.getTickerTask().forgetWorld(world));
+            return;
+        }
         attempt("players", this::moveRealPlayersOut);
         attempt("ticker", () -> Slimefun.getTickerTask().forgetWorld(world));
         unloaded = attempt("unload", this::unload);

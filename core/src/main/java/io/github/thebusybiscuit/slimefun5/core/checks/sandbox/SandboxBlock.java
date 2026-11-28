@@ -11,12 +11,15 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.metadata.MetadataValue;
 import org.bukkit.plugin.Plugin;
 
 /**
  * One block of a {@link SandboxWorld}: a real {@link Material} and, from 1.13, real block data from the
- * server's own factory. There is no tile entity, so a block state is never a container.
+ * server's own factory. A vanilla container's state is that version's own container interface, holding one real
+ * server inventory that stays with the block, as a tile entity's does.
  */
 final class SandboxBlock {
 
@@ -30,6 +33,10 @@ final class SandboxBlock {
     /** {@code BlockData}, which the 1.8 API core compiles against does not have. */
     private Object blockData;
     private Block block;
+    private Inventory containerInventory;
+    private String customName;
+    /** A container's {@code PersistentDataContainer} (1.14+), kept with the block as a tile entity keeps it. */
+    private Object persistentData;
 
     private SandboxBlock(SandboxWorld world, int x, int y, int z) {
         this.world = world;
@@ -103,6 +110,11 @@ final class SandboxBlock {
         }
 
         void setType(Material material, boolean applyPhysics) {
+            if (material != type) {
+                containerInventory = null;
+                customName = null;
+                persistentData = null;
+            }
             type = material;
             data = 0;
             blockData = null;
@@ -158,7 +170,12 @@ final class SandboxBlock {
         }
 
         BlockState getState() {
-            return ProxyFacade.create(BlockState.class, new StateBacking(type), world.gaps());
+            Class<? extends BlockState> container = ContainerStates.stateType(type);
+            Class<? extends BlockState> api = container == null ? BlockState.class : container;
+            StateBacking backing = new StateBacking(type);
+            BlockState state = ProxyFacade.create(api, backing, world.gaps());
+            backing.state = state;
+            return state;
         }
 
         BlockState getState(boolean useSnapshot) {
@@ -211,10 +228,14 @@ final class SandboxBlock {
         }
     }
 
-    /** A snapshot: it keeps the type the block had when the state was taken, as Bukkit's states do. */
+    /**
+     * A snapshot: it keeps the type the block had when the state was taken, as Bukkit's states do. A container's
+     * inventory is the block's own, not a copy, so every state of one block sees the same items.
+     */
     final class StateBacking {
 
         private final Material snapshotType;
+        private BlockState state;
 
         StateBacking(Material snapshotType) {
             this.snapshotType = snapshotType;
@@ -266,6 +287,32 @@ final class SandboxBlock {
 
         boolean update(boolean force, boolean applyPhysics) {
             return true;
+        }
+
+        Inventory getInventory() {
+            if (containerInventory == null) {
+                containerInventory = Bukkit.createInventory((InventoryHolder) state, ContainerStates.inventoryType(snapshotType));
+            }
+            return containerInventory;
+        }
+
+        Inventory getSnapshotInventory() {
+            return getInventory();
+        }
+
+        String getCustomName() {
+            return customName;
+        }
+
+        void setCustomName(String name) {
+            customName = name;
+        }
+
+        Object getPersistentDataContainer() {
+            if (persistentData == null) {
+                persistentData = PersistentData.newContainer();
+            }
+            return persistentData;
         }
     }
 }

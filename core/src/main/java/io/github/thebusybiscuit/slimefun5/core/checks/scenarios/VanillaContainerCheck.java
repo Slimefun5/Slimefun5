@@ -45,10 +45,10 @@ import me.mrCookieSlime.Slimefun.api.BlockStorage;
  * never a raw id, never an unfilled placeholder, and always the title core resolves for that viewer.
  *
  * @implNote Creating the world, and unloading and deleting it, are each one step that takes far longer than the
- *           5 ms a sliced live step is given (seconds the first time); no other step of the run does. The harness
- *           has no running server to create a real world in, so there the check records a skip. The inventory
- *           is opened directly rather than by a right-click, so a machine that handles the click itself is
- *           checked as vanilla shows it.
+ *           5 ms a sliced live step is given (seconds the first time); no other step of the run does. In the
+ *           version harness the world is a sandbox world whose containers are simulated. The inventory is opened
+ *           directly rather than by a right-click, so a machine that handles the click itself is checked as
+ *           vanilla shows it.
  */
 public final class VanillaContainerCheck implements Check {
 
@@ -83,10 +83,6 @@ public final class VanillaContainerCheck implements Check {
         StepQueue steps = new StepQueue();
         List<SlimefunItem> machines = vanillaContainerMachines();
         if (machines.isEmpty()) {
-            return steps;
-        }
-        if (!context.live()) {
-            context.findings().recordSkipped(NAME, "a real world can only be created on a running server");
             return steps;
         }
         new Run(context, machines).planInto(steps);

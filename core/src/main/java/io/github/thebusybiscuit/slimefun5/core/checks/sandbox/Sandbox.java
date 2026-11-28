@@ -273,7 +273,7 @@ public final class Sandbox implements AutoCloseable {
         }
         voidWorldRouted = true;
         try {
-            voidWorld = VoidWorld.create();
+            voidWorld = live ? VoidWorld.create() : VoidWorld.createInMemory();
         } catch (RuntimeException | LinkageError failure) {
             voidWorldRouted = Bukkit.getWorld(VoidWorld.NAME) != null;
             throw failure;

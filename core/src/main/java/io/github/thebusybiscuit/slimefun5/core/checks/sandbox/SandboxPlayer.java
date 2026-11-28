@@ -206,6 +206,11 @@ public final class SandboxPlayer {
             return name;
         }
 
+        /** A player has no custom name unless a plugin gives one; nothing gives a sandbox player one. */
+        String getCustomName() {
+            return null;
+        }
+
         UUID getUniqueId() {
             return uniqueId;
         }

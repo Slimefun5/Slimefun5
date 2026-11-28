@@ -76,18 +76,17 @@ class VanillaContainerCheckTest {
         Assertions.assertEquals(Arrays.asList("VANILLA_CHECK_FURNACE", "VANILLA_CHECK_HOPPER"), checked);
     }
 
+    /** The steps themselves open windows, which MockBukkit cannot do against the 1.8 API; the harness runs them. */
     @Test
-    void harnessRunRecordsASkipAndMakesNoWorld() {
+    void harnessRunPlansTheCheckInsteadOfSkippingIt() {
         register("VANILLA_CHECK_FURNACE", Material.FURNACE);
         Findings findings = new Findings(line -> {});
 
         Iterator<CheckStep> steps = new VanillaContainerCheck().steps(new CheckContext(findings, Stage.HIGH, false));
 
-        Assertions.assertFalse(steps.hasNext());
-
-        Assertions.assertEquals(0, findings.count(), () -> "a skip must not be a problem: " + findings.lines());
-        Assertions.assertTrue(findings.lines().contains("[check:vanilla-container] skipped: a real world can only be created on a running server"), () -> findings.lines().toString());
-        Assertions.assertNull(Bukkit.getWorld(VoidWorld.NAME));
+        Assertions.assertTrue(steps.hasNext());
+        Assertions.assertTrue(findings.lines().isEmpty(), () -> findings.lines().toString());
+        Assertions.assertNull(Bukkit.getWorld(VoidWorld.NAME), "planning creates no world; the first step does");
     }
 
     private void register(String id, Material type) {
