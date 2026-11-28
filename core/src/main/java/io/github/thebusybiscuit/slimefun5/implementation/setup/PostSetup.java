@@ -98,15 +98,15 @@ public final class PostSetup {
     }
 
     /**
-     * Reports, per addon, how many of its items land in Misc because nothing said where they belong.
+     * Reports, per addon, which of its items land in Misc because nothing said where they belong.
      *
-     * @implNote Summarised per addon rather than logged per item: a large addon would otherwise print
-     *           hundreds of lines. Items are still shown in the guide either way, so this is advice, not
-     *           an error. An addon fixes it with {@code SlimefunItem#setGuideType} or by giving its item
+     * @implNote One line per addon that names its items, rather than a line per item: a large addon would
+     *           otherwise print hundreds of lines. Items are still shown in the guide either way, so this is
+     *           advice, not an error. An addon fixes it with {@code SlimefunItem#setGuideType} or by giving its item
      *           group a category; the classifier already handles the obvious cases (armor, machines).
      */
     private static void lintUncategorizedItems() {
-        Map<String, Integer> uncategorized = new java.util.TreeMap<>();
+        Map<String, List<String>> uncategorized = new java.util.TreeMap<>();
 
         for (SlimefunItem item : Slimefun.getRegistry().getEnabledSlimefunItems()) {
             try {
@@ -115,17 +115,18 @@ public final class PostSetup {
                 }
 
                 if (ItemTypeClassifier.classify(item) == null) {
-                    uncategorized.merge(item.getAddon().getName(), 1, Integer::sum);
+                    uncategorized.computeIfAbsent(item.getAddon().getName(), name -> new ArrayList<>()).add(item.getId());
                 }
             } catch (Exception | LinkageError ignored) {
                 // A broken item must not stop the boot lint.
             }
         }
 
-        for (Map.Entry<String, Integer> entry : uncategorized.entrySet()) {
+        for (Map.Entry<String, List<String>> entry : uncategorized.entrySet()) {
+            List<String> ids = entry.getValue();
             Slimefun.logger().log(Level.WARNING,
-                "[Guide] {0} of {1}''s items have no guide category and fall back to Misc. Set one with SlimefunItem#setGuideType or on their item group.",
-                new Object[] { entry.getValue(), entry.getKey() });
+                "[Guide] {0} of {1}''s items have no guide category and fall back to Misc: {2}. Set one with SlimefunItem#setGuideType or on their item group.",
+                new Object[] { ids.size(), entry.getKey(), String.join(", ", ids) });
         }
     }
 
