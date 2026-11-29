@@ -1,8 +1,13 @@
 package io.github.thebusybiscuit.slimefun5.core.machines;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -12,12 +17,18 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 
 import com.cryptomorin.xseries.XMaterial;
 
+import io.github.thebusybiscuit.slimefun5.api.MinecraftVersion;
 import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
 import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
+import io.github.thebusybiscuit.slimefun5.core.multiblocks.MultiBlockMachine;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
+import io.github.thebusybiscuit.slimefun5.implementation.items.electric.machines.AutoDrier;
 import io.github.thebusybiscuit.slimefun5.libraries.keys.NamespacedKey;
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.DataValues;
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.LegacyDataValueStack;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.MaterialCompat;
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.SimulatedVersion;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.StandIns;
 
 import me.mrCookieSlime.Slimefun.Objects.SlimefunItem.abstractItems.AContainer;
@@ -95,6 +106,15 @@ class VersionItemFormsTest {
     }
 
     @Test
+    void aGeneratorTakesNoDuplicateFuel() {
+        AGenerator generator = generator("DUPLICATE_FUEL");
+        generator.registerFuel(new MachineFuel(2, new ItemStack(Material.OAK_DOOR)));
+        generator.registerFuel(new MachineFuel(2, new ItemStack(Material.OAK_DOOR)));
+
+        Assertions.assertEquals(1, generator.getFuelTypes().size());
+    }
+
+    @Test
     void anItemMaterialIsKeptAsItIs() {
         AContainer machine = machine("ITEM_KEPT");
         ItemStack input = new ItemStack(Material.OAK_DOOR, 2);
@@ -110,6 +130,77 @@ class VersionItemFormsTest {
         machine.registerRecipe(1, input, new ItemStack(Material.IRON_BLOCK));
 
         Assertions.assertSame(input, machine.getMachineRecipes().get(0).getInput()[0]);
+    }
+
+    @Test
+    void aClonedStandInIsStillAStandIn() {
+        ItemStack clone = StandIns.of(XMaterial.SWEET_BERRIES, 3).clone();
+
+        Assertions.assertTrue(MaterialCompat.isStandIn(clone));
+        Assertions.assertEquals(3, clone.getAmount());
+    }
+
+    @Test
+    void aFuelListTakesNoStandInAndNoDuplicate() {
+        List<MachineFuel> fuels = new ArrayList<>();
+        VersionItemForms.addFuel(fuels, new MachineFuel(8, new ItemStack(Material.COAL)));
+        VersionItemForms.addFuel(fuels, new MachineFuel(4, new ItemStack(Material.COAL)));
+        VersionItemForms.addFuel(fuels, new MachineFuel(70, StandIns.of(XMaterial.DRIED_KELP_BLOCK, 1)));
+        VersionItemForms.addFuel(fuels, new MachineFuel(80, new ItemStack(Material.COAL_BLOCK)));
+
+        Assertions.assertEquals(2, fuels.size());
+        Assertions.assertEquals(16, fuels.get(0).getTicks());
+        Assertions.assertEquals(Material.COAL_BLOCK, fuels.get(1).getInput().getType());
+    }
+
+    @Test
+    void aWildcardFuelAndItsVariantAreOneFuelBelow113() throws ReflectiveOperationException {
+        SimulatedVersion.set(MinecraftVersion.MINECRAFT_1_8);
+        List<MachineFuel> fuels = new ArrayList<>();
+        VersionItemForms.addFuel(fuels, new MachineFuel(2, new LegacyDataValueStack(Material.OAK_DOOR, DataValues.ANY, 1)));
+        VersionItemForms.addFuel(fuels, new MachineFuel(2, new LegacyDataValueStack(Material.OAK_DOOR, 0, 1)));
+
+        Assertions.assertEquals(1, fuels.size());
+    }
+
+    @Test
+    void aMultiblockRecipeWithAStandInIsNeitherRegisteredNorShown() {
+        MultiBlockMachine machine = multiblock("STAND_IN_MULTIBLOCK", StandIns.of(XMaterial.BLACKSTONE, 1), new ItemStack(Material.GRAVEL), new ItemStack(Material.COBBLESTONE), new ItemStack(Material.GRAVEL));
+        machine.addRecipe(new ItemStack[] { StandIns.of(XMaterial.NETHERITE_INGOT, 1) }, new ItemStack(Material.DIAMOND));
+        machine.load();
+
+        Assertions.assertEquals(2, machine.getRecipes().size());
+        Assertions.assertEquals(Material.COBBLESTONE, machine.getRecipes().get(0)[0].getType());
+        Assertions.assertEquals(2, machine.getDisplayRecipes().size());
+        Assertions.assertEquals(Material.COBBLESTONE, machine.getDisplayRecipes().get(0).getType());
+    }
+
+    @Test
+    void aMultiblockRecipeDoesNotRewriteTheCraftedItemsRecipe() {
+        MultiBlockMachine machine = multiblock("RECIPE_COPY_MULTIBLOCK");
+        ItemStack[] itemRecipe = { new ItemStack(Material.IRON_INGOT), null };
+        machine.addRecipe(itemRecipe, new ItemStack(Material.IRON_BLOCK));
+
+        Assertions.assertEquals(2, machine.getRecipes().size());
+        Assertions.assertNotSame(itemRecipe, machine.getRecipes().get(0));
+    }
+
+    @Test
+    void theAutoDrierShowsOnlyItsRegisteredRecipes() {
+        AutoDrier drier = new AutoDrier(itemGroup("AUTO_DRIER_PROBE"), new SlimefunItemStack("AUTO_DRIER_PROBE", Material.IRON_BLOCK), RecipeType.NULL, new ItemStack[9]);
+        drier.setCapacity(100).setEnergyConsumption(1).setProcessingSpeed(1);
+        drier.register(Slimefun.instance());
+
+        Assertions.assertEquals(2 * drier.getMachineRecipes().size(), drier.getDisplayRecipes().size());
+        Assertions.assertSame(drier.getMachineRecipes().get(0).getInput()[0], drier.getDisplayRecipes().get(0));
+    }
+
+    private static MultiBlockMachine multiblock(String id, ItemStack... displayRecipes) {
+        return new MultiBlockMachine(itemGroup(id), new SlimefunItemStack(id, Material.IRON_BLOCK), new ItemStack[9], displayRecipes, BlockFace.SELF) {
+
+            @Override
+            public void onInteract(Player p, Block b) {}
+        };
     }
 
     private static ItemGroup itemGroup(String id) {

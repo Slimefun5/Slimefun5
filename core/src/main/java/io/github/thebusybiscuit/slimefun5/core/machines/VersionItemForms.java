@@ -1,5 +1,6 @@
 package io.github.thebusybiscuit.slimefun5.core.machines;
 
+import java.util.Collection;
 import java.util.Optional;
 
 import javax.annotation.Nonnull;
@@ -9,15 +10,17 @@ import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
+import io.github.thebusybiscuit.slimefun5.utils.SlimefunUtils;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.MaterialCompat;
 
 import me.mrCookieSlime.Slimefun.Objects.SlimefunItem.abstractItems.MachineFuel;
 import me.mrCookieSlime.Slimefun.Objects.SlimefunItem.abstractItems.MachineRecipe;
 
 /**
- * The form a {@link MachineRecipe} or {@link MachineFuel} takes on the running version. Every machine recipe and
- * generator fuel is registered through here: a block-only material becomes the material its item has on this
- * version, and one whose input or output does not exist as an item on this version is not registered.
+ * The form a recipe or {@link MachineFuel} takes on the running version. Every machine and multiblock recipe and
+ * every generator, android and miner fuel is registered through here: a block-only material becomes the material
+ * its item has on this version, and one whose input or output does not exist as an item on this version is not
+ * registered.
  */
 public final class VersionItemForms {
 
@@ -27,7 +30,42 @@ public final class VersionItemForms {
      * Puts each of {@code recipe}'s stacks in its item form, and says whether the recipe can run on this version.
      */
     public static boolean resolve(@Nonnull MachineRecipe recipe) {
-        return resolve(recipe.getInput()) && resolve(recipe.getOutput());
+        return resolveStacks(recipe.getInput()) && resolveStacks(recipe.getOutput());
+    }
+
+    /**
+     * Puts each stack of every group in its item form, and says whether the recipe they make can run on this
+     * version. The arrays are changed in place.
+     */
+    public static boolean resolve(@Nonnull ItemStack[]... stackGroups) {
+        for (ItemStack[] stacks : stackGroups) {
+            if (!resolveStacks(stacks)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Adds {@code fuel} to {@code fuels} as it runs on this version, unless it cannot run or its input is already a
+     * registered fuel.
+     *
+     * @implNote Below 1.13 a tag lists a block and its item ({@code WOODEN_DOOR} and {@code WOOD_DOOR}), which become
+     *           one item here, so the second would be a duplicate fuel.
+     */
+    public static void addFuel(@Nonnull Collection<MachineFuel> fuels, @Nonnull MachineFuel fuel) {
+        of(fuel).filter(resolved -> !isRegistered(fuels, resolved)).ifPresent(fuels::add);
+    }
+
+    private static boolean isRegistered(@Nonnull Collection<MachineFuel> fuels, @Nonnull MachineFuel fuel) {
+        for (MachineFuel registered : fuels) {
+            if (SlimefunUtils.isItemSimilar(fuel.getInput(), registered.getInput(), true, false)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -47,7 +85,7 @@ public final class VersionItemForms {
         return Optional.of(new MachineFuel(fuel.getTicks() / 2, input, output));
     }
 
-    private static boolean resolve(@Nonnull ItemStack[] stacks) {
+    private static boolean resolveStacks(@Nonnull ItemStack[] stacks) {
         for (int i = 0; i < stacks.length; i++) {
             if (stacks[i] != null) {
                 ItemStack form = itemForm(stacks[i]);

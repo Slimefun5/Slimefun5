@@ -92,7 +92,7 @@ public abstract class AbstractEnergyProvider extends SlimefunItem implements Inv
 
     public void registerFuel(@Nonnull MachineFuel fuel) {
         Validate.notNull(fuel, "Machine Fuel cannot be null!");
-        VersionItemForms.of(fuel).ifPresent(fuelTypes::add);
+        VersionItemForms.addFuel(fuelTypes, fuel);
     }
 
     @Nonnull

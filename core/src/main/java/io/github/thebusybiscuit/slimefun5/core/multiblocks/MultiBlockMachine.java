@@ -41,6 +41,7 @@ import io.github.thebusybiscuit.slimefun5.core.attributes.NotPlaceable;
 import io.github.thebusybiscuit.slimefun5.core.attributes.RecipeDisplayItem;
 import io.github.thebusybiscuit.slimefun5.core.handlers.ItemUseHandler;
 import io.github.thebusybiscuit.slimefun5.core.handlers.MultiBlockInteractionHandler;
+import io.github.thebusybiscuit.slimefun5.core.machines.VersionItemForms;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.integrations.Protections;
 import io.github.thebusybiscuit.slimefun5.implementation.items.blocks.OutputChest;
@@ -98,11 +99,22 @@ public abstract class MultiBlockMachine extends SlimefunItem implements NotPlace
         return multiblock;
     }
 
+    /**
+     * Registers a recipe in the form it takes on the running version, or not at all when it cannot run there.
+     *
+     * @implNote The input is copied: it is usually the recipe array of the {@link SlimefunItem} being crafted,
+     *           which {@link VersionItemForms} must not rewrite.
+     */
     public void addRecipe(ItemStack[] input, ItemStack output) {
         Validate.notNull(output, "Recipes must have an Output!");
 
-        recipes.add(input);
-        recipes.add(new ItemStack[] { output });
+        ItemStack[] versionInput = input.clone();
+        ItemStack[] versionOutput = { output };
+
+        if (VersionItemForms.resolve(versionInput, versionOutput)) {
+            recipes.add(versionInput);
+            recipes.add(versionOutput);
+        }
     }
 
     @Override
@@ -145,21 +157,30 @@ public abstract class MultiBlockMachine extends SlimefunItem implements NotPlace
 
         Preconditions.checkArgument(displayRecipes.size() % 2 == 0, "This MultiBlockMachine's display recipes were illegally modified!");
 
+        List<ItemStack> versionDisplayRecipes = new ArrayList<>(displayRecipes.size());
+
         for (int i = 0; i < displayRecipes.size(); i += 2) {
-            ItemStack inputStack = displayRecipes.get(i);
-            ItemStack outputStack = null;
-            if (displayRecipes.size() >= i + 2) {
-                outputStack = displayRecipes.get(i + 1);
+            ItemStack[] input = { displayRecipes.get(i) };
+            ItemStack[] output = { displayRecipes.get(i + 1) };
+
+            if (!VersionItemForms.resolve(input, output)) {
+                continue;
             }
 
-            SlimefunItem inputItem = SlimefunItem.getByItem(inputStack);
-            SlimefunItem outputItem = SlimefunItem.getByItem(outputStack);
+            versionDisplayRecipes.add(input[0]);
+            versionDisplayRecipes.add(output[0]);
+
+            SlimefunItem inputItem = SlimefunItem.getByItem(input[0]);
+            SlimefunItem outputItem = SlimefunItem.getByItem(output[0]);
             // If the input/output is not a Slimefun item or it's not disabled then it's valid.
             if ((inputItem == null || !inputItem.isDisabled()) && (outputItem == null || !outputItem.isDisabled())) {
-                recipes.add(new ItemStack[] { inputStack });
-                recipes.add(new ItemStack[] { outputStack });
+                recipes.add(input);
+                recipes.add(output);
             }
         }
+
+        displayRecipes.clear();
+        displayRecipes.addAll(versionDisplayRecipes);
     }
 
     protected @Nonnull MultiBlockInteractionHandler getInteractionHandler() {

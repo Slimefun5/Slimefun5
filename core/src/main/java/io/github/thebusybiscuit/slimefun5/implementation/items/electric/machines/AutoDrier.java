@@ -33,8 +33,6 @@ import io.github.thebusybiscuit.slimefun5.utils.compatibility.MaterialCompat;
  */
 public class AutoDrier extends AContainer implements RecipeDisplayItem, NotHopperable {
 
-    private List<ItemStack> recipeList;
-
     @ParametersAreNonnullByDefault
     public AutoDrier(ItemGroup itemGroup, SlimefunItemStack item, RecipeType recipeType, ItemStack[] recipe) {
         super(itemGroup, item, recipeType, recipe);
@@ -42,7 +40,7 @@ public class AutoDrier extends AContainer implements RecipeDisplayItem, NotHoppe
 
     @Override
     protected void registerDefaultRecipes() {
-        recipeList = new ArrayList<>();
+        List<ItemStack> recipeList = new ArrayList<>();
         recipeList.add(new ItemStack(Material.ROTTEN_FLESH));
         recipeList.add(new ItemStack(Material.LEATHER));
 
@@ -109,11 +107,6 @@ public class AutoDrier extends AContainer implements RecipeDisplayItem, NotHoppe
     @Override
     public ItemStack getProgressBar() {
         return new ItemStack(Material.FLINT_AND_STEEL);
-    }
-
-    @Override
-    public List<ItemStack> getDisplayRecipes() {
-        return recipeList;
     }
 
     @Override

@@ -30,9 +30,9 @@ public class AdvancedIndustrialMiner extends IndustrialMiner {
 
     @Override
     protected void registerDefaultFuelTypes() {
-        fuelTypes.add(new MachineFuel(48, new ItemStack(Material.LAVA_BUCKET)));
-        fuelTypes.add(new MachineFuel(64, SlimefunItems.OIL_BUCKET));
-        fuelTypes.add(new MachineFuel(128, SlimefunItems.FUEL_BUCKET));
+        registerFuel(new MachineFuel(48, new ItemStack(Material.LAVA_BUCKET)));
+        registerFuel(new MachineFuel(64, SlimefunItems.OIL_BUCKET));
+        registerFuel(new MachineFuel(128, SlimefunItems.FUEL_BUCKET));
     }
 
 }

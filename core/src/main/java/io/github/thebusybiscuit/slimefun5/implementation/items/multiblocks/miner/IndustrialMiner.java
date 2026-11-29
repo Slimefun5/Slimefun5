@@ -14,6 +14,7 @@ import org.apache.commons.lang.Validate;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import com.cryptomorin.xseries.XMaterial;
+import io.github.thebusybiscuit.slimefun5.core.machines.VersionItemForms;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.DataValues;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.Tag;
 import org.bukkit.block.Block;
@@ -110,17 +111,24 @@ public class IndustrialMiner extends MultiBlockMachine {
      */
     protected void registerDefaultFuelTypes() {
         // Coal & Charcoal
-        fuelTypes.add(new MachineFuel(4, new ItemStack(Material.COAL)));
-        fuelTypes.add(new MachineFuel(4, MaterialCompat.stack(XMaterial.CHARCOAL)));
+        registerFuel(new MachineFuel(4, new ItemStack(Material.COAL)));
+        registerFuel(new MachineFuel(4, MaterialCompat.stack(XMaterial.CHARCOAL)));
 
-        fuelTypes.add(new MachineFuel(40, new ItemStack(Material.COAL_BLOCK)));
-        fuelTypes.add(new MachineFuel(10, MaterialCompat.stack(XMaterial.DRIED_KELP_BLOCK)));
-        fuelTypes.add(new MachineFuel(4, new ItemStack(Material.BLAZE_ROD)));
+        registerFuel(new MachineFuel(40, new ItemStack(Material.COAL_BLOCK)));
+        registerFuel(new MachineFuel(10, MaterialCompat.stack(XMaterial.DRIED_KELP_BLOCK)));
+        registerFuel(new MachineFuel(4, new ItemStack(Material.BLAZE_ROD)));
 
         // Logs
         for (Material mat : Tag.LOGS.getValues()) {
-            fuelTypes.add(new MachineFuel(1, DataValues.anyVariant(mat)));
+            registerFuel(new MachineFuel(1, DataValues.anyVariant(mat)));
         }
+    }
+
+    /**
+     * Registers {@code fuel} as it runs on this version.
+     */
+    protected void registerFuel(@Nonnull MachineFuel fuel) {
+        VersionItemForms.addFuel(fuelTypes, fuel);
     }
 
     /**
@@ -152,7 +160,7 @@ public class IndustrialMiner extends MultiBlockMachine {
         Validate.isTrue(ores > 1 && ores % 2 == 0, "The amount of ores must be at least 2 and a multiple of 2.");
         Validate.notNull(item, "The fuel item cannot be null");
 
-        fuelTypes.add(new MachineFuel(ores / 2, item));
+        registerFuel(new MachineFuel(ores / 2, item));
     }
 
     @Override
