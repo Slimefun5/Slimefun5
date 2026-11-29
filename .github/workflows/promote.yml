@@ -8,17 +8,23 @@ on:
   workflow_dispatch:
 
 jobs:
-  merge:
+  test:
+    uses: intisy/workflows/.github/workflows/test.yml@main
+    with:
+      java_version: '25'
+      gradle_test: build -x test
+      gradle_args: --no-daemon
+    secrets:
+      envPAT: ${{ secrets.PAT }}
+
+  promote:
+    needs: test
+    uses: intisy/workflows/.github/workflows/promote.yml@main
     permissions:
       contents: write
-    uses: intisy/workflows/.github/workflows/merge.yml@main
-    with:
-      source: development
-      target: main
-      mode: overwrite
 
   readme:
-    needs: merge
+    needs: promote
     permissions:
       contents: write
     uses: intisy/workflows/.github/workflows/readme.yml@main
