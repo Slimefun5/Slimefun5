@@ -164,6 +164,22 @@ class VersionItemFormsTest {
     }
 
     @Test
+    void aWildcardFuelCoversItsVariantsWhicheverComesFirstBelow113() throws ReflectiveOperationException {
+        SimulatedVersion.set(MinecraftVersion.MINECRAFT_1_8);
+        List<MachineFuel> variantFirst = new ArrayList<>();
+        VersionItemForms.addFuel(variantFirst, new MachineFuel(4, new LegacyDataValueStack(Material.OAK_LOG, 1, 1)));
+        VersionItemForms.addFuel(variantFirst, new MachineFuel(4, new LegacyDataValueStack(Material.OAK_LOG, DataValues.ANY, 1)));
+        List<MachineFuel> wildcardFirst = new ArrayList<>();
+        VersionItemForms.addFuel(wildcardFirst, new MachineFuel(4, new LegacyDataValueStack(Material.OAK_LOG, DataValues.ANY, 1)));
+        VersionItemForms.addFuel(wildcardFirst, new MachineFuel(4, new LegacyDataValueStack(Material.OAK_LOG, 1, 1)));
+
+        Assertions.assertEquals(1, variantFirst.size());
+        Assertions.assertEquals(DataValues.ANY, variantFirst.get(0).getInput().getDurability());
+        Assertions.assertEquals(1, wildcardFirst.size());
+        Assertions.assertEquals(DataValues.ANY, wildcardFirst.get(0).getInput().getDurability());
+    }
+
+    @Test
     void aMultiblockRecipeWithAStandInIsNeitherRegisteredNorShown() {
         MultiBlockMachine machine = multiblock("STAND_IN_MULTIBLOCK", StandIns.of(XMaterial.BLACKSTONE, 1), new ItemStack(Material.GRAVEL), new ItemStack(Material.COBBLESTONE), new ItemStack(Material.GRAVEL));
         machine.addRecipe(new ItemStack[] { StandIns.of(XMaterial.NETHERITE_INGOT, 1) }, new ItemStack(Material.DIAMOND));

@@ -62,12 +62,19 @@ public final class DataValues {
     }
 
     /**
+     * @return Whether {@code item} is an ingredient for every variant of its material on the running version
+     */
+    public static boolean isAnyVariant(@Nonnull ItemStack item) {
+        return carryIdentity() && item.getDurability() == ANY;
+    }
+
+    /**
      * Turns {@code icon}, a copy of a recipe stack about to be shown, into a stack a client can draw: a 1.8 client
      * has no model for data value {@link #ANY} on a material with variants. Matching keeps the recipe's own stack.
      */
     @Nonnull
     public static ItemStack shown(@Nonnull ItemStack icon) {
-        if (carryIdentity() && icon.getDurability() == ANY) {
+        if (isAnyVariant(icon)) {
             icon.setDurability((short) 0);
         }
 

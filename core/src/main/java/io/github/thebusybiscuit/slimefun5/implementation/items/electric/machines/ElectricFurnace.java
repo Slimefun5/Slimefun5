@@ -1,5 +1,6 @@
 package io.github.thebusybiscuit.slimefun5.implementation.items.electric.machines;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
@@ -59,22 +60,34 @@ public class ElectricFurnace extends AContainer implements NotHopperable {
         });
     }
 
-    private void registerSmelting(@Nonnull FurnaceRecipe recipe) {
-        for (Material input : inputsOf(recipe)) {
-            registerRecipe(4, new ItemStack[] { new ItemStack(input) }, new ItemStack[] { recipe.getResult() });
+    void registerSmelting(@Nonnull FurnaceRecipe recipe) {
+        for (ItemStack input : inputsOf(recipe)) {
+            registerRecipe(4, new ItemStack[] { input }, new ItemStack[] { recipe.getResult() });
         }
     }
 
-    /** Recipe choices are 1.13+; before them a furnace recipe has one input, and none were read there at all. */
+    /**
+     * Recipe choices are 1.13+; before them a furnace recipe has one input stack.
+     *
+     * @implNote Below 1.13 the input stack is kept, not rebuilt from its material: its data value is the item
+     *           (salmon is {@code RAW_FISH:1}, wet sponge {@code SPONGE:1}) or vanilla's wildcard for every
+     *           variant (logs, red sand), see {@link io.github.thebusybiscuit.slimefun5.utils.compatibility.DataValues}.
+     */
     @Nonnull
-    private static List<Material> inputsOf(@Nonnull FurnaceRecipe recipe) {
+    private static List<ItemStack> inputsOf(@Nonnull FurnaceRecipe recipe) {
         Object choice = ReflectionCompat.invoke(recipe, "getInputChoice");
 
         if (choice instanceof MaterialChoice) {
-            return ((MaterialChoice) choice).getChoices();
+            List<ItemStack> inputs = new ArrayList<>();
+
+            for (Material material : ((MaterialChoice) choice).getChoices()) {
+                inputs.add(new ItemStack(material));
+            }
+
+            return inputs;
         }
 
-        return choice == null && recipe.getInput() != null ? Collections.singletonList(recipe.getInput().getType()) : Collections.<Material>emptyList();
+        return choice == null && recipe.getInput() != null ? Collections.singletonList(recipe.getInput().clone()) : Collections.<ItemStack>emptyList();
     }
 
     @Override

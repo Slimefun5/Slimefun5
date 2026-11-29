@@ -11,6 +11,7 @@ import org.bukkit.inventory.ItemStack;
 
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.utils.SlimefunUtils;
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.DataValues;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.MaterialCompat;
 
 import me.mrCookieSlime.Slimefun.Objects.SlimefunItem.abstractItems.MachineFuel;
@@ -52,20 +53,23 @@ public final class VersionItemForms {
      * registered fuel.
      *
      * @implNote Below 1.13 a tag lists a block and its item ({@code WOODEN_DOOR} and {@code WOOD_DOOR}), which become
-     *           one item here, so the second would be a duplicate fuel.
+     *           one item here, so the second would be a duplicate fuel. A fuel for every variant replaces the
+     *           variants registered before it, so whichever comes first, every variant burns.
      */
     public static void addFuel(@Nonnull Collection<MachineFuel> fuels, @Nonnull MachineFuel fuel) {
-        of(fuel).filter(resolved -> !isRegistered(fuels, resolved)).ifPresent(fuels::add);
+        of(fuel).ifPresent(resolved -> {
+            if (DataValues.isAnyVariant(resolved.getInput())) {
+                fuels.removeIf(registered -> isSimilar(resolved, registered));
+            }
+
+            if (fuels.stream().noneMatch(registered -> isSimilar(resolved, registered))) {
+                fuels.add(resolved);
+            }
+        });
     }
 
-    private static boolean isRegistered(@Nonnull Collection<MachineFuel> fuels, @Nonnull MachineFuel fuel) {
-        for (MachineFuel registered : fuels) {
-            if (SlimefunUtils.isItemSimilar(fuel.getInput(), registered.getInput(), true, false)) {
-                return true;
-            }
-        }
-
-        return false;
+    private static boolean isSimilar(@Nonnull MachineFuel fuel, @Nonnull MachineFuel other) {
+        return SlimefunUtils.isItemSimilar(fuel.getInput(), other.getInput(), true, false);
     }
 
     /**
