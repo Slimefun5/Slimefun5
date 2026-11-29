@@ -4,8 +4,7 @@ import javax.annotation.Nonnull;
 
 import org.apache.commons.lang.Validate;
 import org.bukkit.Location;
-import org.bukkit.Material;
-import com.cryptomorin.xseries.XMaterial;
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.MaterialCompat;
 import org.bukkit.Server;
 import org.bukkit.block.Block;
 
@@ -54,10 +53,8 @@ public class CapacitorTextureUpdateTask implements Runnable {
     @Override
     public void run() {
         Block b = l.getBlock();
-        Material type = b.getType();
 
-        // Ensure that this Block is still a Player Head
-        if (type == XMaterial.PLAYER_HEAD.parseMaterial() || type == XMaterial.PLAYER_WALL_HEAD.parseMaterial()) {
+        if (MaterialCompat.isPlacedHead(b.getType())) {
             if (filledPercentage <= 0.25) {
                 // 0-25% capacity
                 setTexture(b, HeadTexture.CAPACITOR_25);

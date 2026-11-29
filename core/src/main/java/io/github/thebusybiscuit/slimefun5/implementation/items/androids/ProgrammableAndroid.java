@@ -904,9 +904,7 @@ public class ProgrammableAndroid extends SlimefunItem implements InventoryBlock,
             BlockDataCompat.setBlockData(block, blockData);
 
             Slimefun.runSync(() -> {
-                Material type = block.getType();
-                // Ensure that this Block is still a Player Head
-                if (type == XMaterial.PLAYER_HEAD.parseMaterial() || type == XMaterial.PLAYER_WALL_HEAD.parseMaterial()) {
+                if (MaterialCompat.isPlacedHead(block.getType())) {
                     VersionedPlayerHead.setSkin(block, texture, true);
                 }
             });

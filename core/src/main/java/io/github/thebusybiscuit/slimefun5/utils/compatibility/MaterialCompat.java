@@ -287,6 +287,16 @@ public final class MaterialCompat {
     }
 
     /**
+     * Whether a block of {@code material} is a placed head, on the floor or on a wall.
+     *
+     * @implNote Below 1.13 {@code XMaterial.PLAYER_HEAD} and {@code PLAYER_WALL_HEAD} resolve to the item
+     *           {@code SKULL_ITEM}, which no block ever is; a placed head there is {@code SKULL}.
+     */
+    public static boolean isPlacedHead(@Nullable Material material) {
+        return material != null && (material == XMaterial.PLAYER_HEAD.parseMaterial() || isWallHead(material));
+    }
+
+    /**
      * Whether the given {@link Material} can be placed as a block, version-aware.
      * <p>
      * On 1.13+ this is just {@link Material#isBlock()}. On legacy versions (pre-1.13) some placeable

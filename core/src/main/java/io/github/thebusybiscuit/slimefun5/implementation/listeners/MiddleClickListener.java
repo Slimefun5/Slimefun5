@@ -5,6 +5,8 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 import org.bukkit.Material;
 import com.cryptomorin.xseries.XMaterial;
+
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.MaterialCompat;
 import org.bukkit.block.Block;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.ReflectionCompat;
 import org.bukkit.entity.HumanEntity;
@@ -93,14 +95,10 @@ public class MiddleClickListener implements Listener {
          */
         boolean isOutsideInventoryClick = e.getCursor().getType() == b.getType() && e.getCurrentItem().getType() == Material.AIR;
 
-        /*
-         * This is an edge case where the player is looking at a WALL_HEAD (eg. cargo)
-         * and then the boolean above wont match because WALL_HEAD != PLAYER_HEAD.
-         * This check makes up for that lack.
-         */
-        boolean isPlayerWallhead = b.getType() == XMaterial.PLAYER_WALL_HEAD.parseMaterial() && e.getCursor().getType() == XMaterial.PLAYER_HEAD.parseMaterial();
+        // A placed head's block type never equals its item type (a wall head, or SKULL vs SKULL_ITEM below 1.13).
+        boolean isPlacedPlayerHead = MaterialCompat.isPlacedHead(b.getType()) && e.getCursor().getType() == XMaterial.PLAYER_HEAD.parseMaterial();
 
-        return isOutsideInventoryClick || isPlayerWallhead;
+        return isOutsideInventoryClick || isPlacedPlayerHead;
     }
 }
 

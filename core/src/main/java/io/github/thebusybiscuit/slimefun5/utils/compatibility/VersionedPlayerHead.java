@@ -15,9 +15,11 @@ import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-import org.bukkit.Material;
 import com.cryptomorin.xseries.XMaterial;
+import org.bukkit.Material;
+import org.bukkit.SkullType;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockState;
 import org.bukkit.block.Skull;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.SkullMeta;
@@ -37,6 +39,8 @@ import io.github.thebusybiscuit.slimefun5.utils.compatibility.MaterialCompat;
 public final class VersionedPlayerHead {
 
     private static final String PROFILE_NAME = "CS-CoreLib";
+
+    private static final byte LEGACY_FLOOR_SKULL_DATA = 1;
 
     private VersionedPlayerHead() {}
 
@@ -124,9 +128,32 @@ public final class VersionedPlayerHead {
         }
     }
 
+    /**
+     * Places a player head standing on the floor at {@code block}.
+     *
+     * @implNote Below 1.13 {@code XMaterial.PLAYER_HEAD} is the item {@code SKULL_ITEM}, which is no block; the
+     *           placed head is {@code SKULL} with data value 1 for the floor, and its kind lives in the skull's state.
+     */
+    public static void placeFloorHead(@Nonnull Block block) {
+        Material head = XMaterial.PLAYER_HEAD.parseMaterial();
+
+        if (head.isBlock()) {
+            block.setType(head);
+            return;
+        }
+
+        block.setType(Material.getMaterial("SKULL"));
+        block.setData(LEGACY_FLOOR_SKULL_DATA);
+        BlockState state = block.getState();
+
+        if (state instanceof Skull) {
+            ((Skull) state).setSkullType(SkullType.PLAYER);
+            state.update(true, false);
+        }
+    }
+
     public static void setSkin(@Nonnull Block block, @Nonnull String base64, boolean sendBlockUpdate) {
-        Material material = block.getType();
-        if (material != XMaterial.PLAYER_HEAD.parseMaterial() && material != XMaterial.PLAYER_WALL_HEAD.parseMaterial()) {
+        if (!MaterialCompat.isPlacedHead(block.getType())) {
             return;
         }
 
@@ -148,8 +175,7 @@ public final class VersionedPlayerHead {
     }
 
     public static void setSkinFromHash(@Nonnull Block block, @Nonnull UUID uuid, @Nonnull String hashCode, boolean sendBlockUpdate) {
-        Material material = block.getType();
-        if (material != XMaterial.PLAYER_HEAD.parseMaterial() && material != XMaterial.PLAYER_WALL_HEAD.parseMaterial()) {
+        if (!MaterialCompat.isPlacedHead(block.getType())) {
             return;
         }
 
