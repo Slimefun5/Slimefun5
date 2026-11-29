@@ -33,6 +33,7 @@ import io.github.thebusybiscuit.slimefun5.core.attributes.EnergyNetComponent;
 import io.github.thebusybiscuit.slimefun5.core.attributes.MachineProcessHolder;
 import io.github.thebusybiscuit.slimefun5.core.handlers.BlockBreakHandler;
 import io.github.thebusybiscuit.slimefun5.core.machines.MachineProcessor;
+import io.github.thebusybiscuit.slimefun5.core.machines.VersionItemForms;
 import io.github.thebusybiscuit.slimefun5.core.networks.energy.EnergyNetComponentType;
 import io.github.thebusybiscuit.slimefun5.implementation.handlers.SimpleBlockBreakHandler;
 import io.github.thebusybiscuit.slimefun5.implementation.operations.CraftingOperation;
@@ -311,8 +312,10 @@ public abstract class AContainer extends SlimefunItem implements InventoryBlock,
     }
 
     public void registerRecipe(MachineRecipe recipe) {
-        recipe.setTicks(recipe.getTicks() / getSpeed());
-        recipes.add(recipe);
+        if (VersionItemForms.exists(recipe)) {
+            recipe.setTicks(recipe.getTicks() / getSpeed());
+            recipes.add(recipe);
+        }
     }
 
     public void registerRecipe(int seconds, ItemStack[] input, ItemStack[] output) {

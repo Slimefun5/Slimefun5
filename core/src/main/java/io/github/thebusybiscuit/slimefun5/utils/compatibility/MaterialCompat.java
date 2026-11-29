@@ -81,23 +81,11 @@ public final class MaterialCompat {
      * @param xMaterial
      *            The {@link XMaterial} to resolve
      *
-     * @return A non-null {@link ItemStack}
+     * @return A non-null {@link ItemStack}, a {@link #isStandIn(ItemStack) stand-in} when the version lacks it
      */
     @Nonnull
     public static ItemStack stack(@Nonnull XMaterial xMaterial) {
-        // parseItem() carries the legacy data value on 1.8-1.12 (e.g. SKULL_ITEM:3 = player head,
-        // SKULL_ITEM:1 = wither skull, wool/dye colors). parseMaterial() drops it, yielding the data-0
-        // variant - so a player head would render as a skeleton skull. Fall back only if parseItem fails.
-        ItemStack item = xMaterial.parseItem();
-        if (item != null) {
-            item.setAmount(1);
-            return item;
-        }
-        Material material = xMaterial.parseMaterial();
-        if (material == null) {
-            material = substitute(xMaterial);
-        }
-        return new ItemStack(material != null ? material : FALLBACK);
+        return stack(xMaterial, 1);
     }
 
     /**
@@ -109,20 +97,32 @@ public final class MaterialCompat {
      *            The stack size
      *
      * @return A non-null {@link ItemStack} of the given amount
+     *
+     * @implNote {@link XMaterial#parseItem()} carries the legacy data value on 1.8 to 1.12 (SKULL_ITEM:3 is a player
+     *           head, wool and dye colours), which {@link XMaterial#parseMaterial()} drops.
      */
     @Nonnull
     public static ItemStack stack(@Nonnull XMaterial xMaterial, int amount) {
-        // See stack(XMaterial): parseItem() preserves the legacy data value that parseMaterial() drops.
         ItemStack item = xMaterial.parseItem();
         if (item != null) {
             item.setAmount(amount);
             return item;
         }
-        Material material = xMaterial.parseMaterial();
-        if (material == null) {
-            material = substitute(xMaterial);
-        }
-        return new ItemStack(material != null ? material : FALLBACK, amount);
+        return standIn(xMaterial, amount);
+    }
+
+    @Nonnull
+    static ItemStack standIn(@Nonnull XMaterial xMaterial, int amount) {
+        Material material = substitute(xMaterial);
+        return new StandInItemStack(material != null ? material : FALLBACK, amount);
+    }
+
+    /**
+     * Whether {@code item} was built by {@link #stack(XMaterial)} for an {@link XMaterial} the running version
+     * lacks, so it only shows a substitute or {@link #FALLBACK} and is no item of this version.
+     */
+    public static boolean isStandIn(@Nullable ItemStack item) {
+        return item instanceof StandInItemStack;
     }
 
     /**

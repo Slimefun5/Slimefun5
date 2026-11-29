@@ -20,6 +20,7 @@ import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
 import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
 import io.github.thebusybiscuit.slimefun5.core.attributes.EnergyNetProvider;
 import io.github.thebusybiscuit.slimefun5.core.attributes.RecipeDisplayItem;
+import io.github.thebusybiscuit.slimefun5.core.machines.VersionItemForms;
 import io.github.thebusybiscuit.slimefun5.core.networks.energy.EnergyNetComponentType;
 import io.github.thebusybiscuit.slimefun5.implementation.items.electric.reactors.Reactor;
 import io.github.thebusybiscuit.slimefun5.utils.NumberUtils;
@@ -91,7 +92,7 @@ public abstract class AbstractEnergyProvider extends SlimefunItem implements Inv
 
     public void registerFuel(@Nonnull MachineFuel fuel) {
         Validate.notNull(fuel, "Machine Fuel cannot be null!");
-        fuelTypes.add(fuel);
+        VersionItemForms.of(fuel).ifPresent(fuelTypes::add);
     }
 
     @Nonnull
