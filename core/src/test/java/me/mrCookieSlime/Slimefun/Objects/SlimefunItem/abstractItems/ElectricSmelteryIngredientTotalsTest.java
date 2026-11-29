@@ -1,5 +1,7 @@
 package me.mrCookieSlime.Slimefun.Objects.SlimefunItem.abstractItems;
 
+import java.lang.ref.WeakReference;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -164,6 +166,36 @@ class ElectricSmelteryIngredientTotalsTest {
         MachineRecipe caramel = smeltery.getMachineRecipes().get(0);
 
         Assertions.assertSame(smeltery.getIngredients(caramel), smeltery.getIngredients(caramel));
+    }
+
+    @Test
+    void aRecipeWhoseInputIsEditedInPlaceIsTotalledAfresh() {
+        AContainer smeltery = smelteryWithCaramel("TOTALS_EDITED");
+        MachineRecipe caramel = smeltery.getMachineRecipes().get(0);
+        smeltery.getIngredients(caramel);
+
+        caramel.getInput()[1] = new ItemStack(Material.REDSTONE);
+        List<ItemStack> totals = smeltery.getIngredients(caramel);
+
+        Assertions.assertEquals(2, totals.size());
+        Assertions.assertEquals(1, totals.get(0).getAmount());
+        Assertions.assertEquals(Material.REDSTONE, totals.get(1).getType());
+    }
+
+    @Test
+    void aRemovedRecipeIsNotKeptByTheTotals() throws InterruptedException {
+        AContainer smeltery = smelteryWithCaramel("TOTALS_REMOVED");
+        WeakReference<MachineRecipe> removed = new WeakReference<>(smeltery.getMachineRecipes().get(0));
+        smeltery.getIngredients(removed.get());
+
+        smeltery.getMachineRecipes().clear();
+
+        for (int attempt = 0; attempt < 50 && removed.get() != null; attempt++) {
+            System.gc();
+            Thread.sleep(20);
+        }
+
+        Assertions.assertNull(removed.get(), "the totals cache still holds a removed recipe");
     }
 
     @Test

@@ -4,10 +4,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.IdentityHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.WeakHashMap;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -53,10 +53,12 @@ public class ElectricSmeltery extends AContainer implements NotHopperable {
     private static final int[] outputBorder = { 14, 15, 16, 17, 23, 26, 32, 33, 34, 35 };
 
     /**
-     * @implNote Keyed by identity and filled on a miss, so a recipe an addon added straight to
-     *           {@link #getMachineRecipes()} is totalled the first time it is searched.
+     * @implNote Filled on a miss, so a recipe an addon added straight to {@link #getMachineRecipes()} is totalled the
+     *           first time it is searched, and weakly keyed, so a removed or replaced recipe drops its entry. An entry
+     *           is redone when an element of the recipe's input array was replaced; the input stacks themselves are
+     *           treated as immutable after registration.
      */
-    private final Map<MachineRecipe, List<ItemStack>> ingredientTotals = Collections.synchronizedMap(new IdentityHashMap<>());
+    private final Map<MachineRecipe, IngredientTotals> ingredientTotals = Collections.synchronizedMap(new WeakHashMap<>());
 
     @ParametersAreNonnullByDefault
     public ElectricSmeltery(ItemGroup itemGroup, SlimefunItemStack item, RecipeType recipeType, ItemStack[] recipe) {
@@ -127,7 +129,7 @@ public class ElectricSmeltery extends AContainer implements NotHopperable {
     }
 
     private boolean fitsInputSlots(@Nonnull MachineRecipe recipe) {
-        return totalsOf(recipe).size() <= getInputSlots().length;
+        return totalsOf(recipe.getInput()).size() <= getInputSlots().length;
     }
 
     /**
@@ -136,14 +138,21 @@ public class ElectricSmeltery extends AContainer implements NotHopperable {
     @Override
     @Nonnull
     protected List<ItemStack> getIngredients(@Nonnull MachineRecipe recipe) {
-        return ingredientTotals.computeIfAbsent(recipe, ElectricSmeltery::totalsOf);
+        IngredientTotals totals = ingredientTotals.get(recipe);
+
+        if (totals == null || !totals.isFor(recipe.getInput())) {
+            totals = new IngredientTotals(recipe.getInput());
+            ingredientTotals.put(recipe, totals);
+        }
+
+        return totals.ingredients;
     }
 
     @Nonnull
-    private static List<ItemStack> totalsOf(@Nonnull MachineRecipe recipe) {
+    private static List<ItemStack> totalsOf(@Nonnull ItemStack[] inputs) {
         List<ItemStack> ingredients = new ArrayList<>();
 
-        for (ItemStack input : recipe.getInput()) {
+        for (ItemStack input : inputs) {
             if (input != null) {
                 addToTotals(ingredients, input);
             }
@@ -161,6 +170,31 @@ public class ElectricSmeltery extends AContainer implements NotHopperable {
         }
 
         ingredients.add(input.clone());
+    }
+
+    private static final class IngredientTotals {
+
+        private final ItemStack[] inputs;
+        private final List<ItemStack> ingredients;
+
+        private IngredientTotals(@Nonnull ItemStack[] inputs) {
+            this.inputs = inputs.clone();
+            this.ingredients = totalsOf(inputs);
+        }
+
+        private boolean isFor(@Nonnull ItemStack[] currentInputs) {
+            if (currentInputs.length != inputs.length) {
+                return false;
+            }
+
+            for (int i = 0; i < inputs.length; i++) {
+                if (currentInputs[i] != inputs[i]) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
     }
 
     /**
