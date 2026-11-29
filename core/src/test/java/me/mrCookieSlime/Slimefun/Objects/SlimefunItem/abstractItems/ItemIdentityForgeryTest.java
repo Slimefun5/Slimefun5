@@ -15,8 +15,8 @@ import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 
-import io.github.bakedlibs.dough.inventory.InvUtils;
 import io.github.bakedlibs.dough.items.CustomItemStack;
+import io.github.bakedlibs.dough.items.ItemUtils;
 import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
@@ -44,6 +44,7 @@ class ItemIdentityForgeryTest {
     private static World world;
     private static SlimefunItem dust;
     private static AContainer machine;
+    private static AContainer dustMaker;
 
     @BeforeAll
     static void load() {
@@ -61,6 +62,8 @@ class ItemIdentityForgeryTest {
         Assertions.assertTrue(disabled.isDisabled());
 
         machine = machine(plugin, "FORGE_TEST_MACHINE");
+        dustMaker = machine(plugin, "FORGE_TEST_DUST_MAKER");
+        dustMaker.registerRecipe(1, new ItemStack(Material.IRON_INGOT), dust.getItem());
     }
 
     @AfterAll
@@ -202,7 +205,7 @@ class ItemIdentityForgeryTest {
         BlockMenu menu = menu();
         menu.replaceExistingItem(INPUT_SLOT, forgedDust(1));
 
-        Assertions.assertTrue(InvUtils.fits(menu.toInventory(), realDust(1), INPUT_SLOT), "dough alone treats the forged stack as room");
+        Assertions.assertTrue(ItemUtils.canStack(forgedDust(1), realDust(1)), "the plain stacking rule treats the forged stack as room");
         Assertions.assertFalse(menu.fits(realDust(1), INPUT_SLOT));
         Assertions.assertFalse(InventoryFit.fits(menu.toInventory(), realDust(1), INPUT_SLOT));
         Assertions.assertFalse(InventoryFit.fitAll(menu.toInventory(), new ItemStack[] { realDust(1), realDust(1) }, INPUT_SLOT));
@@ -240,8 +243,43 @@ class ItemIdentityForgeryTest {
         Assertions.assertFalse(SlimefunUtils.isItemSimilar(forgedDust(1), new ItemStack(Material.GUNPOWDER), true));
     }
 
+    @Test
+    @DisplayName("A machine whose output is the real item neither runs nor consumes its input when forged stacks fill the output slots")
+    void machineKeepsItsInputWhenForgedStacksBlockTheOutput() {
+        BlockMenu menu = menu(dustMaker);
+        menu.replaceExistingItem(INPUT_SLOT, new ItemStack(Material.IRON_INGOT, 3));
+        for (int slot : dustMaker.getOutputSlots()) {
+            menu.replaceExistingItem(slot, forgedDust(1));
+        }
+
+        Assertions.assertNull(dustMaker.findNextRecipe(menu));
+
+        Assertions.assertEquals(3, menu.getItemInSlot(INPUT_SLOT).getAmount());
+        for (int slot : dustMaker.getOutputSlots()) {
+            Assertions.assertEquals(1, menu.getItemInSlot(slot).getAmount());
+            Assertions.assertNull(SlimefunItem.getByItem(menu.getItemInSlot(slot)));
+        }
+    }
+
+    @Test
+    @DisplayName("The same machine runs once a real output slot has room")
+    void machineRunsWhenARealOutputSlotHasRoom() {
+        BlockMenu menu = menu(dustMaker);
+        menu.replaceExistingItem(INPUT_SLOT, new ItemStack(Material.IRON_INGOT, 3));
+        int[] outputs = dustMaker.getOutputSlots();
+        menu.replaceExistingItem(outputs[0], forgedDust(1));
+        menu.replaceExistingItem(outputs[1], realDust(1));
+
+        Assertions.assertNotNull(dustMaker.findNextRecipe(menu));
+        Assertions.assertEquals(2, menu.getItemInSlot(INPUT_SLOT).getAmount());
+    }
+
     private static BlockMenu menu() {
-        return new BlockMenu(BlockMenuPreset.getPreset(machine.getId()), new Location(world, 0, 64, 0));
+        return menu(machine);
+    }
+
+    private static BlockMenu menu(AContainer container) {
+        return new BlockMenu(BlockMenuPreset.getPreset(container.getId()), new Location(world, 0, 64, 0));
     }
 
     private static AContainer machine(Slimefun plugin, String id) {
