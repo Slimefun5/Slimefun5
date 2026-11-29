@@ -312,7 +312,7 @@ public abstract class AContainer extends SlimefunItem implements InventoryBlock,
     }
 
     public void registerRecipe(MachineRecipe recipe) {
-        if (VersionItemForms.exists(recipe)) {
+        if (VersionItemForms.resolve(recipe)) {
             recipe.setTicks(recipe.getTicks() / getSpeed());
             recipes.add(recipe);
         }

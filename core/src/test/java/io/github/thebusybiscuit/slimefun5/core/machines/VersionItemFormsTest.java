@@ -94,6 +94,24 @@ class VersionItemFormsTest {
         Assertions.assertEquals(1, generator.getFuelTypes().size());
     }
 
+    @Test
+    void anItemMaterialIsKeptAsItIs() {
+        AContainer machine = machine("ITEM_KEPT");
+        ItemStack input = new ItemStack(Material.OAK_DOOR, 2);
+        machine.registerRecipe(1, input, new ItemStack(Material.STICK));
+
+        Assertions.assertSame(input, machine.getMachineRecipes().get(0).getInput()[0]);
+    }
+
+    @Test
+    void aSlimefunItemIsKeptAsItIs() {
+        AContainer machine = machine("SLIMEFUN_KEPT");
+        ItemStack input = new SlimefunItemStack("ITEM_FORM_PROBE", Material.IRON_INGOT).item();
+        machine.registerRecipe(1, input, new ItemStack(Material.IRON_BLOCK));
+
+        Assertions.assertSame(input, machine.getMachineRecipes().get(0).getInput()[0]);
+    }
+
     private static ItemGroup itemGroup(String id) {
         return new ItemGroup(new NamespacedKey(Slimefun.instance(), id.toLowerCase(Locale.ROOT)), new ItemStack(Material.IRON_BLOCK));
     }

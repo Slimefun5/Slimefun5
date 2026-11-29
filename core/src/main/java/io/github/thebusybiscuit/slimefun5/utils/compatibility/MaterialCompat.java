@@ -1,5 +1,10 @@
 package io.github.thebusybiscuit.slimefun5.utils.compatibility;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.Predicate;
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -166,6 +171,64 @@ public final class MaterialCompat {
             return material != null;
         }
         return PacketReflect.asNms(new ItemStack(material)) != null;
+    }
+
+    /**
+     * The material {@code material} is held as on this version: itself when it is an item, else the item XMaterial
+     * knows for the same thing (1.8's {@code WOOD_DOOR} for the {@code WOODEN_DOOR} block, {@code CARROT_ITEM} for
+     * the {@code CARROT} crop), or {@code null} when the version has no item for it.
+     */
+    @Nullable
+    public static Material itemForm(@Nonnull Material material) {
+        if (isItem(material)) {
+            return material;
+        }
+
+        String name = itemFormName(material.name(), MaterialCompat::isItemName);
+        return name == null ? null : Material.getMaterial(name);
+    }
+
+    private static boolean isItemName(@Nonnull String name) {
+        Material material = Material.getMaterial(name);
+        return material != null && isItem(material);
+    }
+
+    /**
+     * @implNote Takes names rather than materials so a test can answer {@code isItemName} as 1.8 would; the
+     *           XMaterial named like the block goes first, so 1.8's {@code CARROT} crop finds {@code CARROT_ITEM}
+     *           before the {@code CARROTS} entry that only names the crop again.
+     */
+    @Nullable
+    static String itemFormName(@Nonnull String name, @Nonnull Predicate<String> isItemName) {
+        for (XMaterial candidate : namesakes(name)) {
+            if (isItemName.test(candidate.name())) {
+                return candidate.name();
+            }
+
+            String[] legacy = candidate.getLegacy();
+            for (int i = legacy.length - 1; i >= 0; i--) {
+                if (isItemName.test(legacy[i])) {
+                    return legacy[i];
+                }
+            }
+        }
+
+        return null;
+    }
+
+    @Nonnull
+    private static List<XMaterial> namesakes(@Nonnull String name) {
+        List<XMaterial> namesakes = new ArrayList<>();
+
+        for (XMaterial candidate : XMaterial.values()) {
+            if (candidate.name().equals(name)) {
+                namesakes.add(0, candidate);
+            } else if (Arrays.asList(candidate.getLegacy()).contains(name)) {
+                namesakes.add(candidate);
+            }
+        }
+
+        return namesakes;
     }
 
     /**
