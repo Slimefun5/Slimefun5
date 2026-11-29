@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 
+import io.github.bakedlibs.dough.inventory.InvUtils;
 import io.github.bakedlibs.dough.items.CustomItemStack;
 import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItem;
@@ -27,6 +28,7 @@ import io.github.thebusybiscuit.slimefun5.utils.itemstack.ItemStackWrapper;
 
 import me.mrCookieSlime.Slimefun.api.inventory.BlockMenu;
 import me.mrCookieSlime.Slimefun.api.inventory.BlockMenuPreset;
+import me.mrCookieSlime.Slimefun.api.inventory.InventoryFit;
 
 /**
  * A vanilla stack renamed to a Slimefun id (an anvil can type {@code FORGE_TEST_DUST}) must never pass as
@@ -192,6 +194,50 @@ class ItemIdentityForgeryTest {
         Assertions.assertNull(menu.pushItem(realDust(5), INPUT_SLOT));
         Assertions.assertEquals(6, menu.getItemInSlot(INPUT_SLOT).getAmount());
         Assertions.assertSame(dust, SlimefunItem.getByItem(menu.getItemInSlot(INPUT_SLOT)));
+    }
+
+    @Test
+    @DisplayName("Output does not fit onto a forged stack in the only output slot, and nothing is consumed")
+    void realOutputDoesNotFitOntoForgedStack() {
+        BlockMenu menu = menu();
+        menu.replaceExistingItem(INPUT_SLOT, forgedDust(1));
+
+        Assertions.assertTrue(InvUtils.fits(menu.toInventory(), realDust(1), INPUT_SLOT), "dough alone treats the forged stack as room");
+        Assertions.assertFalse(menu.fits(realDust(1), INPUT_SLOT));
+        Assertions.assertFalse(InventoryFit.fits(menu.toInventory(), realDust(1), INPUT_SLOT));
+        Assertions.assertFalse(InventoryFit.fitAll(menu.toInventory(), new ItemStack[] { realDust(1), realDust(1) }, INPUT_SLOT));
+
+        Assertions.assertEquals(1, menu.getItemInSlot(INPUT_SLOT).getAmount());
+        Assertions.assertNull(SlimefunItem.getByItem(menu.getItemInSlot(INPUT_SLOT)));
+    }
+
+    @Test
+    @DisplayName("A forged output does not fit onto a real stack either")
+    void forgedOutputDoesNotFitOntoRealStack() {
+        BlockMenu menu = menu();
+        menu.replaceExistingItem(INPUT_SLOT, realDust(1));
+
+        Assertions.assertFalse(menu.fits(forgedDust(1), INPUT_SLOT));
+        Assertions.assertFalse(InventoryFit.fitAll(menu.toInventory(), new ItemStack[] { forgedDust(1), forgedDust(1) }, INPUT_SLOT));
+    }
+
+    @Test
+    @DisplayName("Real output still fits onto the real item and into an empty slot")
+    void realOutputStillFits() {
+        BlockMenu menu = menu();
+        menu.replaceExistingItem(INPUT_SLOT, realDust(1));
+
+        Assertions.assertTrue(menu.fits(realDust(1), INPUT_SLOT));
+        Assertions.assertTrue(InventoryFit.fitAll(menu.toInventory(), new ItemStack[] { realDust(1), realDust(1) }, INPUT_SLOT));
+        Assertions.assertTrue(InventoryFit.fits(menu.toInventory(), forgedDust(1), INPUT_SLOT + 1));
+    }
+
+    @Test
+    @DisplayName("Two id-less stacks with no meta are similar, one with meta and one without are not")
+    void metaPresenceIsPartOfSimilarity() {
+        Assertions.assertTrue(SlimefunUtils.isItemSimilar(new ItemStack(Material.GUNPOWDER), new ItemStack(Material.GUNPOWDER), true));
+        Assertions.assertFalse(SlimefunUtils.isItemSimilar(new ItemStack(Material.GUNPOWDER), forgedDust(1), true));
+        Assertions.assertFalse(SlimefunUtils.isItemSimilar(forgedDust(1), new ItemStack(Material.GUNPOWDER), true));
     }
 
     private static BlockMenu menu() {

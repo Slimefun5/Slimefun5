@@ -15,7 +15,7 @@ import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionData;
 import org.bukkit.potion.PotionType;
 
-import io.github.bakedlibs.dough.inventory.InvUtils;
+import me.mrCookieSlime.Slimefun.api.inventory.InventoryFit;
 import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
 import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
@@ -92,7 +92,7 @@ public class AutoBrewer extends AContainer implements NotHopperable {
 
             output.setItemMeta(potion);
 
-            if (!InvUtils.fits(menu.toInventory(), output, getOutputSlots())) {
+            if (!InventoryFit.fits(menu.toInventory(), output, getOutputSlots())) {
                 return null;
             }
 

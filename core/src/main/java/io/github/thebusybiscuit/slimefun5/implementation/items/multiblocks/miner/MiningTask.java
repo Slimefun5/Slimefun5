@@ -28,7 +28,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
 import io.github.bakedlibs.dough.blocks.BlockPosition;
-import io.github.bakedlibs.dough.inventory.InvUtils;
+import me.mrCookieSlime.Slimefun.api.inventory.InventoryFit;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.InventoryCompat;
 import io.github.bakedlibs.dough.protection.Interaction;
 import io.github.bakedlibs.dough.scheduling.TaskQueue;
@@ -279,7 +279,7 @@ class MiningTask implements Runnable {
                 if (state instanceof Chest) {
                     Chest chestState = (Chest) state;                    Inventory inv = chestState.getBlockInventory();
 
-                    if (InvUtils.fits(inv, item)) {
+                    if (InventoryFit.fits(inv, item)) {
                         inv.addItem(item);
                         return true;
                     } else {

@@ -374,8 +374,10 @@ public final class SlimefunUtils {
             return Objects.equals(itemId, sfitemId) && (!checkDistinction || canStackDistinctive(itemId, sfitemMeta, itemMeta));
         } else if (DataValues.carryIdentity() && !DataValues.match(item, sfitem)) {
             return false;
+        } else if (itemMeta == null && sfitemMeta == null) {
+            return true;
         } else if (itemMeta == null || sfitemMeta == null) {
-            return itemMeta == sfitemMeta;
+            return false;
         }
 
         return equalsItemMeta(itemMeta, sfitemMeta, checkLore);

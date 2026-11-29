@@ -28,6 +28,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
 
 import io.github.bakedlibs.dough.inventory.InvUtils;
+import me.mrCookieSlime.Slimefun.api.inventory.InventoryFit;
 import io.github.bakedlibs.dough.protection.Interaction;
 import io.github.thebusybiscuit.slimefun5.api.SlimefunAddon;
 import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
@@ -254,7 +255,7 @@ public abstract class MultiBlockMachine extends SlimefunItem implements NotPlace
          * It's functionally the same as the old fit check for the dispenser,
          * only refactored.
          */
-        if (!outputChest.isPresent() && InvUtils.fits(placeCheckerInv, product)) {
+        if (!outputChest.isPresent() && InventoryFit.fits(placeCheckerInv, product)) {
             return dispInv;
         } else {
             return outputChest.orElse(null);

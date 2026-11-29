@@ -14,11 +14,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
-import io.github.bakedlibs.dough.inventory.InvUtils;
 import io.github.bakedlibs.dough.items.CustomItemStack;
-import io.github.bakedlibs.dough.items.ItemUtils;
 import io.github.thebusybiscuit.slimefun5.core.services.localization.MenuSlotStamp;
-import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.InventoryCompat;
 import me.mrCookieSlime.Slimefun.api.item_transport.ItemTransportFlow;
 import io.github.thebusybiscuit.slimefun5.utils.itemstack.ItemStackWrapper;
@@ -132,7 +129,7 @@ public class DirtyChestMenu extends ChestMenu {
             }
         }
 
-        return InvUtils.fits(toInventory(), ItemStackWrapper.wrap(item), slots);
+        return InventoryFit.fits(toInventory(), ItemStackWrapper.wrap(item), slots);
     }
 
     /**
@@ -174,7 +171,7 @@ public class DirtyChestMenu extends ChestMenu {
                         wrapper = ItemStackWrapper.wrap(item);
                     }
 
-                    if (canMerge(wrapper, stack)) {
+                    if (InventoryFit.canMerge(wrapper, stack)) {
                         amount -= (maxStackSize - stack.getAmount());
                         stack.setAmount(Math.min(stack.getAmount() + item.getAmount(), maxStackSize));
                         item.setAmount(amount);
@@ -188,14 +185,6 @@ public class DirtyChestMenu extends ChestMenu {
         } else {
             return null;
         }
-    }
-
-    /**
-     * @implNote dough's {@link ItemUtils#canStack} ignores the Slimefun id, so without the id check a vanilla
-     *           stack renamed to an id would merge into the real item and come back out as it (see #14).
-     */
-    private static boolean canMerge(@Nonnull ItemStack pushed, @Nonnull ItemStack stack) {
-        return ItemUtils.canStack(pushed, stack) && Slimefun.getItemDataService().getItemData(pushed).equals(Slimefun.getItemDataService().getItemData(stack));
     }
 
     public void consumeItem(int slot) {

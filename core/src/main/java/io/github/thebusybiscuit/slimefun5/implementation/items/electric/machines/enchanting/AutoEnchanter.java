@@ -15,7 +15,7 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 
-import io.github.bakedlibs.dough.inventory.InvUtils;
+import me.mrCookieSlime.Slimefun.api.inventory.InventoryFit;
 import io.github.thebusybiscuit.slimefun5.api.events.AsyncAutoEnchanterProcessEvent;
 import io.github.thebusybiscuit.slimefun5.api.events.AutoEnchantEvent;
 import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
@@ -143,7 +143,7 @@ public class AutoEnchanter extends AbstractEnchantmentMachine {
 
             MachineRecipe recipe = new MachineRecipe(75 * enchantments.size() / getSpeed(), new ItemStack[] { target, enchantedBook }, new ItemStack[] { enchantedItem, new ItemStack(Material.BOOK) });
 
-            if (!InvUtils.fitAll(menu.toInventory(), recipe.getOutput(), getOutputSlots())) {
+            if (!InventoryFit.fitAll(menu.toInventory(), recipe.getOutput(), getOutputSlots())) {
                 return null;
             }
 

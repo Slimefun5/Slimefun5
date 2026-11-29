@@ -21,7 +21,7 @@ import org.bukkit.block.Block;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
-import io.github.bakedlibs.dough.inventory.InvUtils;
+import me.mrCookieSlime.Slimefun.api.inventory.InventoryFit;
 import io.github.bakedlibs.dough.items.CustomItemStack;
 import io.github.thebusybiscuit.slimefun5.api.SlimefunAddon;
 import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
@@ -425,7 +425,7 @@ public abstract class AContainer extends SlimefunItem implements InventoryBlock,
 
         RecipeMatch match = preferLargerSharedInput(inventory, firstMatch(inventory));
 
-        if (match == null || !InvUtils.fitAll(inv.toInventory(), match.recipe.getOutput(), getOutputSlots())) {
+        if (match == null || !InventoryFit.fitAll(inv.toInventory(), match.recipe.getOutput(), getOutputSlots())) {
             return null;
         }
 
