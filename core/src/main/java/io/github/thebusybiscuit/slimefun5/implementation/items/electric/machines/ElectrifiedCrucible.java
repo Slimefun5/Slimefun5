@@ -2,6 +2,7 @@ package io.github.thebusybiscuit.slimefun5.implementation.items.electric.machine
 
 import org.bukkit.Material;
 import com.cryptomorin.xseries.XMaterial;
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.DataValues;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.Tag;
 import org.bukkit.inventory.ItemStack;
 
@@ -30,11 +31,11 @@ public class ElectrifiedCrucible extends AContainer {
         registerRecipe(10, new ItemStack[] { new ItemStack(Material.BUCKET), new ItemStack(Material.OBSIDIAN) }, new ItemStack[] { new ItemStack(Material.LAVA_BUCKET) });
 
         for (Material terracotta : SlimefunTag.TERRACOTTA.getValues()) {
-            registerRecipe(8, new ItemStack[] { new ItemStack(Material.BUCKET), new ItemStack(terracotta, 12) }, new ItemStack[] { new ItemStack(Material.LAVA_BUCKET) });
+            registerRecipe(8, new ItemStack[] { new ItemStack(Material.BUCKET), DataValues.anyVariant(terracotta, 12) }, new ItemStack[] { new ItemStack(Material.LAVA_BUCKET) });
         }
 
         for (Material leaves : Tag.LEAVES.getValues()) {
-            registerRecipe(10, new ItemStack[] { new ItemStack(Material.BUCKET), new ItemStack(leaves, 16) }, new ItemStack[] { new ItemStack(Material.WATER_BUCKET) });
+            registerRecipe(10, new ItemStack[] { new ItemStack(Material.BUCKET), DataValues.anyVariant(leaves, 16) }, new ItemStack[] { new ItemStack(Material.WATER_BUCKET) });
         }
 
         registerRecipe(10, new ItemStack[] { new ItemStack(Material.BUCKET), MaterialCompat.stack(XMaterial.BLACKSTONE, 8) }, new ItemStack[] { new ItemStack(Material.LAVA_BUCKET) });

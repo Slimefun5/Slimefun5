@@ -1,5 +1,6 @@
 package io.github.thebusybiscuit.slimefun5.utils;
 
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.DataValues;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.InventoryCompat;
 
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.PdcCompat;
@@ -350,7 +351,8 @@ public final class SlimefunUtils {
      *
      * @implNote Metadata is only compared when neither stack carries a Slimefun id. Templates are named
      *           after their id with no lore, which an anvil can type, so a meta match against an id-carrying
-     *           side would let a renamed vanilla stack pass as the Slimefun item (see #14).
+     *           side would let a renamed vanilla stack pass as the Slimefun item (see #14). Below 1.13 two id-less
+     *           stacks must also be the same variant, see {@link DataValues#match(ItemStack, ItemStack)}.
      */
     public static boolean isItemSimilar(@Nullable ItemStack item, @Nullable ItemStack sfitem, boolean checkLore, boolean checkAmount, boolean checkDistinction) {
         if (item == null) {
@@ -370,6 +372,8 @@ public final class SlimefunUtils {
 
         if (itemId != null || sfitemId != null) {
             return Objects.equals(itemId, sfitemId) && (!checkDistinction || canStackDistinctive(itemId, sfitemMeta, itemMeta));
+        } else if (DataValues.carryIdentity() && !DataValues.match(item, sfitem)) {
+            return false;
         } else if (itemMeta == null || sfitemMeta == null) {
             return itemMeta == sfitemMeta;
         }

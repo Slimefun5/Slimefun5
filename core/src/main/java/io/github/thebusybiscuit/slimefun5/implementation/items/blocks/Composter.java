@@ -11,6 +11,7 @@ import org.bukkit.Effect;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import com.cryptomorin.xseries.XMaterial;
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.DataValues;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.Tag;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -52,12 +53,12 @@ public class Composter extends SimpleSlimefunItem<BlockUseHandler> implements Re
         List<ItemStack> items = new LinkedList<>();
 
         for (Material leave : Tag.LEAVES.getValues()) {
-            items.add(new ItemStack(leave, 8));
+            items.add(DataValues.anyVariant(leave, 8));
             items.add(new ItemStack(Material.DIRT));
         }
 
         for (Material sapling : Tag.SAPLINGS.getValues()) {
-            items.add(new ItemStack(sapling, 8));
+            items.add(DataValues.anyVariant(sapling, 8));
             items.add(new ItemStack(Material.DIRT));
         }
 

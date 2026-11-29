@@ -13,11 +13,14 @@ import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 
+import io.github.thebusybiscuit.slimefun5.api.MinecraftVersion;
 import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
 import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.libraries.keys.NamespacedKey;
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.LegacyDataValueStack;
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.SimulatedVersion;
 
 import me.mrCookieSlime.Slimefun.api.inventory.BlockMenu;
 import me.mrCookieSlime.Slimefun.api.inventory.BlockMenuPreset;
@@ -99,6 +102,22 @@ class AContainerRecipePrecedenceTest {
         menu.replaceExistingItem(FIRST_INPUT, new ItemStack(Material.COBBLESTONE, 8));
 
         Assertions.assertEquals(Material.GRAVEL, outputOf(machine.findNextRecipe(menu)));
+    }
+
+    @Test
+    void aVariantInputRunsItsOwnRecipeBelow113() throws ReflectiveOperationException {
+        SimulatedVersion.set(MinecraftVersion.MINECRAFT_1_8);
+        AContainer machine = machine("PRECEDENCE_VARIANT");
+        machine.registerRecipe(1, new ItemStack(Material.SAND, 4), new ItemStack(Material.SANDSTONE));
+        machine.registerRecipe(1, variant(Material.SAND, 1, 4), new ItemStack(Material.RED_SANDSTONE));
+        BlockMenu menu = menu(machine);
+        menu.replaceExistingItem(FIRST_INPUT, variant(Material.SAND, 1, 4));
+
+        Assertions.assertEquals(Material.RED_SANDSTONE, outputOf(machine.findNextRecipe(menu)));
+    }
+
+    private static ItemStack variant(Material material, int dataValue, int amount) {
+        return new LegacyDataValueStack(material, dataValue, amount);
     }
 
     private BlockMenu menu(AContainer machine) {

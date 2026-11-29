@@ -1,5 +1,6 @@
 package io.github.thebusybiscuit.slimefun5.implementation.items.blocks;
 
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.DataValues;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.BlockDataCompat;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.MaterialCompat;
 
@@ -86,12 +87,12 @@ public class Crucible extends SimpleSlimefunItem<BlockUseHandler> implements Rec
         items.add(new ItemStack(Material.LAVA_BUCKET));
 
         for (Material leave : Tag.LEAVES.getValues()) {
-            items.add(new ItemStack(leave, 16));
+            items.add(DataValues.anyVariant(leave, 16));
             items.add(new ItemStack(Material.WATER_BUCKET));
         }
 
         for (Material sapling : SlimefunTag.TERRACOTTA.getValues()) {
-            items.add(new ItemStack(sapling, 12));
+            items.add(DataValues.anyVariant(sapling, 12));
             items.add(new ItemStack(Material.LAVA_BUCKET));
         }
 

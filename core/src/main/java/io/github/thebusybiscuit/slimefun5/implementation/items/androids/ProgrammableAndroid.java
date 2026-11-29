@@ -1,5 +1,6 @@
 package io.github.thebusybiscuit.slimefun5.implementation.items.androids;
 
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.DataValues;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.WorldCompat;
 
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.BlockDataCompat;
@@ -610,12 +611,12 @@ public class ProgrammableAndroid extends SlimefunItem implements InventoryBlock,
 
                 // Logs
                 for (Material mat : Tag.LOGS.getValues()) {
-                    registerFuelType(new MachineFuel(2, new ItemStack(mat)));
+                    registerFuelType(new MachineFuel(2, DataValues.anyVariant(mat)));
                 }
 
                 // Wooden Planks
                 for (Material mat : Tag.PLANKS.getValues()) {
-                    registerFuelType(new MachineFuel(1, new ItemStack(mat)));
+                    registerFuelType(new MachineFuel(1, DataValues.anyVariant(mat)));
                 }
 
                 break;

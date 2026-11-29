@@ -5,6 +5,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 import org.bukkit.Material;
 import com.cryptomorin.xseries.XMaterial;
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.DataValues;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.Tag;
 import org.bukkit.inventory.ItemStack;
 
@@ -31,7 +32,7 @@ public class CoalGenerator extends AGenerator {
 
         // Boats
         for (Material mat : Tag.ITEMS_BOATS.getValues()) {
-            registerFuel(new MachineFuel(5, new ItemStack(mat)));
+            registerFuel(new MachineFuel(5, DataValues.anyVariant(mat)));
         }
 
         // Coal & Charcoal
@@ -40,47 +41,47 @@ public class CoalGenerator extends AGenerator {
 
         // Logs
         for (Material mat : Tag.LOGS.getValues()) {
-            registerFuel(new MachineFuel(4, new ItemStack(mat)));
+            registerFuel(new MachineFuel(4, DataValues.anyVariant(mat)));
         }
 
         // Wooden Planks
         for (Material mat : Tag.PLANKS.getValues()) {
-            registerFuel(new MachineFuel(1, new ItemStack(mat)));
+            registerFuel(new MachineFuel(1, DataValues.anyVariant(mat)));
         }
 
         // Wooden Slabs
         for (Material mat : Tag.WOODEN_SLABS.getValues()) {
-            registerFuel(new MachineFuel(1, new ItemStack(mat)));
+            registerFuel(new MachineFuel(1, DataValues.anyVariant(mat)));
         }
 
         // Wooden Buttons
         for (Material mat : Tag.WOODEN_BUTTONS.getValues()) {
-            registerFuel(new MachineFuel(1, new ItemStack(mat)));
+            registerFuel(new MachineFuel(1, DataValues.anyVariant(mat)));
         }
 
         // Wooden Fences
         for (Material mat : Tag.WOODEN_FENCES.getValues()) {
-            registerFuel(new MachineFuel(1, new ItemStack(mat)));
+            registerFuel(new MachineFuel(1, DataValues.anyVariant(mat)));
         }
 
         // wooden Trapdoors
         for (Material mat : Tag.WOODEN_TRAPDOORS.getValues()) {
-            registerFuel(new MachineFuel(3, new ItemStack(mat)));
+            registerFuel(new MachineFuel(3, DataValues.anyVariant(mat)));
         }
 
         // Wooden Pressure Plates
         for (Material mat : Tag.WOODEN_PRESSURE_PLATES.getValues()) {
-            registerFuel(new MachineFuel(2, new ItemStack(mat)));
+            registerFuel(new MachineFuel(2, DataValues.anyVariant(mat)));
         }
 
         // Wooden Doors
         for (Material mat : Tag.WOODEN_DOORS.getValues()) {
-            registerFuel(new MachineFuel(2, new ItemStack(mat)));
+            registerFuel(new MachineFuel(2, DataValues.anyVariant(mat)));
         }
 
         // Signs
         for (Material mat : Tag.STANDING_SIGNS.getValues()) {
-            registerFuel(new MachineFuel(2, new ItemStack(mat)));
+            registerFuel(new MachineFuel(2, DataValues.anyVariant(mat)));
         }
     }
 

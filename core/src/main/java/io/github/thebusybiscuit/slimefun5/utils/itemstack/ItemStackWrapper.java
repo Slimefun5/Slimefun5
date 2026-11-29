@@ -12,6 +12,8 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.DataValues;
+
 /**
  * This {@link ItemStack}, which is <b>not intended for actual usage</b>, caches its {@link ItemMeta}.
  * This significantly speeds up any {@link ItemStack} comparisons a lot.
@@ -31,6 +33,8 @@ public final class ItemStackWrapper extends ItemStack {
     private final ItemMeta meta;
     private final int amount;
     private final boolean hasItemMeta;
+    private final boolean keepsDataValue;
+    private final short dataValue;
 
     /**
      * @implNote The meta is read once and {@code hasItemMeta} derived from it, rather than calling
@@ -38,7 +42,8 @@ public final class ItemStackWrapper extends ItemStack {
      *           builds a full {@link ItemMeta} and discards it, so asking before reading built the
      *           meta twice - the dominant cost of wrapping, and cargo wraps thousands of items a tick.
      *           {@code ItemFactory.equals(meta, null)} is the same emptiness test Bukkit's own
-     *           {@link ItemStack#hasItemMeta()} uses, so the answer is unchanged on every version.
+     *           {@link ItemStack#hasItemMeta()} uses, so the answer is unchanged on every version. Below 1.13 the
+     *           data value is not part of the meta and {@code super(type)} drops it, so the wrapper keeps it itself.
      */
     private ItemStackWrapper(@Nonnull ItemStack item) {
         super(item.getType());
@@ -48,6 +53,14 @@ public final class ItemStackWrapper extends ItemStack {
         ItemMeta itemMeta = item.getItemMeta();
         hasItemMeta = itemMeta != null && !Bukkit.getItemFactory().equals(itemMeta, null);
         meta = hasItemMeta ? itemMeta : null;
+
+        keepsDataValue = DataValues.carryIdentity();
+        dataValue = keepsDataValue ? item.getDurability() : 0;
+    }
+
+    @Override
+    public short getDurability() {
+        return keepsDataValue ? dataValue : super.getDurability();
     }
 
     @Override

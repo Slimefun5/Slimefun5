@@ -4,6 +4,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 import org.bukkit.Material;
 import com.cryptomorin.xseries.XMaterial;
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.DataValues;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.Tag;
 import org.bukkit.inventory.ItemStack;
 
@@ -62,7 +63,7 @@ public class BioGenerator extends AGenerator {
 
         // Small Flowers (formally just dandelions and poppies).
         for (Material m : Tag.SMALL_FLOWERS.getValues()) {
-            registerFuel(new MachineFuel(1, new ItemStack(m)));
+            registerFuel(new MachineFuel(1, DataValues.anyVariant(m)));
         }
 
         registerFuel(new MachineFuel(4, MaterialCompat.stack(XMaterial.HONEYCOMB)));
@@ -83,21 +84,21 @@ public class BioGenerator extends AGenerator {
 
         // Leaves
         for (Material m : Tag.LEAVES.getValues()) {
-            registerFuel(new MachineFuel(1, new ItemStack(m)));
+            registerFuel(new MachineFuel(1, DataValues.anyVariant(m)));
         }
 
         // Saplings
         for (Material m : Tag.SAPLINGS.getValues()) {
-            registerFuel(new MachineFuel(1, new ItemStack(m)));
+            registerFuel(new MachineFuel(1, DataValues.anyVariant(m)));
         }
 
         // Corals
         for (Material m : Tag.CORALS.getValues()) {
-            registerFuel(new MachineFuel(2, new ItemStack(m)));
+            registerFuel(new MachineFuel(2, DataValues.anyVariant(m)));
         }
 
         for (Material m : Tag.CORAL_BLOCKS.getValues()) {
-            registerFuel(new MachineFuel(2, new ItemStack(m)));
+            registerFuel(new MachineFuel(2, DataValues.anyVariant(m)));
         }
     }
 

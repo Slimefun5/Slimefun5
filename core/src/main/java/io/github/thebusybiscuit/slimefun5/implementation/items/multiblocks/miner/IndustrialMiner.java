@@ -14,6 +14,7 @@ import org.apache.commons.lang.Validate;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import com.cryptomorin.xseries.XMaterial;
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.DataValues;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.Tag;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -118,7 +119,7 @@ public class IndustrialMiner extends MultiBlockMachine {
 
         // Logs
         for (Material mat : Tag.LOGS.getValues()) {
-            fuelTypes.add(new MachineFuel(1, new ItemStack(mat)));
+            fuelTypes.add(new MachineFuel(1, DataValues.anyVariant(mat)));
         }
     }
 
