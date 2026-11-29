@@ -1196,7 +1196,10 @@ public class SurvivalSlimefunGuide implements SlimefunGuideImplementation {
         SlimefunItem sfItem = SlimefunItem.getByItem(item);
 
         if (sfItem != null) {
-            displayItem(profile, sfItem, addToHistory);
+            if (!sfItem.isHidden()) {
+                displayItem(profile, sfItem, addToHistory);
+            }
+
             return;
         }
 

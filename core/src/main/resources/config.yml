@@ -35,9 +35,6 @@ options:
   legacy-ore-washer: false
   # Use the old recipe/behaviour for the Electric Dust Washer. Values: true | false
   legacy-dust-washer: false
-  # Keep the legacy Ore Grinder recipes registered (true) instead of the reworked recipe path (false).
-  # Values: true | false
-  legacy-ore-grinder: true
   # Server default language for item names/lore and messages. A player who hasn't picked their own
   # language (see the 'translation' section) sees this one. Unrecognised codes fall back to 'en' with a
   # console warning. Values: a language code such as en, de, fr, es, it, ru, pl, nl, pt-BR, zh-CN, ja, id, ...

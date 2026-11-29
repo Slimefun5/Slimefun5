@@ -10,10 +10,10 @@ import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.logging.Level;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import javax.annotation.Nonnull;
 
@@ -24,6 +24,7 @@ import org.bukkit.inventory.ItemStack;
 
 import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
 import io.github.thebusybiscuit.slimefun5.core.checks.LiveChecks;
+import io.github.thebusybiscuit.slimefun5.core.machines.UncraftableItems;
 import io.github.thebusybiscuit.slimefun5.core.guide.categories.ItemTypeClassifier;
 
 import com.google.gson.JsonElement;
@@ -151,6 +152,15 @@ public final class PostSetup {
         Slimefun.getWikiText().attributeLegacyTopics();
     }
 
+    private static void hideUncraftableItems() {
+        Set<SlimefunItem> hidden = UncraftableItems.hideFromGuide(Slimefun.getRegistry().getEnabledSlimefunItems());
+
+        if (!hidden.isEmpty()) {
+            Slimefun.logger().log(Level.INFO, "Hid {0} items from the guide whose recipe cannot run on this version: {1}",
+                new Object[] { hidden.size(), hidden.stream().map(SlimefunItem::getId).collect(Collectors.joining(", ")) });
+        }
+    }
+
     /** The checks are a diagnostic, so nothing they do may stop the rest of start-up. */
     private static void startChecks() {
         try {
@@ -178,6 +188,7 @@ public final class PostSetup {
             }
         }
 
+        hideUncraftableItems();
         Bukkit.getPluginManager().callEvent(new SlimefunItemRegistryFinalizedEvent());
         startChecks();
 
@@ -294,14 +305,7 @@ public final class PostSetup {
             }
         }
 
-        // Favour 8 Cobblestone -> 1 Sand Recipe over 1 Cobblestone -> 1 Gravel Recipe
-        Stream<ItemStack[]> stream = grinderRecipes.stream();
-
-        if (!Slimefun.getCfg().getBoolean("options.legacy-ore-grinder")) {
-            stream = stream.sorted((a, b) -> Integer.compare(b[0].getAmount(), a[0].getAmount()));
-        }
-
-        stream.forEach(recipe -> registerMachineRecipe("ELECTRIC_ORE_GRINDER", 4, new ItemStack[] { recipe[0] }, new ItemStack[] { recipe[1] }));
+        grinderRecipes.forEach(recipe -> registerMachineRecipe("ELECTRIC_ORE_GRINDER", 4, new ItemStack[] { recipe[0] }, new ItemStack[] { recipe[1] }));
     }
 
     private static void loadSmelteryRecipes() {
