@@ -1,6 +1,8 @@
 package me.mrCookieSlime.Slimefun.Objects.SlimefunItem.abstractItems;
 
 import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -156,6 +158,42 @@ class ElectricSmelteryIngredientTotalsTest {
         Assertions.assertEquals(1, smeltery.getMachineRecipes().size());
     }
 
+    @Test
+    void aRecipesTotalsAreComputedOnce() {
+        AContainer smeltery = smelteryWithCaramel("TOTALS_CACHED");
+        MachineRecipe caramel = smeltery.getMachineRecipes().get(0);
+
+        Assertions.assertSame(smeltery.getIngredients(caramel), smeltery.getIngredients(caramel));
+    }
+
+    @Test
+    void aRecipeAddedStraightToTheListIsTotalledAndRuns() {
+        AContainer smeltery = smeltery("TOTALS_ADDED_DIRECTLY");
+        smeltery.getMachineRecipes().add(new MachineRecipe(1, new ItemStack[] { new ItemStack(Material.SUGAR), new ItemStack(Material.SUGAR) }, new ItemStack[] { new ItemStack(Material.BRICK) }));
+        BlockMenu menu = menu(smeltery);
+        menu.replaceExistingItem(FIRST_INPUT, new ItemStack(Material.SUGAR, 2));
+
+        Assertions.assertEquals(Material.BRICK, outputOf(smeltery.findNextRecipe(menu)));
+        Assertions.assertNull(menu.getItemInSlot(FIRST_INPUT));
+    }
+
+    @Test
+    void emptyInputSlotsSearchNoRecipe() {
+        AtomicInteger searches = new AtomicInteger();
+        AContainer smeltery = register(new ElectricSmeltery(itemGroup("TOTALS_IDLE"), new SlimefunItemStack("TOTALS_IDLE", Material.FURNACE), RecipeType.NULL, new ItemStack[9]) {
+
+            @Override
+            protected Map<Integer, Integer> findConsumption(Map<Integer, ItemStack> inventory, MachineRecipe recipe) {
+                searches.incrementAndGet();
+                return super.findConsumption(inventory, recipe);
+            }
+        });
+        smeltery.registerRecipe(1, new ItemStack(Material.SUGAR), new ItemStack(Material.PAPER));
+
+        Assertions.assertNull(smeltery.findNextRecipe(menu(smeltery)));
+        Assertions.assertEquals(0, searches.get());
+    }
+
     private static ItemStack[] distinct(int count) {
         Material[] materials = { Material.IRON_INGOT, Material.GOLD_INGOT, Material.REDSTONE, Material.COAL, Material.SAND, Material.GRAVEL, Material.CLAY_BALL };
         ItemStack[] inputs = new ItemStack[count];
@@ -197,11 +235,16 @@ class ElectricSmelteryIngredientTotalsTest {
     }
 
     private static AContainer smeltery(String id) {
-        Slimefun plugin = Slimefun.instance();
-        ItemGroup itemGroup = new ItemGroup(new NamespacedKey(plugin, id.toLowerCase(Locale.ROOT)), new ItemStack(Material.FURNACE));
-        AContainer smeltery = new ElectricSmeltery(itemGroup, new SlimefunItemStack(id, Material.FURNACE), RecipeType.NULL, new ItemStack[9]);
+        return register(new ElectricSmeltery(itemGroup(id), new SlimefunItemStack(id, Material.FURNACE), RecipeType.NULL, new ItemStack[9]));
+    }
+
+    private static ItemGroup itemGroup(String id) {
+        return new ItemGroup(new NamespacedKey(Slimefun.instance(), id.toLowerCase(Locale.ROOT)), new ItemStack(Material.FURNACE));
+    }
+
+    private static AContainer register(AContainer smeltery) {
         smeltery.setCapacity(100).setEnergyConsumption(1).setProcessingSpeed(1);
-        smeltery.register(plugin);
+        smeltery.register(Slimefun.instance());
         return smeltery;
     }
 }

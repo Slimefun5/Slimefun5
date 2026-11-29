@@ -39,6 +39,7 @@ import io.github.thebusybiscuit.slimefun5.implementation.handlers.SimpleBlockBre
 import io.github.thebusybiscuit.slimefun5.implementation.operations.CraftingOperation;
 import io.github.thebusybiscuit.slimefun5.utils.ChestMenuUtils;
 import io.github.thebusybiscuit.slimefun5.utils.SlimefunUtils;
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.MaterialCompat;
 import io.github.thebusybiscuit.slimefun5.utils.itemstack.ItemStackWrapper;
 
 import me.mrCookieSlime.CSCoreLibPlugin.Configuration.Config;
@@ -417,6 +418,11 @@ public abstract class AContainer extends SlimefunItem implements InventoryBlock,
 
     protected MachineRecipe findNextRecipe(BlockMenu inv) {
         Map<Integer, ItemStack> inventory = wrapInputSlots(inv);
+
+        if (inventory.isEmpty()) {
+            return null;
+        }
+
         RecipeMatch match = preferLargerSharedInput(inventory, firstMatch(inventory));
 
         if (match == null || !InvUtils.fitAll(inv.toInventory(), match.recipe.getOutput(), getOutputSlots())) {
@@ -436,7 +442,7 @@ public abstract class AContainer extends SlimefunItem implements InventoryBlock,
         for (int slot : getInputSlots()) {
             ItemStack item = inv.getItemInSlot(slot);
 
-            if (item != null) {
+            if (item != null && !MaterialCompat.isAir(item.getType())) {
                 inventory.put(slot, ItemStackWrapper.wrap(item));
             }
         }

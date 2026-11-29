@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -50,6 +51,12 @@ public class ElectricSmeltery extends AContainer implements NotHopperable {
     private static final int[] border = { 4, 5, 6, 7, 8, 13, 31, 40, 41, 42, 43, 44 };
     private static final int[] inputBorder = { 0, 1, 2, 3, 9, 12, 18, 21, 27, 30, 36, 37, 38, 39 };
     private static final int[] outputBorder = { 14, 15, 16, 17, 23, 26, 32, 33, 34, 35 };
+
+    /**
+     * @implNote Keyed by identity and filled on a miss, so a recipe an addon added straight to
+     *           {@link #getMachineRecipes()} is totalled the first time it is searched.
+     */
+    private final Map<MachineRecipe, List<ItemStack>> ingredientTotals = Collections.synchronizedMap(new IdentityHashMap<>());
 
     @ParametersAreNonnullByDefault
     public ElectricSmeltery(ItemGroup itemGroup, SlimefunItemStack item, RecipeType recipeType, ItemStack[] recipe) {
@@ -120,7 +127,7 @@ public class ElectricSmeltery extends AContainer implements NotHopperable {
     }
 
     private boolean fitsInputSlots(@Nonnull MachineRecipe recipe) {
-        return getIngredients(recipe).size() <= getInputSlots().length;
+        return totalsOf(recipe).size() <= getInputSlots().length;
     }
 
     /**
@@ -129,6 +136,11 @@ public class ElectricSmeltery extends AContainer implements NotHopperable {
     @Override
     @Nonnull
     protected List<ItemStack> getIngredients(@Nonnull MachineRecipe recipe) {
+        return ingredientTotals.computeIfAbsent(recipe, ElectricSmeltery::totalsOf);
+    }
+
+    @Nonnull
+    private static List<ItemStack> totalsOf(@Nonnull MachineRecipe recipe) {
         List<ItemStack> ingredients = new ArrayList<>();
 
         for (ItemStack input : recipe.getInput()) {
@@ -137,7 +149,7 @@ public class ElectricSmeltery extends AContainer implements NotHopperable {
             }
         }
 
-        return ingredients;
+        return Collections.unmodifiableList(ingredients);
     }
 
     private static void addToTotals(@Nonnull List<ItemStack> ingredients, @Nonnull ItemStack input) {
