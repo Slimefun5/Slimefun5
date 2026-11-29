@@ -95,10 +95,10 @@ public class MiddleClickListener implements Listener {
          */
         boolean isOutsideInventoryClick = e.getCursor().getType() == b.getType() && e.getCurrentItem().getType() == Material.AIR;
 
-        // A placed head's block type never equals its item type (a wall head, or SKULL vs SKULL_ITEM below 1.13).
-        boolean isPlacedPlayerHead = MaterialCompat.isPlacedHead(b.getType()) && e.getCursor().getType() == XMaterial.PLAYER_HEAD.parseMaterial();
+        // A wall head (a cargo node, say) is a block type no item has, so the check above misses it.
+        boolean isPlayerWallhead = MaterialCompat.isWallHead(b.getType()) && e.getCursor().getType() == XMaterial.PLAYER_HEAD.parseMaterial();
 
-        return isOutsideInventoryClick || isPlacedPlayerHead;
+        return isOutsideInventoryClick || isPlayerWallhead;
     }
 }
 

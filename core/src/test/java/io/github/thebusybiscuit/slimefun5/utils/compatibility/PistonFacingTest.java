@@ -4,6 +4,7 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.Directional;
 import org.bukkit.block.data.type.Piston;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -105,7 +106,7 @@ class PistonFacingTest {
         BlockDataCompat.placePistonHead(above, BlockFace.UP);
 
         Assertions.assertEquals(Material.PISTON_HEAD, above.getType());
-        Assertions.assertEquals(BlockFace.UP, ((org.bukkit.block.data.Directional) above.getBlockData()).getFacing());
+        Assertions.assertEquals(BlockFace.UP, ((Directional) above.getBlockData()).getFacing());
     }
 
     private Block pistonFacing(BlockFace facing) {
