@@ -72,6 +72,14 @@ class DataValuesTest {
     }
 
     @Test
+    void aShownWildcardHasDataValueZeroBelow113() throws ReflectiveOperationException {
+        SimulatedVersion.set(MinecraftVersion.MINECRAFT_1_8);
+
+        Assertions.assertEquals(0, DataValues.shown(variant(Material.OAK_LOG, DataValues.ANY)).getDurability());
+        Assertions.assertEquals(2, DataValues.shown(variant(Material.OAK_LOG, 2)).getDurability());
+    }
+
+    @Test
     void nothingChangesFrom113() {
         Assertions.assertTrue(SlimefunUtils.isItemSimilar(variant(Material.SAND, 1), variant(Material.SAND, 0), true));
         Assertions.assertEquals(0, DataValues.asAnyVariant(variant(Material.OAK_LOG, 0)).getDurability());

@@ -61,6 +61,19 @@ public final class DataValues {
         return anyVariant(material, 1);
     }
 
+    /**
+     * Turns {@code icon}, a copy of a recipe stack about to be shown, into a stack a client can draw: a 1.8 client
+     * has no model for data value {@link #ANY} on a material with variants. Matching keeps the recipe's own stack.
+     */
+    @Nonnull
+    public static ItemStack shown(@Nonnull ItemStack icon) {
+        if (carryIdentity() && icon.getDurability() == ANY) {
+            icon.setDurability((short) 0);
+        }
+
+        return icon;
+    }
+
     @Nonnull
     static ItemStack asAnyVariant(@Nonnull ItemStack ingredient) {
         if (carryIdentity() && ingredient.getType().getMaxDurability() == 0) {
