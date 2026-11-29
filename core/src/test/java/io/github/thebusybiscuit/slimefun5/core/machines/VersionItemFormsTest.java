@@ -1,8 +1,11 @@
 package io.github.thebusybiscuit.slimefun5.core.machines;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -19,11 +22,17 @@ import com.cryptomorin.xseries.XMaterial;
 
 import io.github.thebusybiscuit.slimefun5.api.MinecraftVersion;
 import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
+import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
 import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
 import io.github.thebusybiscuit.slimefun5.core.multiblocks.MultiBlockMachine;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
+import io.github.thebusybiscuit.slimefun5.implementation.SlimefunItems;
+import io.github.thebusybiscuit.slimefun5.implementation.items.altar.AncientAltar;
+import io.github.thebusybiscuit.slimefun5.implementation.items.autocrafters.AbstractRecipe;
 import io.github.thebusybiscuit.slimefun5.implementation.items.electric.machines.AutoDrier;
+import io.github.thebusybiscuit.slimefun5.implementation.items.tools.GoldPan;
+import io.github.thebusybiscuit.slimefun5.implementation.settings.GoldPanDrop;
 import io.github.thebusybiscuit.slimefun5.libraries.keys.NamespacedKey;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.DataValues;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.LegacyDataValueStack;
@@ -209,6 +218,104 @@ class VersionItemFormsTest {
 
         Assertions.assertEquals(2 * drier.getMachineRecipes().size(), drier.getDisplayRecipes().size());
         Assertions.assertSame(drier.getMachineRecipes().get(0).getInput()[0], drier.getDisplayRecipes().get(0));
+    }
+
+    @Test
+    void aPairListKeepsOnlyThePairsThatRunInTheirItemForm() {
+        List<ItemStack> pairs = Arrays.asList(
+                new ItemStack(Material.COBBLESTONE, 16), new ItemStack(Material.LAVA_BUCKET),
+                StandIns.of(XMaterial.BLACKSTONE, 8), new ItemStack(Material.LAVA_BUCKET),
+                new ItemStack(Material.WHEAT, 4), StandIns.of(XMaterial.SWEET_BERRIES, 1),
+                new ItemStack(Material.STONE, 12), new ItemStack(Material.LAVA_BUCKET));
+
+        List<ItemStack> resolved = VersionItemForms.resolvePairs(pairs);
+
+        Assertions.assertEquals(4, resolved.size());
+        Assertions.assertEquals(Material.COBBLESTONE, resolved.get(0).getType());
+        Assertions.assertEquals(16, resolved.get(0).getAmount());
+        Assertions.assertEquals(Material.STONE, resolved.get(2).getType());
+        Assertions.assertEquals(Material.LAVA_BUCKET, resolved.get(3).getType());
+    }
+
+    @Test
+    void existsIsFalseOnlyForAStackTheVersionLacks() {
+        Assertions.assertTrue(VersionItemForms.exists(new ItemStack(Material.PAPER), null));
+        Assertions.assertFalse(VersionItemForms.exists(new ItemStack(Material.PAPER), StandIns.of(XMaterial.SWEET_BERRIES, 1)));
+    }
+
+    @Test
+    void theAutoCrafterRefusesAnItemWhoseRecipeHoldsAStandIn() {
+        ItemStack[] standInRecipe = { StandIns.of(XMaterial.SWEET_BERRIES, 1), new ItemStack(Material.PAPER), null, null, null, null, null, null, null };
+        ItemStack[] realRecipe = { new ItemStack(Material.PAPER), new ItemStack(Material.PAPER), null, null, null, null, null, null, null };
+        SlimefunItem standIn = new SlimefunItem(itemGroup("CRAFTER_STAND_IN"), new SlimefunItemStack("CRAFTER_STAND_IN", Material.IRON_BLOCK), RecipeType.ENHANCED_CRAFTING_TABLE, standInRecipe);
+        SlimefunItem real = new SlimefunItem(itemGroup("CRAFTER_REAL"), new SlimefunItemStack("CRAFTER_REAL", Material.IRON_BLOCK), RecipeType.ENHANCED_CRAFTING_TABLE, realRecipe);
+
+        Assertions.assertNull(AbstractRecipe.of(standIn, RecipeType.ENHANCED_CRAFTING_TABLE));
+        Assertions.assertNotNull(AbstractRecipe.of(real, RecipeType.ENHANCED_CRAFTING_TABLE));
+    }
+
+    @Test
+    void anAltarRecipeWithAStandInIsNotRegistered() {
+        AncientAltar altar = altar();
+        ItemStack[] standInRecipe = altarRecipe(StandIns.of(XMaterial.SWEET_BERRIES, 1));
+        ItemStack[] realRecipe = altarRecipe(new ItemStack(Material.PAPER));
+
+        RecipeType.ANCIENT_ALTAR.register(standInRecipe, new ItemStack(Material.DIAMOND));
+        Assertions.assertTrue(altar.getRecipes().isEmpty());
+
+        RecipeType.ANCIENT_ALTAR.register(realRecipe, new ItemStack(Material.DIAMOND));
+        Assertions.assertEquals(1, altar.getRecipes().size());
+        Assertions.assertEquals(Material.PAPER, altar.getRecipes().get(0).getInput().get(0).getType());
+    }
+
+    @Test
+    void anAltarRecipeDoesNotRewriteTheCraftedItemsRecipe() {
+        altar();
+        ItemStack[] itemRecipe = altarRecipe(new ItemStack(Material.PAPER));
+        ItemStack[] copy = itemRecipe.clone();
+
+        RecipeType.ANCIENT_ALTAR.register(itemRecipe, new ItemStack(Material.DIAMOND));
+
+        Assertions.assertArrayEquals(copy, itemRecipe);
+        for (int i = 0; i < copy.length; i++) {
+            Assertions.assertSame(copy[i], itemRecipe[i]);
+        }
+    }
+
+    @Test
+    void aGoldPanDropTheVersionLacksIsNeitherDroppedNorShown() {
+        GoldPan pan = new GoldPan(itemGroup("GOLD_PAN_PROBE"), new SlimefunItemStack("GOLD_PAN_PROBE", Material.BOWL), RecipeType.NULL, new ItemStack[9]) {
+
+            @Override
+            protected Set<GoldPanDrop> getGoldPanDrops() {
+                Set<GoldPanDrop> drops = new HashSet<>();
+                drops.add(new GoldPanDrop(this, "chance.FLINT", 50, new ItemStack(Material.FLINT)));
+                drops.add(new GoldPanDrop(this, "chance.BERRIES", 50, StandIns.of(XMaterial.SWEET_BERRIES, 1)));
+                return drops;
+            }
+        };
+        pan.register(Slimefun.instance());
+        pan.postRegister();
+
+        List<ItemStack> display = pan.getDisplayRecipes();
+        Assertions.assertEquals(2, display.size());
+        Assertions.assertEquals(Material.FLINT, display.get(1).getType());
+
+        for (int i = 0; i < 20; i++) {
+            Assertions.assertEquals(Material.FLINT, pan.getRandomOutput().getType());
+        }
+    }
+
+    private static AncientAltar altar() {
+        AncientAltar altar = new AncientAltar(itemGroup("ALTAR_PROBE"), SlimefunItems.ANCIENT_ALTAR, RecipeType.NULL, new ItemStack[9]);
+        altar.register(Slimefun.instance());
+        Assertions.assertSame(altar, SlimefunItems.ANCIENT_ALTAR.getItem(AncientAltar.class));
+        return altar;
+    }
+
+    private static ItemStack[] altarRecipe(ItemStack first) {
+        ItemStack paper = new ItemStack(Material.PAPER);
+        return new ItemStack[] { first, paper, paper, paper, new ItemStack(Material.DIAMOND), paper, paper, paper, paper };
     }
 
     private static MultiBlockMachine multiblock(String id, ItemStack... displayRecipes) {

@@ -29,6 +29,7 @@ import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
 import io.github.thebusybiscuit.slimefun5.core.attributes.RecipeDisplayItem;
 import io.github.thebusybiscuit.slimefun5.core.handlers.EntityInteractHandler;
 import io.github.thebusybiscuit.slimefun5.core.handlers.ItemUseHandler;
+import io.github.thebusybiscuit.slimefun5.core.machines.VersionItemForms;
 import io.github.thebusybiscuit.slimefun5.integrations.Protections;
 import io.github.thebusybiscuit.slimefun5.implementation.SlimefunItems;
 import io.github.thebusybiscuit.slimefun5.implementation.items.SimpleSlimefunItem;
@@ -60,7 +61,12 @@ public class GoldPan extends SimpleSlimefunItem<ItemUseHandler> implements Recip
     public GoldPan(ItemGroup itemGroup, SlimefunItemStack item, RecipeType recipeType, ItemStack[] recipe) {
         super(itemGroup, item, recipeType, recipe);
 
-        drops.addAll(getGoldPanDrops());
+        for (GoldPanDrop drop : getGoldPanDrops()) {
+            if (VersionItemForms.exists(drop.getOutput())) {
+                drops.add(drop);
+            }
+        }
+
         addItemSetting(drops.toArray(new GoldPanDrop[0]));
         addItemHandler(onEntityInteract());
     }

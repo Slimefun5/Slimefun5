@@ -1,6 +1,8 @@
 package io.github.thebusybiscuit.slimefun5.core.machines;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 import javax.annotation.Nonnull;
@@ -41,6 +43,40 @@ public final class VersionItemForms {
     public static boolean resolve(@Nonnull ItemStack[]... stackGroups) {
         for (ItemStack[] stacks : stackGroups) {
             if (!resolveStacks(stacks)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * The input and output pairs of {@code pairs}, a list alternating input and output, that can run on this
+     * version, each stack in its item form.
+     */
+    @Nonnull
+    public static List<ItemStack> resolvePairs(@Nonnull List<ItemStack> pairs) {
+        List<ItemStack> resolved = new ArrayList<>(pairs.size());
+
+        for (int i = 0; i + 1 < pairs.size(); i += 2) {
+            ItemStack[] input = { pairs.get(i) };
+            ItemStack[] output = { pairs.get(i + 1) };
+
+            if (resolve(input, output)) {
+                resolved.add(input[0]);
+                resolved.add(output[0]);
+            }
+        }
+
+        return resolved;
+    }
+
+    /**
+     * Whether every stack exists as an item on this version, without changing any of them.
+     */
+    public static boolean exists(@Nonnull ItemStack... stacks) {
+        for (ItemStack stack : stacks) {
+            if (stack != null && itemForm(stack) == null) {
                 return false;
             }
         }

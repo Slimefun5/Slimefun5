@@ -16,6 +16,7 @@ import org.bukkit.inventory.ShapelessRecipe;
 
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
+import io.github.thebusybiscuit.slimefun5.core.machines.VersionItemForms;
 import io.github.thebusybiscuit.slimefun5.implementation.items.multiblocks.EnhancedCraftingTable;
 import io.github.thebusybiscuit.slimefun5.implementation.tasks.AsyncRecipeChoiceTask;
 
@@ -148,7 +149,7 @@ public abstract class AbstractRecipe {
     /**
      * This static accessor is for {@link SlimefunItem} recipes.
      * Note that the {@link SlimefunItem} must be crafted using the specified {@link RecipeType},
-     * otherwise null will be returned.
+     * and every ingredient must exist as an item on the running version, otherwise null will be returned.
      * 
      * @param item
      *            The {@link SlimefunItem} the recipe belongs to
@@ -159,7 +160,7 @@ public abstract class AbstractRecipe {
      */
     @Nullable
     public static AbstractRecipe of(@Nullable SlimefunItem item, @Nonnull RecipeType recipeType) {
-        if (item != null && item.getRecipeType().equals(recipeType)) {
+        if (item != null && item.getRecipeType().equals(recipeType) && VersionItemForms.exists(item.getRecipe())) {
             return new SlimefunItemRecipe(item);
         } else {
             return null;

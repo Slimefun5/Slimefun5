@@ -27,6 +27,7 @@ import io.github.bakedlibs.dough.items.CustomItemStack;
 import io.github.bakedlibs.dough.recipes.MinecraftRecipe;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
+import io.github.thebusybiscuit.slimefun5.core.machines.VersionItemForms;
 import io.github.thebusybiscuit.slimefun5.core.multiblocks.MultiBlockMachine;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.implementation.SlimefunItems;
@@ -52,8 +53,11 @@ public class RecipeType implements Keyed {
     public static final RecipeType ANCIENT_ALTAR = new RecipeType(new NamespacedKey(Slimefun.instance(), "ancient_altar"), SlimefunItems.ANCIENT_ALTAR.item(), (recipe, output) -> {
         AncientAltar altar = SlimefunItems.ANCIENT_ALTAR.getItem(AncientAltar.class);
 
-        if (altar != null) {
-            altar.getRecipes().add(new AltarRecipe(Arrays.asList(recipe), output));
+        ItemStack[] input = recipe.clone();
+        ItemStack[] result = { output };
+
+        if (altar != null && VersionItemForms.resolve(input, result)) {
+            altar.getRecipes().add(new AltarRecipe(Arrays.asList(input), result[0]));
         }
     });
 

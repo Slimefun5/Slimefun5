@@ -73,7 +73,11 @@ public class SlimefunAutoCrafter extends AbstractAutoCrafter {
             if (item != null) {
                 boolean enabled = !PdcCompat.has(skull, recipeEnabledKey, "BYTE");
                 AbstractRecipe recipe = AbstractRecipe.of(item, targetRecipeType);
-                recipe.setEnabled(enabled);
+
+                if (recipe != null) {
+                    recipe.setEnabled(enabled);
+                }
+
                 return recipe;
             }
         }

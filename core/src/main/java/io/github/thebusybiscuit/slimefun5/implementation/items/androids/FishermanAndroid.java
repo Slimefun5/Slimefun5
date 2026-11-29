@@ -2,6 +2,7 @@ package io.github.thebusybiscuit.slimefun5.implementation.items.androids;
 
 import java.util.concurrent.ThreadLocalRandom;
 
+import javax.annotation.Nonnull;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import org.bukkit.Material;
@@ -15,6 +16,7 @@ import io.github.bakedlibs.dough.collections.RandomizedSet;
 import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
 import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
+import io.github.thebusybiscuit.slimefun5.core.machines.VersionItemForms;
 import io.github.thebusybiscuit.slimefun5.core.services.sounds.SoundEffect;
 
 import me.mrCookieSlime.Slimefun.api.inventory.BlockMenu;
@@ -30,23 +32,29 @@ public class FishermanAndroid extends ProgrammableAndroid {
 
         // Fish
         for (Material fish : Tag.ITEMS_FISHES.getValues()) {
-            fishingLoot.add(new ItemStack(fish), 25);
+            addLoot(new ItemStack(fish), 25);
         }
 
         // Junk
-        fishingLoot.add(new ItemStack(Material.BONE), 10);
-        fishingLoot.add(new ItemStack(Material.STRING), 10);
-        fishingLoot.add(MaterialCompat.stack(XMaterial.INK_SAC), 8);
-        fishingLoot.add(MaterialCompat.stack(XMaterial.KELP), 6);
-        fishingLoot.add(new ItemStack(Material.STICK), 5);
-        fishingLoot.add(new ItemStack(Material.ROTTEN_FLESH), 3);
-        fishingLoot.add(new ItemStack(Material.LEATHER), 2);
-        fishingLoot.add(MaterialCompat.stack(XMaterial.BAMBOO), 3);
+        addLoot(new ItemStack(Material.BONE), 10);
+        addLoot(new ItemStack(Material.STRING), 10);
+        addLoot(MaterialCompat.stack(XMaterial.INK_SAC), 8);
+        addLoot(MaterialCompat.stack(XMaterial.KELP), 6);
+        addLoot(new ItemStack(Material.STICK), 5);
+        addLoot(new ItemStack(Material.ROTTEN_FLESH), 3);
+        addLoot(new ItemStack(Material.LEATHER), 2);
+        addLoot(MaterialCompat.stack(XMaterial.BAMBOO), 3);
 
         // "loot"
-        fishingLoot.add(new ItemStack(Material.SADDLE), 1);
-        fishingLoot.add(new ItemStack(Material.NAME_TAG), 1);
-        fishingLoot.add(MaterialCompat.stack(XMaterial.NAUTILUS_SHELL), 1);
+        addLoot(new ItemStack(Material.SADDLE), 1);
+        addLoot(new ItemStack(Material.NAME_TAG), 1);
+        addLoot(MaterialCompat.stack(XMaterial.NAUTILUS_SHELL), 1);
+    }
+
+    private void addLoot(@Nonnull ItemStack loot, int weight) {
+        if (VersionItemForms.exists(loot)) {
+            fishingLoot.add(loot, weight);
+        }
     }
 
     @Override
