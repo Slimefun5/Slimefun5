@@ -291,6 +291,9 @@ tasks {
         include("**/AddonNameContributionTest*")
         include("**/TestFireworkUtils*")
         include("**/TestChatUtils*")
+        include("**/ItemIdentityForgeryTest*")
+        include("**/ForgeryProbeMachine.java")
+        include("**/TestItemStackWrapper*")
     }
     test {
         enabled = true
@@ -395,6 +398,8 @@ tasks {
         include("**/AddonNameContributionTest*")
         include("**/TestFireworkUtils*")
         include("**/TestChatUtils*")
+        include("**/ItemIdentityForgeryTest*")
+        include("**/TestItemStackWrapper*")
     }
 
     processResources {

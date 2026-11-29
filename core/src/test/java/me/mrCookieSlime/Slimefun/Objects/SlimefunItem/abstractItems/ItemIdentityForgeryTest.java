@@ -1,0 +1,176 @@
+package me.mrCookieSlime.Slimefun.Objects.SlimefunItem.abstractItems;
+
+import java.util.Locale;
+
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockbukkit.mockbukkit.MockBukkit;
+import org.mockbukkit.mockbukkit.ServerMock;
+
+import io.github.bakedlibs.dough.items.CustomItemStack;
+import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
+import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItem;
+import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
+import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
+import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
+import io.github.thebusybiscuit.slimefun5.libraries.keys.NamespacedKey;
+import io.github.thebusybiscuit.slimefun5.utils.SlimefunUtils;
+import io.github.thebusybiscuit.slimefun5.utils.itemstack.ItemStackWrapper;
+
+import me.mrCookieSlime.Slimefun.api.inventory.BlockMenu;
+import me.mrCookieSlime.Slimefun.api.inventory.BlockMenuPreset;
+
+/**
+ * A vanilla stack renamed to a Slimefun id (an anvil can type {@code FORGE_TEST_DUST}) must never pass as
+ * that Slimefun item, in a comparison or in a stack merge.
+ */
+class ItemIdentityForgeryTest {
+
+    private static final String DUST_ID = "FORGE_TEST_DUST";
+    private static final int INPUT_SLOT = 19;
+
+    private static World world;
+    private static SlimefunItem dust;
+    private static AContainer machine;
+
+    @BeforeAll
+    static void load() {
+        ServerMock server = MockBukkit.mock();
+        Slimefun plugin = MockBukkit.load(Slimefun.class);
+        world = server.addSimpleWorld("forgery");
+
+        ItemGroup itemGroup = new ItemGroup(new NamespacedKey(plugin, "forgery"), new ItemStack(Material.GUNPOWDER));
+        dust = new SlimefunItem(itemGroup, new SlimefunItemStack(DUST_ID, Material.GUNPOWDER), RecipeType.NULL, new ItemStack[9]);
+        dust.register(plugin);
+        machine = machine(plugin, "FORGE_TEST_MACHINE");
+    }
+
+    @AfterAll
+    static void unload() {
+        MockBukkit.unmock();
+    }
+
+    private static ItemStack realDust(int amount) {
+        ItemStack stack = dust.getItem().clone();
+        stack.setAmount(amount);
+        return stack;
+    }
+
+    private static ItemStack forgedDust(int amount) {
+        ItemStack stack = new ItemStack(Material.GUNPOWDER, amount);
+        ItemMeta meta = stack.getItemMeta();
+        meta.setDisplayName(DUST_ID);
+        stack.setItemMeta(meta);
+        return stack;
+    }
+
+    @Test
+    @DisplayName("The forged stack looks exactly like the template, so only the id tells them apart")
+    void forgedStackCopiesTheTemplateMeta() {
+        ItemMeta template = dust.getItem().getItemMeta();
+        Assertions.assertEquals(DUST_ID, template.getDisplayName());
+        Assertions.assertFalse(template.hasLore());
+        Assertions.assertNull(SlimefunItem.getByItem(forgedDust(1)));
+    }
+
+    @Test
+    @DisplayName("A renamed vanilla stack is not similar to the Slimefun template")
+    void forgedIsNotSimilarToTemplate() {
+        Assertions.assertFalse(SlimefunUtils.isItemSimilar(forgedDust(1), dust.getItem(), true));
+        Assertions.assertFalse(SlimefunUtils.isItemSimilar(forgedDust(1), dust.getItem(), false));
+    }
+
+    @Test
+    @DisplayName("A renamed vanilla stack is not similar to a wrapped real item (the cargo path)")
+    void forgedIsNotSimilarToWrappedRealItem() {
+        Assertions.assertFalse(SlimefunUtils.isItemSimilar(ItemStackWrapper.wrap(forgedDust(1)), ItemStackWrapper.wrap(realDust(1)), true, false));
+        Assertions.assertFalse(SlimefunUtils.isItemSimilar(ItemStackWrapper.wrap(realDust(1)), ItemStackWrapper.wrap(forgedDust(1)), true, false));
+    }
+
+    @Test
+    @DisplayName("A real Slimefun item is not similar to an id-less custom stack of the same name")
+    void realIsNotSimilarToIdlessTemplate() {
+        Assertions.assertFalse(SlimefunUtils.isItemSimilar(realDust(1), forgedDust(1), true));
+    }
+
+    @Test
+    @DisplayName("Real items still match the template, by id, even when renamed")
+    void realItemStillMatches() {
+        Assertions.assertTrue(SlimefunUtils.isItemSimilar(realDust(1), dust.getItem(), true));
+        Assertions.assertTrue(SlimefunUtils.isItemSimilar(ItemStackWrapper.wrap(realDust(1)), ItemStackWrapper.wrap(realDust(1)), true, false));
+
+        ItemStack renamed = realDust(1);
+        ItemMeta meta = renamed.getItemMeta();
+        meta.setDisplayName("Bob");
+        renamed.setItemMeta(meta);
+        Assertions.assertTrue(SlimefunUtils.isItemSimilar(renamed, dust.getItem(), true));
+    }
+
+    @Test
+    @DisplayName("Two id-less custom stacks with equal meta still match")
+    void idlessStacksStillCompareByMeta() {
+        ItemStack first = CustomItemStack.create(Material.LAVA_BUCKET, "&4SuperHot.exe", "", "&6Hello");
+        ItemStack second = CustomItemStack.create(Material.LAVA_BUCKET, "&4SuperHot.exe", "", "&6Hello");
+        ItemStack other = CustomItemStack.create(Material.LAVA_BUCKET, "&4Cold.exe", "", "&6Hello");
+
+        Assertions.assertTrue(SlimefunUtils.isItemSimilar(first, second, true));
+        Assertions.assertTrue(SlimefunUtils.isItemSimilar(ItemStackWrapper.wrap(first), ItemStackWrapper.wrap(second), true, false));
+        Assertions.assertFalse(SlimefunUtils.isItemSimilar(first, other, true));
+    }
+
+    @Test
+    @DisplayName("A machine recipe that takes the Slimefun item ignores the forged stack")
+    void forgedStackDoesNotRunARecipe() {
+        BlockMenu menu = menu();
+        menu.replaceExistingItem(INPUT_SLOT, forgedDust(1));
+        Assertions.assertNull(machine.findNextRecipe(menu));
+
+        menu.replaceExistingItem(INPUT_SLOT, realDust(1));
+        Assertions.assertNotNull(machine.findNextRecipe(menu));
+    }
+
+    @Test
+    @DisplayName("A forged stack pushed into a menu never merges into the real item")
+    void forgedStackDoesNotMergeIntoRealItem() {
+        BlockMenu menu = menu();
+        menu.replaceExistingItem(INPUT_SLOT, realDust(1));
+
+        ItemStack leftover = menu.pushItem(forgedDust(5), INPUT_SLOT);
+
+        Assertions.assertEquals(1, menu.getItemInSlot(INPUT_SLOT).getAmount());
+        Assertions.assertNotNull(leftover);
+        Assertions.assertEquals(5, leftover.getAmount());
+    }
+
+    @Test
+    @DisplayName("A real stack pushed into a menu still merges into the real item")
+    void realStackStillMerges() {
+        BlockMenu menu = menu();
+        menu.replaceExistingItem(INPUT_SLOT, realDust(1));
+
+        Assertions.assertNull(menu.pushItem(realDust(5), INPUT_SLOT));
+        Assertions.assertEquals(6, menu.getItemInSlot(INPUT_SLOT).getAmount());
+        Assertions.assertSame(dust, SlimefunItem.getByItem(menu.getItemInSlot(INPUT_SLOT)));
+    }
+
+    private static BlockMenu menu() {
+        return new BlockMenu(BlockMenuPreset.getPreset(machine.getId()), new Location(world, 0, 64, 0));
+    }
+
+    private static AContainer machine(Slimefun plugin, String id) {
+        ItemGroup itemGroup = new ItemGroup(new NamespacedKey(plugin, id.toLowerCase(Locale.ROOT)), new ItemStack(Material.IRON_BLOCK));
+        AContainer container = new ForgeryProbeMachine(itemGroup, id);
+        container.setCapacity(100).setEnergyConsumption(1).setProcessingSpeed(1);
+        container.register(plugin);
+        container.registerRecipe(1, dust.getItem(), new ItemStack(Material.IRON_INGOT));
+        return container;
+    }
+}

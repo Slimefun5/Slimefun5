@@ -10,8 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
-import java.util.Optional;
-import java.util.OptionalInt;
+import java.util.Objects;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -36,7 +35,6 @@ import io.github.thebusybiscuit.slimefun5.utils.compatibility.ItemMetaCompat;
 import org.bukkit.metadata.FixedMetadataValue;
 
 import io.github.bakedlibs.dough.common.CommonPatterns;
-import io.github.bakedlibs.dough.items.ItemMetaSnapshot;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.VersionedPlayerHead;
 import io.github.thebusybiscuit.slimefun5.api.MinecraftVersion;
 import io.github.thebusybiscuit.slimefun5.api.events.SlimefunItemSpawnEvent;
@@ -46,8 +44,6 @@ import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun5.core.attributes.DistinctiveItem;
 import io.github.thebusybiscuit.slimefun5.core.attributes.Radioactive;
 import io.github.thebusybiscuit.slimefun5.core.attributes.Soulbound;
-import io.github.thebusybiscuit.slimefun5.core.debug.Debug;
-import io.github.thebusybiscuit.slimefun5.core.debug.TestCase;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.implementation.SlimefunItems;
 import io.github.thebusybiscuit.slimefun5.implementation.items.altar.AncientPedestal;
@@ -351,6 +347,10 @@ public final class SlimefunUtils {
      *            @see DistinctiveItem
      *
      * @return True if the given {@link ItemStack}s are similar under the given constraints
+     *
+     * @implNote Metadata is only compared when neither stack carries a Slimefun id. Templates are named
+     *           after their id with no lore, which an anvil can type, so a meta match against an id-carrying
+     *           side would let a renamed vanilla stack pass as the Slimefun item (see #14).
      */
     public static boolean isItemSimilar(@Nullable ItemStack item, @Nullable ItemStack sfitem, boolean checkLore, boolean checkAmount, boolean checkDistinction) {
         if (item == null) {
@@ -362,129 +362,32 @@ public final class SlimefunUtils {
         } else if (checkAmount && item.getAmount() < sfitem.getAmount()) {
             return false;
         }
-        SlimefunItem sf_sfitem = SlimefunItem.getByItem(sfitem);
-        SlimefunItem sf_item = SlimefunItem.getByItem(item);
-   
-        if (sf_sfitem != null && sf_item != null) {
-            if (!sf_sfitem.getId().equals(sf_item.getId())) {
-                return false;
-            }
-            /*
-             * PR #3417
-             *
-             * Some items can't rely on just IDs matching and will implement {@link DistinctiveItem}
-             * in which case we want to use the method provided to compare
-             */
-            if (checkDistinction && sf_sfitem instanceof DistinctiveItem && sf_item instanceof DistinctiveItem) {
-                DistinctiveItem distinctive = (DistinctiveItem) sf_sfitem;
-                // Compare the ACTUAL stacks, not the shared item templates - passing templates makes every
-                // two items of the same id look identical (e.g. two different backpacks), which lets
-                // distinct items wrongly stack and duplicate. (Matches upstream Slimefun behaviour.)
-                return distinctive.canStack(sfitem.getItemMeta(), item.getItemMeta());
-            }
-            return true;
-        } else if (item.hasItemMeta()) {
-            Debug.log(TestCase.CARGO_INPUT_TESTING, "SlimefunUtils#isItemSimilar - item.hasItemMeta()");
-            ItemMeta itemMeta = item.getItemMeta();
 
-            if (sf_sfitem != null) {
-                String id = Slimefun.getItemDataService().getItemData(itemMeta).orElse(null);
+        ItemMeta itemMeta = item.hasItemMeta() ? item.getItemMeta() : null;
+        ItemMeta sfitemMeta = sfitem.hasItemMeta() ? sfitem.getItemMeta() : null;
+        String itemId = getSlimefunId(itemMeta);
+        String sfitemId = getSlimefunId(sfitemMeta);
 
-                if (id != null) {
-                    if (checkDistinction) {
-                        /*
-                         * PR #3417
-                         *
-                         * Some items can't rely on just IDs matching and will implement {@link DistinctiveItem}
-                         * in which case we want to use the method provided to compare
-                         */
-                        Optional<DistinctiveItem> optionalDistinctive = getDistinctiveItem(id);
-                        if (optionalDistinctive.isPresent()) {
-                            ItemMeta sfItemMeta = sfitem.getItemMeta();
-                            return optionalDistinctive.get().canStack(sfItemMeta, itemMeta);
-                        }
-                    }
-                    return id.equals((sf_sfitem.getId()));
-                }
-
-                ItemMeta meta = sf_sfitem.getItem().getItemMeta();
-                return equalsItemMeta(itemMeta, meta, checkLore);
-            } else if (sfitem instanceof ItemStackWrapper && sfitem.hasItemMeta()) {
-                Debug.log(TestCase.CARGO_INPUT_TESTING, "  is wrapper");
-                /*
-                 * Cargo optimization (PR #3258)
-                 *
-                 * Slimefun items may be ItemStackWrapper's in the context of cargo
-                 * so let's try to do an ID comparison before meta comparison
-                 */
-                Debug.log(TestCase.CARGO_INPUT_TESTING, "  sfitem is ItemStackWrapper - possible SF Item: {}", sfitem);
-
-                ItemMeta possibleSfItemMeta = sfitem.getItemMeta();
-                String id = Slimefun.getItemDataService().getItemData(itemMeta).orElse(null);
-                String possibleItemId = Slimefun.getItemDataService().getItemData(possibleSfItemMeta).orElse(null);
-                // Prioritize SlimefunItem id comparison over ItemMeta comparison
-                if (id != null && id.equals(possibleItemId)) {
-                    Debug.log(TestCase.CARGO_INPUT_TESTING, "  Item IDs matched!");
-
-                    /*
-                     * PR #3417
-                     *
-                     * Some items can't rely on just IDs matching and will implement {@link DistinctiveItem}
-                     * in which case we want to use the method provided to compare
-                     */
-                    Optional<DistinctiveItem> optionalDistinctive = getDistinctiveItem(id);
-                    if (optionalDistinctive.isPresent()) {
-                        return optionalDistinctive.get().canStack(possibleSfItemMeta, itemMeta);
-                    }
-                    return true;
-                } else {
-                    Debug.log(TestCase.CARGO_INPUT_TESTING, "  Item IDs don't match, checking meta {} == {} (lore: {})", itemMeta, possibleSfItemMeta, checkLore);
-                    return equalsItemMeta(itemMeta, possibleSfItemMeta, checkLore);
-                }
-            } else if (sfitem.hasItemMeta()) {
-                ItemMeta sfItemMeta = sfitem.getItemMeta();
-                Debug.log(TestCase.CARGO_INPUT_TESTING, "  Comparing meta (vanilla items?) - {} == {} (lore: {})", itemMeta, sfItemMeta, checkLore);
-                return equalsItemMeta(itemMeta, sfItemMeta, checkLore);
-            } else {
-                return false;
-            }
-        } else {
-            return !sfitem.hasItemMeta();
+        if (itemId != null || sfitemId != null) {
+            return Objects.equals(itemId, sfitemId) && (!checkDistinction || canStackDistinctive(itemId, sfitemMeta, itemMeta));
+        } else if (itemMeta == null || sfitemMeta == null) {
+            return itemMeta == sfitemMeta;
         }
+
+        return equalsItemMeta(itemMeta, sfitemMeta, checkLore);
     }
 
-    private static @Nonnull Optional<DistinctiveItem> getDistinctiveItem(@Nonnull String id) {
+    private static @Nullable String getSlimefunId(@Nullable ItemMeta meta) {
+        return meta == null ? null : Slimefun.getItemDataService().getItemData(meta).orElse(null);
+    }
+
+    /**
+     * @implNote Compares the actual stacks, never the shared templates: passing templates makes two items of
+     *           one id (two different backpacks) look identical, so they would stack and duplicate.
+     */
+    private static boolean canStackDistinctive(@Nonnull String id, @Nonnull ItemMeta sfitemMeta, @Nonnull ItemMeta itemMeta) {
         SlimefunItem slimefunItem = SlimefunItem.getById(id);
-        if (slimefunItem instanceof DistinctiveItem) {
-            DistinctiveItem distinctive = (DistinctiveItem) slimefunItem;            return Optional.of(distinctive);
-        }
-        return Optional.empty();
-    }
-
-    private static boolean equalsItemMeta(@Nonnull ItemMeta itemMeta, @Nonnull ItemMetaSnapshot itemMetaSnapshot, boolean checkLore) {
-        Optional<String> displayName = itemMetaSnapshot.getDisplayName();
-
-        if (itemMeta.hasDisplayName() != displayName.isPresent()) {
-            return false;
-        } else if (itemMeta.hasDisplayName() && displayName.isPresent() && !itemMeta.getDisplayName().equals(displayName.get())) {
-            return false;
-        } else if (checkLore) {
-            Optional<List<String>> itemLore = itemMetaSnapshot.getLore();
-
-            if (itemMeta.hasLore() && itemLore.isPresent() && !equalsLore(itemMeta.getLore(), itemLore.get())) {
-                return false;
-            } else if (itemMeta.hasLore() != itemLore.isPresent()) {
-                return false;
-            }
-        }
-
-        // Fixes #3133: name and lore are not enough
-        OptionalInt itemCustomModelData = itemMetaSnapshot.getCustomModelData();
-        if (ItemMetaCompat.hasCustomModelData(itemMeta) && itemCustomModelData.isPresent() && ItemMetaCompat.getCustomModelData(itemMeta) != itemCustomModelData.getAsInt()) {
-            return false;
-        } else {
-            return ItemMetaCompat.hasCustomModelData(itemMeta) == itemCustomModelData.isPresent();
-        }
+        return !(slimefunItem instanceof DistinctiveItem) || ((DistinctiveItem) slimefunItem).canStack(sfitemMeta, itemMeta);
     }
 
     private static boolean equalsItemMeta(@Nonnull ItemMeta itemMeta, @Nonnull ItemMeta sfitemMeta, boolean checkLore) {
