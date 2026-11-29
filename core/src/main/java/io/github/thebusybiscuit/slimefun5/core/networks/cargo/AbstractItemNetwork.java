@@ -1,6 +1,7 @@
 package io.github.thebusybiscuit.slimefun5.core.networks.cargo;
 
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.BlockDataCompat;
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.MaterialCompat;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -12,7 +13,6 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 import org.bukkit.Location;
 import org.bukkit.Material;
-import com.cryptomorin.xseries.XMaterial;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.inventory.ItemStack;
@@ -52,21 +52,20 @@ abstract class AbstractItemNetwork extends Network {
         if (l.getWorld().isChunkLoaded(l.getBlockX() >> 4, l.getBlockZ() >> 4)) {
             Block block = l.getBlock();
 
-            if (block.getType() == XMaterial.PLAYER_WALL_HEAD.parseMaterial()) {
+            if (MaterialCompat.isWallHead(block.getType())) {
                 BlockFace cached = connectorCache.get(l);
 
                 if (cached != null) {
                     return Optional.of(block.getRelative(cached));
                 }
 
-                Object facingValue = BlockDataCompat.get(BlockDataCompat.getBlockData(block), "getFacing");
+                BlockFace facing = BlockDataCompat.getWallHeadFacing(block);
 
-                if (!(facingValue instanceof BlockFace)) {
-                    // Legacy servers have no Directional block data; this connector can't be resolved.
+                if (facing == null) {
                     return Optional.empty();
                 }
 
-                BlockFace face = ((BlockFace) facingValue).getOppositeFace();
+                BlockFace face = facing.getOppositeFace();
                 connectorCache.put(l, face);
                 return Optional.of(block.getRelative(face));
             }

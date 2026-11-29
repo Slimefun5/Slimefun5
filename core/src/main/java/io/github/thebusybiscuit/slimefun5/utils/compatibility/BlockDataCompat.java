@@ -9,6 +9,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.entity.FallingBlock;
 
@@ -188,6 +189,50 @@ public final class BlockDataCompat {
     @Nullable
     public static Object get(@Nullable Object data, String getter) {
         return data == null ? null : ReflectionCompat.invoke(data, getter);
+    }
+
+    /**
+     * The way a head hanging on a wall faces, which is away from the wall it hangs on.
+     *
+     * @param block
+     *            The {@link Block}
+     *
+     * @return The facing, or {@code null} when the block is no head hanging on a wall, a head on the floor included
+     */
+    @Nullable
+    public static BlockFace getWallHeadFacing(Block block) {
+        if (!MaterialCompat.isWallHead(block.getType())) {
+            return null;
+        }
+
+        Object data = getBlockData(block);
+
+        if (data == null) {
+            return legacyWallSkullFacing(block.getData());
+        }
+
+        Object facing = get(data, "getFacing");
+        return facing instanceof BlockFace ? (BlockFace) facing : null;
+    }
+
+    /**
+     * @implNote Below 1.13 a placed skull keeps its placement in the low three bits of its data value, 1 on the
+     *           floor and 2 to 5 on a wall; the {@code 0x8} bit is the unrelated no-drop flag.
+     */
+    @Nullable
+    static BlockFace legacyWallSkullFacing(int data) {
+        switch (data & 0x7) {
+            case 2:
+                return BlockFace.NORTH;
+            case 3:
+                return BlockFace.SOUTH;
+            case 4:
+                return BlockFace.WEST;
+            case 5:
+                return BlockFace.EAST;
+            default:
+                return null;
+        }
     }
 
     /**

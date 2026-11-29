@@ -277,6 +277,16 @@ public final class MaterialCompat {
     }
 
     /**
+     * Whether a block of {@code material} may be a head hanging on a wall.
+     *
+     * @implNote Below 1.13 every placed head is {@code SKULL}, on the floor or on a wall alike, and only its data
+     *           value tells them apart, so there this holds for a floor head too.
+     */
+    public static boolean isWallHead(@Nullable Material material) {
+        return material != null && (material == XMaterial.PLAYER_WALL_HEAD.parseMaterial() || "SKULL".equals(material.name()));
+    }
+
+    /**
      * Whether the given {@link Material} can be placed as a block, version-aware.
      * <p>
      * On 1.13+ this is just {@link Material#isBlock()}. On legacy versions (pre-1.13) some placeable

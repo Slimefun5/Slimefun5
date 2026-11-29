@@ -141,9 +141,10 @@ public class DebugFishListener implements Listener {
         if (b.getState() instanceof Skull) {
             p.sendMessage(ChatColors.color("&dSkull: " + greenCheckmark));
 
-            // Check if the skull is a wall skull, and if so use Directional instead of Rotatable.
-            if (b.getType() == XMaterial.PLAYER_WALL_HEAD.parseMaterial()) {
-                p.sendMessage(ChatColors.color("  &dFacing: &e" + BlockDataCompat.get(BlockDataCompat.getBlockData(b), "getFacing")));
+            BlockFace wallHeadFacing = BlockDataCompat.getWallHeadFacing(b);
+
+            if (wallHeadFacing != null) {
+                p.sendMessage(ChatColors.color("  &dFacing: &e" + wallHeadFacing));
             } else {
                 p.sendMessage(ChatColors.color("  &dRotation: &e" + BlockDataCompat.get(BlockDataCompat.getBlockData(b), "getRotation")));
             }
