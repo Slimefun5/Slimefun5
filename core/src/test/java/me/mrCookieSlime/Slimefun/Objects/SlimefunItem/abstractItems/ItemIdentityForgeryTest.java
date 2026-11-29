@@ -35,6 +35,8 @@ import me.mrCookieSlime.Slimefun.api.inventory.BlockMenuPreset;
 class ItemIdentityForgeryTest {
 
     private static final String DUST_ID = "FORGE_TEST_DUST";
+    private static final String DISABLED_ID = "FORGE_TEST_DISABLED";
+    private static final String UNREGISTERED_ID = "FORGE_TEST_UNREGISTERED";
     private static final int INPUT_SLOT = 19;
 
     private static World world;
@@ -50,6 +52,12 @@ class ItemIdentityForgeryTest {
         ItemGroup itemGroup = new ItemGroup(new NamespacedKey(plugin, "forgery"), new ItemStack(Material.GUNPOWDER));
         dust = new SlimefunItem(itemGroup, new SlimefunItemStack(DUST_ID, Material.GUNPOWDER), RecipeType.NULL, new ItemStack[9]);
         dust.register(plugin);
+
+        Slimefun.getItemCfg().setValue(DISABLED_ID + ".enabled", false);
+        SlimefunItem disabled = new SlimefunItem(itemGroup, new SlimefunItemStack(DISABLED_ID, Material.GUNPOWDER), RecipeType.NULL, new ItemStack[9]);
+        disabled.register(plugin);
+        Assertions.assertTrue(disabled.isDisabled());
+
         machine = machine(plugin, "FORGE_TEST_MACHINE");
     }
 
@@ -70,6 +78,31 @@ class ItemIdentityForgeryTest {
         meta.setDisplayName(DUST_ID);
         stack.setItemMeta(meta);
         return stack;
+    }
+
+    /**
+     * A gunpowder stack carrying {@code id} and named after the real item's id, as an anvil leaves it.
+     */
+    private static ItemStack namedWithForeignId(String id) {
+        ItemStack stack = forgedDust(1);
+        ItemMeta meta = stack.getItemMeta();
+        Slimefun.getItemDataService().setItemData(meta, id);
+        stack.setItemMeta(meta);
+        return stack;
+    }
+
+    @Test
+    @DisplayName("A stack with an unregistered or disabled id is not similar to an id-less stack of the same name")
+    void foreignIdIsNotSimilarToIdlessStackOfTheSameName() {
+        for (String id : new String[] { UNREGISTERED_ID, DISABLED_ID }) {
+            ItemStack foreign = namedWithForeignId(id);
+            Assertions.assertEquals(DUST_ID, foreign.getItemMeta().getDisplayName());
+
+            Assertions.assertFalse(SlimefunUtils.isItemSimilar(foreign, forgedDust(1), true), id);
+            Assertions.assertFalse(SlimefunUtils.isItemSimilar(forgedDust(1), foreign, true), id);
+            Assertions.assertFalse(SlimefunUtils.isItemSimilar(ItemStackWrapper.wrap(foreign), ItemStackWrapper.wrap(forgedDust(1)), true, false), id);
+            Assertions.assertFalse(SlimefunUtils.isItemSimilar(ItemStackWrapper.wrap(forgedDust(1)), ItemStackWrapper.wrap(foreign), true, false), id);
+        }
     }
 
     @Test
