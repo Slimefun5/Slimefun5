@@ -13,6 +13,8 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.entity.FallingBlock;
 
+import com.cryptomorin.xseries.XMaterial;
+
 /**
  * Compatibility helpers for the {@code org.bukkit.block.data.BlockData} API, which only exists from
  * Minecraft 1.13 onwards.
@@ -32,6 +34,8 @@ import org.bukkit.entity.FallingBlock;
  * the real {@code BlockData} methods are used.
  */
 public final class BlockDataCompat {
+
+    private static final int LEGACY_PISTON_EXTENDED = 0x8;
 
     private BlockDataCompat() {}
 
@@ -216,12 +220,89 @@ public final class BlockDataCompat {
     }
 
     /**
-     * @implNote Below 1.13 a placed skull keeps its placement in the low three bits of its data value, 1 on the
-     *           floor and 2 to 5 on a wall; the {@code 0x8} bit is the unrelated no-drop flag.
+     * @implNote Below 1.13 a placed skull keeps its placement in the low three bits of its data value as a
+     *           {@link #legacyFacing(int)}, UP for the floor and a horizontal face on a wall; the {@code 0x8} bit is
+     *           the unrelated no-drop flag.
      */
     @Nullable
     static BlockFace legacyWallSkullFacing(int data) {
+        BlockFace facing = legacyFacing(data);
+        return facing == BlockFace.UP || facing == BlockFace.DOWN ? null : facing;
+    }
+
+    /**
+     * The way a piston faces, across versions.
+     *
+     * @param piston
+     *            A piston {@link Block}
+     *
+     * @return The facing, or {@code null} if it cannot be read
+     */
+    @Nullable
+    public static BlockFace getPistonFacing(Block piston) {
+        Object data = getBlockData(piston);
+
+        if (data == null) {
+            return legacyFacing(piston.getData());
+        }
+
+        Object facing = get(data, "getFacing");
+        return facing instanceof BlockFace ? (BlockFace) facing : null;
+    }
+
+    /**
+     * Extends or retracts a piston in place, without physics, keeping its facing. The piston head is not touched.
+     *
+     * @param piston
+     *            A piston {@link Block}
+     * @param extended
+     *            Whether the piston is extended
+     */
+    public static void setPistonExtended(Block piston, boolean extended) {
+        Object data = getBlockData(piston);
+
+        if (data == null) {
+            piston.setData(legacyPistonData(piston.getData(), extended), false);
+            return;
+        }
+
+        set(data, "setExtended", extended);
+        setBlockData(piston, data, false);
+    }
+
+    /**
+     * Places a regular, not sticky, piston head facing {@code facing}, without physics.
+     *
+     * @param block
+     *            The {@link Block} to place the head at
+     * @param facing
+     *            The way the head faces
+     */
+    public static void placePistonHead(Block block, BlockFace facing) {
+        Material head = XMaterial.PISTON_HEAD.parseMaterial();
+        Object data = createBlockData(head);
+
+        if (data == null) {
+            block.setTypeIdAndData(head.getId(), legacyFacingData(facing), false);
+            return;
+        }
+
+        set(data, "setFacing", facing);
+        setBlockData(block, data, false);
+    }
+
+    /**
+     * @implNote The server's own direction index ({@code EnumDirection} in 1.8.8, which {@code BlockPiston},
+     *           {@code BlockPistonExtension} and {@code BlockSkull} read from the low three bits), not Bukkit's
+     *           {@code MaterialData}, whose {@code Skull#getFacing} swaps WEST and EAST.
+     */
+    @Nullable
+    static BlockFace legacyFacing(int data) {
         switch (data & 0x7) {
+            case 0:
+                return BlockFace.DOWN;
+            case 1:
+                return BlockFace.UP;
             case 2:
                 return BlockFace.NORTH;
             case 3:
@@ -233,6 +314,35 @@ public final class BlockDataCompat {
             default:
                 return null;
         }
+    }
+
+    /**
+     * @see #legacyFacing(int)
+     */
+    static byte legacyFacingData(BlockFace facing) {
+        switch (facing) {
+            case DOWN:
+                return 0;
+            case UP:
+                return 1;
+            case NORTH:
+                return 2;
+            case SOUTH:
+                return 3;
+            case WEST:
+                return 4;
+            case EAST:
+                return 5;
+            default:
+                throw new IllegalArgumentException("A block cannot face " + facing);
+        }
+    }
+
+    /**
+     * @implNote Below 1.13 the {@code 0x8} bit of a piston's data value is whether it is extended.
+     */
+    static byte legacyPistonData(int data, boolean extended) {
+        return (byte) ((data & 0x7) | (extended ? LEGACY_PISTON_EXTENDED : 0));
     }
 
     /**

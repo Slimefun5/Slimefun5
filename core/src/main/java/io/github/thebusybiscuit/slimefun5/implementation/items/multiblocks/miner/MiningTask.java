@@ -357,11 +357,9 @@ class MiningTask implements Runnable {
 
                 // Check if the above block is valid
                 if (above.isEmpty() || above.getType() == XMaterial.PISTON_HEAD.parseMaterial()) {
-                    Object piston = BlockDataCompat.getBlockData(block);
-
                     // Check if the piston is actually facing upwards
-                    if (BlockDataCompat.get(piston, "getFacing") == BlockFace.UP) {
-                        setExtended(block, piston, extended);
+                    if (BlockDataCompat.getPistonFacing(block) == BlockFace.UP) {
+                        setExtended(block, extended);
                     } else {
                         // The pistons must be facing upwards
                         stop(MinerStoppingReason.PISTON_WRONG_DIRECTION);
@@ -380,16 +378,12 @@ class MiningTask implements Runnable {
         }
     }
 
-    private void setExtended(@Nonnull Block block, @Nonnull Object piston, boolean extended) {
-        BlockDataCompat.set(piston, "setExtended", extended);
-        BlockDataCompat.setBlockData(block, piston, false);
+    private void setExtended(@Nonnull Block block, boolean extended) {
+        BlockDataCompat.setPistonExtended(block, extended);
 
         // Updating the Piston Head
         if (extended) {
-            Object head = BlockDataCompat.createBlockData(XMaterial.PISTON_HEAD.parseMaterial());
-            BlockDataCompat.set(head, "setFacing", BlockFace.UP);
-
-            BlockDataCompat.setBlockData(block.getRelative(BlockFace.UP), head, false);
+            BlockDataCompat.placePistonHead(block.getRelative(BlockFace.UP), BlockFace.UP);
         } else {
             block.getRelative(BlockFace.UP).setType(Material.AIR);
         }
