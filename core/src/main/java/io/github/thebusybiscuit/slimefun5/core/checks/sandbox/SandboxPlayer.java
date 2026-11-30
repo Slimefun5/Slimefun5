@@ -8,6 +8,7 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -25,12 +26,15 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.CraftingInventory;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.inventory.Recipe;
 import org.bukkit.metadata.MetadataValue;
 import org.bukkit.permissions.Permission;
 import org.bukkit.plugin.Plugin;
@@ -111,10 +115,14 @@ public final class SandboxPlayer {
     }
 
     private InventoryView open(Inventory top) {
+        return open(top, top.getType(), InventoryTitles.of(top));
+    }
+
+    private InventoryView open(Inventory top, InventoryType type, String title) {
         if (hasWindowOpen()) {
             close();
         }
-        InventoryView view = SandboxInventoryView.create(this, top, top.getType(), InventoryTitles.of(top));
+        InventoryView view = SandboxInventoryView.create(this, top, type, title);
         InventoryOpenEvent event = new InventoryOpenEvent(view);
         Sandbox.deliver(event);
         if (event.isCancelled()) {
@@ -208,6 +216,30 @@ public final class SandboxPlayer {
         PlayerInteractEvent event = new PlayerInteractEvent(player, Action.RIGHT_CLICK_BLOCK, item, target, face);
         Sandbox.deliver(event);
         return event;
+    }
+
+    /**
+     * Lays {@code matrix} out on a crafting table with {@code recipe}'s result, lets every listener prepare the
+     * craft, and returns the result they left, or {@code null} when they cleared it or refused to open the table.
+     *
+     * @implNote The server's own matching is replaced by the recipe the caller found, because a facade has no
+     *           recipe matcher.
+     */
+    @Nullable
+    public ItemStack prepareCraft(@Nonnull ItemStack[] matrix, @Nonnull Recipe recipe) {
+        CraftingInventory table = SandboxCraftingInventory.create(player, recipe, world.gaps());
+        table.setMatrix(matrix);
+        table.setResult(recipe.getResult());
+        InventoryView view = open(table, InventoryType.WORKBENCH, "Crafting");
+        if (view == null) {
+            return null;
+        }
+        try {
+            Sandbox.deliver(new PrepareItemCraftEvent(table, view, false));
+            return table.getResult();
+        } finally {
+            close();
+        }
     }
 
     final class Backing {
