@@ -144,7 +144,13 @@ final class CraftSites {
         return false;
     }
 
-    /** Removes the site's blocks, their block data, the items dropped around it and its ownership. */
+    /**
+     * Removes the site's blocks, their block data, the items dropped around it and its ownership.
+     *
+     * @implNote Block data is deleted at once, as the ticker deletes it, rather than queued for the ticker with
+     *           {@link BlockStorage#clearBlockInfo}: a queued delete would leave the data after this returns and
+     *           wipe a custom block built on the same cell before the ticker ran.
+     */
     void clear(@Nonnull CraftSite site) {
         standing.remove(site);
         MultiBlockOwnership ownership = Slimefun.getMultiBlockOwnership();
@@ -154,14 +160,20 @@ final class CraftSites {
         }
         for (Block block : site.blocks) {
             if (BlockStorage.hasBlockInfo(block)) {
-                BlockStorage.clearBlockInfo(block);
+                BlockStorage.deleteLocationInfoUnsafely(block.getLocation(), true);
             }
             block.setType(Material.AIR);
         }
         removeItemsAround(site.center);
     }
 
-    /** {@code step}, clearing every site still standing when it throws, as the check ends there. */
+    /**
+     * {@code step}, clearing every site still standing when it throws, as the check ends there.
+     *
+     * @implNote On a server {@link MultiBlockAssembler#assembleAround} places its cells through the scheduler
+     *           over the {@link #BUILD_TICKS} after {@link #build}, so a crash in that window is cleared at once
+     *           and again once every queued cell has landed.
+     */
     @Nonnull
     CheckStep clearingAfterACrash(@Nonnull CheckStep step) {
         return () -> {
@@ -172,7 +184,9 @@ final class CraftSites {
                 return wait;
             } finally {
                 if (!finished) {
+                    List<CraftSite> crashed = new ArrayList<>(standing);
                     clearAll();
+                    Slimefun.runSync(() -> crashed.forEach(this::clear), BUILD_TICKS);
                 }
             }
         };

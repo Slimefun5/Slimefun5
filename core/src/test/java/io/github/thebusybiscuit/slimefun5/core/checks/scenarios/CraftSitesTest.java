@@ -1,5 +1,6 @@
 package io.github.thebusybiscuit.slimefun5.core.checks.scenarios;
 
+import java.lang.reflect.Field;
 import java.util.Collections;
 import java.util.UUID;
 
@@ -15,7 +16,9 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
+import org.mockbukkit.mockbukkit.ServerMock;
 
+import io.github.thebusybiscuit.slimefun5.api.MinecraftVersion;
 import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
@@ -26,6 +29,7 @@ import io.github.thebusybiscuit.slimefun5.core.checks.Findings;
 import io.github.thebusybiscuit.slimefun5.core.checks.Stage;
 import io.github.thebusybiscuit.slimefun5.core.checks.sandbox.Sandbox;
 import io.github.thebusybiscuit.slimefun5.core.checks.sandbox.SandboxPlayer;
+import io.github.thebusybiscuit.slimefun5.core.multiblocks.MultiBlockAssembler;
 import io.github.thebusybiscuit.slimefun5.core.multiblocks.MultiBlockMachine;
 import io.github.thebusybiscuit.slimefun5.core.multiblocks.MultiBlockOwnership;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
@@ -35,6 +39,7 @@ import me.mrCookieSlime.Slimefun.api.BlockStorage;
 
 class CraftSitesTest {
 
+    private ServerMock server;
     private ItemGroup itemGroup;
     private Sandbox sandbox;
     private SandboxPlayer builder;
@@ -43,7 +48,7 @@ class CraftSitesTest {
 
     @BeforeEach
     void setUp() {
-        MockBukkit.mock();
+        server = MockBukkit.mock();
         MockBukkit.load(Slimefun.class);
         itemGroup = new ItemGroup(new NamespacedKey(Slimefun.instance(), "craft_sites"), new ItemStack(Material.STONE));
         sandbox = Sandbox.open(true);
@@ -117,31 +122,40 @@ class CraftSitesTest {
 
     @Test
     void sitesAreClearedAfterACrash() {
-        SlimefunItem core = new SlimefunItem(itemGroup, new SlimefunItemStack("SITE_CORE", Material.IRON_BLOCK), RecipeType.NULL, new ItemStack[9]);
-        core.register(Slimefun.instance());
-        ItemStack[] structure = {null, null, null, core.getItem().clone(), new ItemStack(Material.CRAFTING_TABLE), null, null, new ItemStack(Material.DISPENSER), null};
-        MultiBlockMachine machine = machine("SITE_CRASHING", structure, BlockFace.SELF);
+        MultiBlockMachine machine = machineWithACustomCell("SITE_CRASHING");
         CraftSites.CraftSite site = sites.build(machine, 0, builder);
         Block coreCell = cellOf(site, Material.IRON_BLOCK);
         Assertions.assertEquals("SITE_CORE", BlockStorage.checkID(coreCell));
         Location near = site.center().getLocation().add(1.5, 1, 0.5);
         Item dropped = sandbox.world().world().spawn(near, Item.class);
-        Slimefun.getMultiBlockOwnership().setOwnerIfAbsent(MultiBlockOwnership.ownershipKey(site.center()), UUID.randomUUID());
-        CheckStep crashing = sites.clearingAfterACrash(() -> {
-            throw new IllegalStateException("crashed mid-batch");
-        });
+        Location owned = MultiBlockOwnership.ownershipKey(site.center());
+        Assertions.assertEquals(site.dispenser().getLocation(), owned);
+        Slimefun.getMultiBlockOwnership().setOwnerIfAbsent(owned, UUID.randomUUID());
 
-        Assertions.assertThrows(IllegalStateException.class, crashing::run);
-        Slimefun.getTickerTask().run();
+        Assertions.assertThrows(IllegalStateException.class, crashingStep()::run);
 
-        for (Block cell : site.blocks()) {
-            Assertions.assertEquals(Material.AIR, cell.getType(), cell::toString);
-            Assertions.assertFalse(BlockStorage.hasBlockInfo(cell), cell::toString);
-        }
+        assertNothingStands(machine, site.center());
         Assertions.assertTrue(dropped.isDead());
         Assertions.assertTrue(sandbox.world().world().getNearbyEntities(near, 3, 3, 3).stream().noneMatch(Item.class::isInstance));
-        Assertions.assertNull(Slimefun.getMultiBlockOwnership().getOwner(site.dispenser().getLocation()));
-        Assertions.assertNull(Slimefun.getMultiBlockOwnership().getOwner(site.center().getLocation()));
+        Assertions.assertNull(Slimefun.getMultiBlockOwnership().getOwner(owned));
+    }
+
+    @Test
+    void aBuildStillQueuedWhenAStepCrashesIsClearedOnceItLands() throws ReflectiveOperationException {
+        MultiBlockMachine machine = machineWithACustomCell("SITE_QUEUED");
+        MinecraftVersion unitTest = Slimefun.getMinecraftVersion();
+        setMinecraftVersion(MinecraftVersion.MINECRAFT_1_21);
+        try {
+            CraftSites.CraftSite site = sites.build(machine, 0, builder);
+            Assertions.assertEquals(Material.AIR, site.center().getType(), "placement is queued on a server");
+
+            Assertions.assertThrows(IllegalStateException.class, crashingStep()::run);
+            server.getScheduler().performTicks(CraftSites.BUILD_TICKS);
+
+            assertNothingStands(machine, site.center());
+        } finally {
+            setMinecraftVersion(unitTest);
+        }
     }
 
     @Test
@@ -163,6 +177,40 @@ class CraftSitesTest {
         Assertions.assertEquals(down.center(), down.clicked().getRelative(BlockFace.DOWN));
         Assertions.assertEquals(up.center().getRelative(BlockFace.DOWN), up.clicked());
         Assertions.assertEquals(up.center(), up.clicked().getRelative(BlockFace.UP));
+    }
+
+    private CheckStep crashingStep() {
+        return sites.clearingAfterACrash(() -> {
+            throw new IllegalStateException("crashed mid-batch");
+        });
+    }
+
+    private void assertNothingStands(MultiBlockMachine machine, Block center) {
+        Material[] layout = machine.getMultiBlock().getStructure();
+        Block[] cells = MultiBlockAssembler.cellsAround(center, builder.player());
+        for (int index = 0; index < layout.length; index++) {
+            if (layout[index] != null) {
+                Block cell = cells[index];
+                Assertions.assertEquals(Material.AIR, cell.getType(), cell::toString);
+                Assertions.assertFalse(BlockStorage.hasBlockInfo(cell), cell::toString);
+            }
+        }
+    }
+
+    private MultiBlockMachine machineWithACustomCell(String id) {
+        SlimefunItem core = SlimefunItem.getById("SITE_CORE");
+        if (core == null) {
+            core = new SlimefunItem(itemGroup, new SlimefunItemStack("SITE_CORE", Material.IRON_BLOCK), RecipeType.NULL, new ItemStack[9]);
+            core.register(Slimefun.instance());
+        }
+        ItemStack[] structure = {null, null, null, core.getItem().clone(), new ItemStack(Material.CRAFTING_TABLE), null, null, new ItemStack(Material.DISPENSER), null};
+        return machine(id, structure, BlockFace.SELF);
+    }
+
+    private static void setMinecraftVersion(MinecraftVersion version) throws ReflectiveOperationException {
+        Field field = Slimefun.class.getDeclaredField("minecraftVersion");
+        field.setAccessible(true);
+        field.set(Slimefun.instance(), version);
     }
 
     private static Block cellOf(CraftSites.CraftSite site, Material type) {
