@@ -7,6 +7,8 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.logging.Handler;
 import java.util.logging.LogRecord;
 
@@ -21,6 +23,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
+
+import com.cryptomorin.xseries.XMaterial;
 
 import io.github.bakedlibs.dough.recipes.MinecraftRecipe;
 import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
@@ -37,6 +41,7 @@ import io.github.thebusybiscuit.slimefun5.core.checks.sandbox.Sandbox;
 import io.github.thebusybiscuit.slimefun5.core.multiblocks.MultiBlockMachine;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.libraries.keys.NamespacedKey;
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.StandIns;
 
 import me.mrCookieSlime.Slimefun.Objects.SlimefunItem.abstractItems.AContainer;
 import me.mrCookieSlime.Slimefun.api.inventory.BlockMenuPreset;
@@ -96,6 +101,7 @@ class RecipeCraftTypesTest {
         items.add(item("ROUTE_MACHINE", machineType("route_machine", container("TEST_CONTAINER"))));
         items.add(item("ROUTE_MENU", machineType("route_menu", menuMachine("MENU_MACHINE"))));
         items.add(item("ROUTE_OUTSIDE", machineType("route_outside", plainMachine("PLAIN_MACHINE"))));
+        items.add(item("ROUTE_NOT_ON_VERSION", machineType("route_not_on_version", "GHOST_MACHINE"), standInRecipe(), null));
 
         Map<RecipeTypeRoute, Map<RecipeType, List<SlimefunItem>>> routes = RecipeCraftCheck.route(items);
 
@@ -110,6 +116,7 @@ class RecipeCraftTypesTest {
         expected.put(RecipeTypeRoute.MACHINE_RECIPES, "ROUTE_MACHINE");
         expected.put(RecipeTypeRoute.MENU, "ROUTE_MENU");
         expected.put(RecipeTypeRoute.OUTSIDE, "ROUTE_OUTSIDE");
+        expected.put(RecipeTypeRoute.NOT_ON_THIS_VERSION, "ROUTE_NOT_ON_VERSION");
         Assertions.assertEquals(expected.keySet(), routes.keySet());
         int routed = 0;
         for (Map.Entry<RecipeTypeRoute, String> route : expected.entrySet()) {
@@ -118,6 +125,47 @@ class RecipeCraftTypesTest {
             routed += ids.size();
         }
         Assertions.assertEquals(items.size(), routed);
+    }
+
+    @Test
+    void theRouteCountsAddUpToEveryEnabledItem() {
+        item("SUM_WORLD", worldType("sum_world"));
+        item("SUM_VANILLA", new RecipeType(MinecraftRecipe.SHAPED_CRAFTING));
+        item("SUM_ALTAR", RecipeType.ANCIENT_ALTAR);
+        item("SUM_UNCRAFTED", displayType("sum_uncrafted"));
+        item("SUM_UNREGISTERED", machineType("sum_unregistered", "GHOST_MACHINE"));
+        item("SUM_DISABLED", machineType("sum_disabled", disabledMachine("OFF_MACHINE")));
+        item("SUM_MULTIBLOCK", machineType("sum_multiblock", multiBlock("TEST_MULTIBLOCK")));
+        item("SUM_MACHINE", machineType("sum_machine", container("TEST_CONTAINER")));
+        item("SUM_MENU", machineType("sum_menu", menuMachine("MENU_MACHINE")));
+        item("SUM_OUTSIDE", machineType("sum_outside", plainMachine("PLAIN_MACHINE")));
+        item("SUM_NOT_ON_VERSION", machineType("sum_not_on_version", "GHOST_MACHINE"), standInRecipe(), null);
+
+        run();
+
+        Matcher counts = Pattern.compile("; ([0-9]+) items: (.*); types outside").matcher(summary());
+        Assertions.assertTrue(counts.find(), summary());
+        int sum = 0;
+        for (String count : counts.group(2).split(", ")) {
+            int routed = Integer.parseInt(count.substring(0, count.indexOf(' ')));
+            Assertions.assertTrue(routed > 0, () -> "a route holds nothing: " + summary());
+            sum += routed;
+        }
+        Assertions.assertEquals(RecipeTypeRoute.values().length, counts.group(2).split(", ").length, summary());
+        Assertions.assertEquals(Slimefun.getRegistry().getEnabledSlimefunItems().size(), Integer.parseInt(counts.group(1)), summary());
+        Assertions.assertEquals(Slimefun.getRegistry().getEnabledSlimefunItems().size(), sum, summary());
+    }
+
+    @Test
+    void anItemThatCannotBeMadeOnThisVersionIsCountedNotReported() {
+        item("NOT_HERE", machineType("not_here_type", "GHOST_MACHINE"), standInRecipe(), null);
+        item("FOUND_HERE", worldType("found_here_type"), standInRecipe(), null);
+
+        Findings findings = run();
+
+        Assertions.assertEquals(0, findings.count(), () -> findings.lines().toString());
+        Assertions.assertTrue(summary().contains(" 1 obtained in the world,"), summary());
+        Assertions.assertTrue(summary().contains(" 1 cannot be made on this version;"), summary());
     }
 
     @Test
@@ -157,7 +205,7 @@ class RecipeCraftTypesTest {
         Findings findings = run();
 
         Assertions.assertEquals(0, findings.count(), () -> findings.lines().toString());
-        Assertions.assertTrue(summary().contains("2 items obtained in the world"), summary());
+        Assertions.assertTrue(summary().contains(" 2 obtained in the world,"), summary());
     }
 
     @Test
@@ -179,7 +227,7 @@ class RecipeCraftTypesTest {
         Findings findings = run();
 
         Assertions.assertEquals(0, findings.count(), () -> findings.lines().toString());
-        Assertions.assertTrue(summary().contains("outside Slimefun's machine classes: slimefun:fermenter, slimefun:masher, 0 problem(s)"), summary());
+        Assertions.assertTrue(summary().contains("0 problem(s);") && summary().contains(" 2 outside Slimefun's machine classes,") && summary().endsWith("; types outside Slimefun's machine classes: slimefun:fermenter, slimefun:masher"), summary());
     }
 
     @Test
@@ -188,7 +236,7 @@ class RecipeCraftTypesTest {
 
         run();
 
-        Assertions.assertEquals("Recipes crafted through their real type: 0 crafted, 1 items obtained in the world, outside Slimefun's machine classes: none, 0 problem(s)", summary());
+        Assertions.assertEquals("Recipes crafted through their real type: 0 crafted, 0 problem(s); 1 items: 1 obtained in the world, 0 crafted by a vanilla recipe, 0 crafted at the ancient altar, 0 of a type no machine crafts, 0 naming an unregistered machine, 0 naming a disabled machine, 0 crafted in a multiblock, 0 crafted in a machine, 0 crafted in a menu, 0 outside Slimefun's machine classes, 0 cannot be made on this version; types outside Slimefun's machine classes: none", summary());
     }
 
     @Test
@@ -236,7 +284,7 @@ class RecipeCraftTypesTest {
             Assertions.assertEquals("[check:recipe-craft] GHOSTED_" + (index + 1) + " via slimefun:ghost_many: names GHOST_MACHINE, which is not registered", lines.get(index));
         }
         Assertions.assertEquals("[check:recipe-craft] GHOST_MACHINE: 2 more recipe(s) with problems like the ones above", lines.get(5));
-        Assertions.assertTrue(summary().endsWith(", 7 problem(s)"), summary());
+        Assertions.assertTrue(summary().contains(" 7 problem(s);"), summary());
     }
 
     private Findings run() {
@@ -293,6 +341,10 @@ class RecipeCraftTypesTest {
         SlimefunItem item = new SlimefunItem(itemGroup, new SlimefunItemStack(id, Material.PAPER), type, recipe, output);
         item.register(Slimefun.instance());
         return item;
+    }
+
+    private static ItemStack[] standInRecipe() {
+        return new ItemStack[] {StandIns.of(XMaterial.SWEET_BERRIES, 1), null, null, null, null, null, null, null, null};
     }
 
     private static NamespacedKey key(String name) {

@@ -18,17 +18,31 @@ import me.mrCookieSlime.Slimefun.Objects.SlimefunItem.abstractItems.AContainer;
  */
 enum RecipeTypeRoute {
 
-    WORLD,
-    VANILLA,
-    ALTAR,
-    UNCRAFTED,
-    UNREGISTERED_MACHINE,
-    DISABLED_MACHINE,
-    MULTIBLOCK,
-    MACHINE_RECIPES,
-    MENU,
+    WORLD("obtained in the world"),
+    VANILLA("crafted by a vanilla recipe"),
+    ALTAR("crafted at the ancient altar"),
+    UNCRAFTED("of a type no machine crafts"),
+    UNREGISTERED_MACHINE("naming an unregistered machine"),
+    DISABLED_MACHINE("naming a disabled machine"),
+    MULTIBLOCK("crafted in a multiblock"),
+    MACHINE_RECIPES("crafted in a machine"),
+    MENU("crafted in a menu"),
     /** A machine outside Slimefun's machine classes, with no menu either (owner decision 3). */
-    OUTSIDE;
+    OUTSIDE("outside Slimefun's machine classes"),
+    /** An item, not a type: its recipe cannot be made on this version, as {@code UncraftableItems} decides. */
+    NOT_ON_THIS_VERSION("cannot be made on this version");
+
+    private final String label;
+
+    RecipeTypeRoute(@Nonnull String label) {
+        this.label = label;
+    }
+
+    /** What the summary line calls the items on this route. */
+    @Nonnull
+    String label() {
+        return label;
+    }
 
     @Nonnull
     static RecipeTypeRoute of(@Nonnull RecipeType type) {
