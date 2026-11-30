@@ -314,6 +314,7 @@ public class Slimefun extends JavaPlugin implements SlimefunAddon {
         // TODO: What do we do if tests want to use another storage backend (e.g. testing new feature on legacy + sql)?
         // Do we have a way to override this?
         playerStorage = new LegacyStorage();
+        multiBlockOwnership = new MultiBlockOwnership(this);
 
         // Unit tests always use flat-file storage regardless of config (the H2-default inversion
         // must not create a DB during tests).

@@ -282,6 +282,14 @@ public final class MultiBlockAssembler {
     }
 
     /**
+     * The world blocks {@link #assembleAround} builds a layout's nine cells into for {@code p}, by layout index.
+     */
+    @Nonnull
+    public static Block[] cellsAround(@Nonnull Block center, @Nonnull Player p) {
+        return targetsAround(center, widthFacing(p));
+    }
+
+    /**
      * Maps the 9-cell layout to world blocks in the same orientation {@link MultiBlock#matches} reads them.
      */
     @Nonnull
