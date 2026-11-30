@@ -3,7 +3,6 @@ package io.github.thebusybiscuit.slimefun5.implementation.items.androids;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.DataValues;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.WorldCompat;
 
-import io.github.thebusybiscuit.slimefun5.utils.compatibility.BlockDataCompat;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.EntityCompat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -157,9 +156,7 @@ public class ProgrammableAndroid extends SlimefunItem implements InventoryBlock,
                 BlockStorage.addBlockInfo(b, "rotation", EntityCompat.getFacing(p).getOppositeFace().toString());
                 BlockStorage.addBlockInfo(b, "paused", "true");
 
-                Object blockData = BlockDataCompat.createBlockData(XMaterial.PLAYER_HEAD.parseMaterial(), data -> BlockDataCompat.set(data, "setRotation", EntityCompat.getFacing(p)));
-
-                BlockDataCompat.setBlockData(b, blockData);
+                VersionedPlayerHead.rotateFloorHead(b, EntityCompat.getFacing(p));
             }
         };
     }
@@ -684,7 +681,7 @@ public class ProgrammableAndroid extends SlimefunItem implements InventoryBlock,
     }
 
     protected void tick(Block b, Config data) {
-        if (b.getType() != XMaterial.PLAYER_HEAD.parseMaterial()) {
+        if (!VersionedPlayerHead.isFloorHead(b)) {
             // The Android was destroyed or moved.
             return;
         }
@@ -763,9 +760,7 @@ public class ProgrammableAndroid extends SlimefunItem implements InventoryBlock,
 
         BlockFace rotation = POSSIBLE_ROTATIONS.get(index);
 
-        Object blockData = BlockDataCompat.createBlockData(XMaterial.PLAYER_HEAD.parseMaterial(), data -> BlockDataCompat.set(data, "setRotation", rotation.getOppositeFace()));
-
-        BlockDataCompat.setBlockData(b, blockData);
+        VersionedPlayerHead.rotateFloorHead(b, rotation.getOppositeFace());
         BlockStorage.addBlockInfo(b, "rotation", rotation.name());
     }
 
@@ -899,9 +894,7 @@ public class ProgrammableAndroid extends SlimefunItem implements InventoryBlock,
                 return;
             }
 
-            Object blockData = BlockDataCompat.createBlockData(XMaterial.PLAYER_HEAD.parseMaterial(), data -> BlockDataCompat.set(data, "setRotation", face.getOppositeFace()));
-
-            BlockDataCompat.setBlockData(block, blockData);
+            VersionedPlayerHead.placeFloorHead(block, face.getOppositeFace());
 
             Slimefun.runSync(() -> {
                 if (MaterialCompat.isPlacedHead(block.getType())) {

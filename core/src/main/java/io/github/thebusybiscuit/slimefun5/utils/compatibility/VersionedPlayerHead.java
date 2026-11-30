@@ -19,6 +19,7 @@ import com.cryptomorin.xseries.XMaterial;
 import org.bukkit.Material;
 import org.bukkit.SkullType;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.Skull;
 import org.bukkit.inventory.ItemStack;
@@ -129,27 +130,72 @@ public final class VersionedPlayerHead {
     }
 
     /**
-     * Places a player head standing on the floor at {@code block}.
+     * Whether {@code block} is a head standing on the floor.
+     *
+     * @implNote Below 1.13 a floor head and a wall head are both {@code SKULL}, told apart by the data value.
+     */
+    public static boolean isFloorHead(@Nonnull Block block) {
+        Material head = XMaterial.PLAYER_HEAD.parseMaterial();
+
+        if (head.isBlock()) {
+            return block.getType() == head;
+        }
+
+        return MaterialCompat.isPlacedHead(block.getType()) && BlockDataCompat.legacyFacing(block.getData()) == BlockFace.UP;
+    }
+
+    /**
+     * Places a player head standing on the floor at {@code block}, turned to {@code rotation}.
+     *
+     * @param rotation
+     *            The rotation in the sense of 1.13's {@code Rotatable#setRotation}
      *
      * @implNote Below 1.13 {@code XMaterial.PLAYER_HEAD} is the item {@code SKULL_ITEM}, which is no block; the
      *           placed head is {@code SKULL} with data value 1 for the floor, and its kind lives in the skull's state.
      */
-    public static void placeFloorHead(@Nonnull Block block) {
+    public static void placeFloorHead(@Nonnull Block block, @Nonnull BlockFace rotation) {
         Material head = XMaterial.PLAYER_HEAD.parseMaterial();
 
-        if (head.isBlock()) {
-            block.setType(head);
+        if (!head.isBlock()) {
+            block.setType(Material.getMaterial("SKULL"));
+            block.setData(LEGACY_FLOOR_SKULL_DATA);
+        }
+
+        rotateFloorHead(block, rotation);
+    }
+
+    /**
+     * Turns the player head standing on the floor at {@code block} to {@code rotation}, keeping its texture.
+     *
+     * @param rotation
+     *            The rotation in the sense of 1.13's {@code Rotatable#setRotation}
+     */
+    public static void rotateFloorHead(@Nonnull Block block, @Nonnull BlockFace rotation) {
+        Object data = BlockDataCompat.createBlockData(XMaterial.PLAYER_HEAD.parseMaterial(), headData -> BlockDataCompat.set(headData, "setRotation", rotation));
+
+        if (data != null) {
+            BlockDataCompat.setBlockData(block, data);
             return;
         }
 
-        block.setType(Material.getMaterial("SKULL"));
-        block.setData(LEGACY_FLOOR_SKULL_DATA);
         BlockState state = block.getState();
 
         if (state instanceof Skull) {
-            ((Skull) state).setSkullType(SkullType.PLAYER);
-            state.update(true, false);
+            Skull skull = (Skull) state;
+            skull.setSkullType(SkullType.PLAYER);
+            skull.setRotation(legacySkullRotation(rotation));
+            skull.update(true, false);
         }
+    }
+
+    /**
+     * @implNote Both versions store the same rotation 0 to 15 in the skull's tile entity and place it by the same
+     *           yaw formula, but 1.8.8's {@code CraftSkull} reads rotation 0 as NORTH where 1.13's
+     *           {@code CraftRotatable} reads it as SOUTH, so the same rotation is the opposite face below 1.13.
+     */
+    @Nonnull
+    static BlockFace legacySkullRotation(@Nonnull BlockFace rotation) {
+        return rotation.getOppositeFace();
     }
 
     public static void setSkin(@Nonnull Block block, @Nonnull String base64, boolean sendBlockUpdate) {

@@ -93,7 +93,7 @@ public class DebugFishListener implements Listener {
             // Fixes #2655 - Delaying the placement to prevent a new event from being fired
             Slimefun.runSync(() -> {
                 Block block = b.getRelative(face);
-                VersionedPlayerHead.placeFloorHead(block);
+                VersionedPlayerHead.placeFloorHead(block, BlockFace.SOUTH);
 
                 VersionedPlayerHead.setSkin(block, HeadTexture.MISSING_TEXTURE.getBase64Texture(), true);
                 SoundEffect.DEBUG_FISH_CLICK_SOUND.playFor(p);

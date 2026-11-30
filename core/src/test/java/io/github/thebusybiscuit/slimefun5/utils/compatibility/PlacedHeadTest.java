@@ -2,6 +2,7 @@ package io.github.thebusybiscuit.slimefun5.utils.compatibility;
 
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,7 +41,7 @@ class PlacedHeadTest {
     void aFloorHeadIsPlacedAsAPlayerHeadFrom113() {
         Block block = server.addSimpleWorld("world").getBlockAt(0, 64, 0);
 
-        VersionedPlayerHead.placeFloorHead(block);
+        VersionedPlayerHead.placeFloorHead(block, BlockFace.SOUTH);
 
         Assertions.assertEquals(Material.PLAYER_HEAD, block.getType());
     }
