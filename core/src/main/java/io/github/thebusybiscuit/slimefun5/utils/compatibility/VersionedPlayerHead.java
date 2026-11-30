@@ -30,6 +30,9 @@ import org.bukkit.profile.PlayerTextures;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+
+import io.github.thebusybiscuit.slimefun5.api.MinecraftVersion;
+import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.MaterialCompat;
 
 /**
@@ -135,10 +138,8 @@ public final class VersionedPlayerHead {
      * @implNote Below 1.13 a floor head and a wall head are both {@code SKULL}, told apart by the data value.
      */
     public static boolean isFloorHead(@Nonnull Block block) {
-        Material head = XMaterial.PLAYER_HEAD.parseMaterial();
-
-        if (head.isBlock()) {
-            return block.getType() == head;
+        if (!hasLegacyHeads()) {
+            return block.getType() == XMaterial.PLAYER_HEAD.parseMaterial();
         }
 
         return MaterialCompat.isPlacedHead(block.getType()) && BlockDataCompat.legacyFacing(block.getData()) == BlockFace.UP;
@@ -151,29 +152,29 @@ public final class VersionedPlayerHead {
      *            The rotation in the sense of 1.13's {@code Rotatable#setRotation}
      *
      * @implNote Below 1.13 {@code XMaterial.PLAYER_HEAD} is the item {@code SKULL_ITEM}, which is no block; the
-     *           placed head is {@code SKULL} with data value 1 for the floor, and its kind lives in the skull's state.
+     *           placed head is {@code SKULL}, and {@link #rotateFloorHead(Block, BlockFace)} stands it on the floor.
      */
     public static void placeFloorHead(@Nonnull Block block, @Nonnull BlockFace rotation) {
-        Material head = XMaterial.PLAYER_HEAD.parseMaterial();
-
-        if (!head.isBlock()) {
+        if (hasLegacyHeads()) {
             block.setType(Material.getMaterial("SKULL"));
-            block.setData(LEGACY_FLOOR_SKULL_DATA);
         }
 
         rotateFloorHead(block, rotation);
     }
 
     /**
-     * Turns the player head standing on the floor at {@code block} to {@code rotation}, keeping its texture.
+     * Turns the player head at {@code block} to {@code rotation}, standing it on the floor if it hangs on a wall, as
+     * 1.13's block data does, and keeping its texture.
      *
      * @param rotation
      *            The rotation in the sense of 1.13's {@code Rotatable#setRotation}
+     *
+     * @implNote Below 1.13 a skull's data value says floor (1) or wall (2 to 5), and the tile entity's rotation only
+     *           shows on the floor; setting the data value through the state keeps the tile entity.
      */
     public static void rotateFloorHead(@Nonnull Block block, @Nonnull BlockFace rotation) {
-        Object data = BlockDataCompat.createBlockData(XMaterial.PLAYER_HEAD.parseMaterial(), headData -> BlockDataCompat.set(headData, "setRotation", rotation));
-
-        if (data != null) {
+        if (!hasLegacyHeads()) {
+            Object data = BlockDataCompat.createBlockData(XMaterial.PLAYER_HEAD.parseMaterial(), headData -> BlockDataCompat.set(headData, "setRotation", rotation));
             BlockDataCompat.setBlockData(block, data);
             return;
         }
@@ -184,8 +185,13 @@ public final class VersionedPlayerHead {
             Skull skull = (Skull) state;
             skull.setSkullType(SkullType.PLAYER);
             skull.setRotation(legacySkullRotation(rotation));
+            skull.setRawData(LEGACY_FLOOR_SKULL_DATA);
             skull.update(true, false);
         }
+    }
+
+    private static boolean hasLegacyHeads() {
+        return Slimefun.instance() != null && Slimefun.getMinecraftVersion().isBefore(MinecraftVersion.MINECRAFT_1_13);
     }
 
     /**
