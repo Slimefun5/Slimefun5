@@ -20,10 +20,12 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryView;
@@ -190,6 +192,22 @@ public final class SandboxPlayer {
             return false;
         }
         return true;
+    }
+
+    /**
+     * Right-clicks {@code target} on its {@code face} with whatever is in the main hand, and returns the event
+     * after every listener has seen it.
+     *
+     * @implNote The five-argument constructor exists on 1.8.8 and on every later version, where it means the
+     *           main hand, which is what {@code MultiBlockListener} requires.
+     */
+    @Nonnull
+    public PlayerInteractEvent rightClick(@Nonnull Block target, @Nonnull BlockFace face) {
+        ItemStack held = inventory.getItemInHand();
+        ItemStack item = held == null || held.getType() == Material.AIR ? null : held;
+        PlayerInteractEvent event = new PlayerInteractEvent(player, Action.RIGHT_CLICK_BLOCK, item, target, face);
+        Sandbox.deliver(event);
+        return event;
     }
 
     final class Backing {
