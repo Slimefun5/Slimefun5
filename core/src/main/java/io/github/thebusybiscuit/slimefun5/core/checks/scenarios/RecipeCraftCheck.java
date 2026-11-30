@@ -1,0 +1,232 @@
+package io.github.thebusybiscuit.slimefun5.core.checks.scenarios;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeSet;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import javax.annotation.Nonnull;
+
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
+
+import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItem;
+import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
+import io.github.thebusybiscuit.slimefun5.core.checks.Check;
+import io.github.thebusybiscuit.slimefun5.core.checks.CheckContext;
+import io.github.thebusybiscuit.slimefun5.core.checks.CheckStep;
+import io.github.thebusybiscuit.slimefun5.core.checks.CheckThread;
+import io.github.thebusybiscuit.slimefun5.core.checks.Stage;
+import io.github.thebusybiscuit.slimefun5.core.machines.VersionItemForms;
+import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
+import io.github.thebusybiscuit.slimefun5.utils.SlimefunUtils;
+
+import me.mrCookieSlime.Slimefun.Objects.SlimefunItem.abstractItems.AContainer;
+import me.mrCookieSlime.Slimefun.Objects.SlimefunItem.abstractItems.MachineRecipe;
+
+/**
+ * Routes every enabled item's recipe type to how it is crafted ({@link RecipeTypeRoute}) and reports the types and
+ * items no route crafts: a type nothing crafts that is not marked obtained in the world, a type crafted in a menu
+ * with no crafting contract, a type naming a missing or disabled machine, and an {@link AContainer} type whose item
+ * is not among its machine's recipes.
+ *
+ * @implNote Harness only, like {@code machine-clock}, which runs the {@link AContainer} recipes this check proves
+ *           the types lead to.
+ */
+public final class RecipeCraftCheck implements Check {
+
+    static final String NAME = "recipe-craft";
+
+    @Override
+    public String name() {
+        return NAME;
+    }
+
+    @Override
+    public Stage stage() {
+        return Stage.MAX;
+    }
+
+    @Override
+    public CheckThread thread() {
+        return CheckThread.MAIN;
+    }
+
+    @Override
+    public boolean liveSafe() {
+        return false;
+    }
+
+    @Override
+    public Iterator<CheckStep> steps(CheckContext context) {
+        CraftFindings findings = new CraftFindings(context);
+        Map<RecipeTypeRoute, Map<RecipeType, List<SlimefunItem>>> routes = new EnumMap<>(RecipeTypeRoute.class);
+        AtomicInteger crafted = new AtomicInteger();
+        StepQueue steps = new StepQueue();
+        steps.then(() -> {
+            routes.putAll(route(Slimefun.getRegistry().getEnabledSlimefunItems()));
+            reportTypes(routes, findings);
+            return 0;
+        });
+        steps.thenPlanned(() -> {
+            List<CheckStep> planned = new ArrayList<>();
+            for (Map.Entry<RecipeType, List<SlimefunItem>> type : typesOf(routes, RecipeTypeRoute.MACHINE_RECIPES).entrySet()) {
+                planned.add(() -> {
+                    crafted.addAndGet(findMachineRecipes(type.getKey(), type.getValue(), findings));
+                    return 0;
+                });
+            }
+            return planned;
+        });
+        steps.then(() -> {
+            findings.finish();
+            int world = countItems(typesOf(routes, RecipeTypeRoute.WORLD));
+            Slimefun.logger().info("Recipes crafted through their real type: " + crafted + " crafted, " + world + " items obtained in the world, outside Slimefun's machine classes: " + outsideKeys(routes) + ", " + findings.problems() + " problem(s)");
+            return 0;
+        });
+        return steps;
+    }
+
+    /**
+     * Each item under its type, each type under its route.
+     *
+     * @implNote An item with no type is left to {@code recipe}, which reports it.
+     */
+    @Nonnull
+    static Map<RecipeTypeRoute, Map<RecipeType, List<SlimefunItem>>> route(@Nonnull Collection<SlimefunItem> items) {
+        Map<RecipeTypeRoute, Map<RecipeType, List<SlimefunItem>>> routes = new EnumMap<>(RecipeTypeRoute.class);
+        Map<RecipeType, RecipeTypeRoute> routeOfType = new LinkedHashMap<>();
+        for (SlimefunItem item : items) {
+            RecipeType type = item.getRecipeType();
+            if (type == null) {
+                continue;
+            }
+            RecipeTypeRoute route = routeOfType.computeIfAbsent(type, RecipeTypeRoute::of);
+            routes.computeIfAbsent(route, unused -> new LinkedHashMap<>()).computeIfAbsent(type, unused -> new ArrayList<>()).add(item);
+        }
+        return routes;
+    }
+
+    private static void reportTypes(Map<RecipeTypeRoute, Map<RecipeType, List<SlimefunItem>>> routes, CraftFindings findings) {
+        for (Map.Entry<RecipeType, List<SlimefunItem>> type : typesOf(routes, RecipeTypeRoute.UNCRAFTED).entrySet()) {
+            String key = type.getKey().getKey().toString();
+            findings.report(key, key, type.getValue().size() + " items use this type, which no machine crafts and which is not marked obtained in the world");
+        }
+        for (Map.Entry<RecipeType, List<SlimefunItem>> type : typesOf(routes, RecipeTypeRoute.MENU).entrySet()) {
+            String key = type.getKey().getKey().toString();
+            findings.report(key, key, type.getValue().size() + " items use this type, crafted in " + type.getKey().getMachineId() + "'s menu, which declares no crafting contract");
+        }
+        reportMachine(typesOf(routes, RecipeTypeRoute.UNREGISTERED_MACHINE), "not registered", findings);
+        reportMachine(typesOf(routes, RecipeTypeRoute.DISABLED_MACHINE), "disabled", findings);
+    }
+
+    private static void reportMachine(Map<RecipeType, List<SlimefunItem>> types, String state, CraftFindings findings) {
+        for (Map.Entry<RecipeType, List<SlimefunItem>> type : types.entrySet()) {
+            String machineId = type.getKey().getMachineId();
+            for (SlimefunItem item : type.getValue()) {
+                findings.report(machineId, subject(item, type.getKey()), "names " + machineId + ", which is " + state);
+            }
+        }
+    }
+
+    /**
+     * @return how many of the items are among the machine's recipes
+     *
+     * @implNote An item whose recipe has no form on this version is neither counted nor reported: the machine drops
+     *           such a recipe on registering it, as {@link VersionItemForms} decides for both.
+     */
+    private static int findMachineRecipes(RecipeType type, List<SlimefunItem> items, CraftFindings findings) {
+        AContainer machine = (AContainer) type.getMachine();
+        int found = 0;
+        for (SlimefunItem item : items) {
+            ItemStack[] inputs = presentCopies(item.getRecipe());
+            ItemStack[] outputs = presentCopies(new ItemStack[] {item.getRecipeOutput()});
+            if (!VersionItemForms.resolve(inputs, outputs)) {
+                continue;
+            }
+            if (isAmongRecipes(inputs, outputs, machine.getMachineRecipes())) {
+                found++;
+            } else {
+                findings.report(machine.getId(), subject(item, type), "is not among " + machine.getId() + "'s recipes");
+            }
+        }
+        return found;
+    }
+
+    private static boolean isAmongRecipes(ItemStack[] inputs, ItemStack[] outputs, List<MachineRecipe> recipes) {
+        for (MachineRecipe recipe : recipes) {
+            if (sameStacks(inputs, recipe.getInput()) && sameStacks(outputs, recipe.getOutput())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Whether both hold the same stacks in any order, as an {@link AContainer} takes its inputs from any input slot.
+     */
+    private static boolean sameStacks(ItemStack[] declared, ItemStack[] machine) {
+        List<ItemStack> unmatched = new ArrayList<>();
+        Collections.addAll(unmatched, presentCopies(machine));
+        if (unmatched.size() != declared.length) {
+            return false;
+        }
+        for (ItemStack stack : declared) {
+            if (!removeEqual(unmatched, stack)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean removeEqual(List<ItemStack> stacks, ItemStack wanted) {
+        for (Iterator<ItemStack> iterator = stacks.iterator(); iterator.hasNext();) {
+            ItemStack stack = iterator.next();
+            if (stack.getAmount() == wanted.getAmount() && SlimefunUtils.isItemSimilar(stack, wanted, true, false)) {
+                iterator.remove();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static ItemStack[] presentCopies(ItemStack[] stacks) {
+        List<ItemStack> present = new ArrayList<>();
+        for (ItemStack stack : stacks) {
+            if (stack != null && stack.getType() != Material.AIR) {
+                present.add(stack.clone());
+            }
+        }
+        return present.toArray(new ItemStack[0]);
+    }
+
+    private static String subject(SlimefunItem item, RecipeType type) {
+        return item.getId() + " via " + type.getKey();
+    }
+
+    private static Map<RecipeType, List<SlimefunItem>> typesOf(Map<RecipeTypeRoute, Map<RecipeType, List<SlimefunItem>>> routes, RecipeTypeRoute route) {
+        return routes.getOrDefault(route, Collections.emptyMap());
+    }
+
+    private static int countItems(Map<RecipeType, List<SlimefunItem>> types) {
+        int count = 0;
+        for (List<SlimefunItem> items : types.values()) {
+            count += items.size();
+        }
+        return count;
+    }
+
+    private static String outsideKeys(Map<RecipeTypeRoute, Map<RecipeType, List<SlimefunItem>>> routes) {
+        TreeSet<String> keys = new TreeSet<>();
+        for (RecipeType type : typesOf(routes, RecipeTypeRoute.OUTSIDE).keySet()) {
+            keys.add(type.getKey().toString());
+        }
+        return keys.isEmpty() ? "none" : String.join(", ", keys);
+    }
+}
