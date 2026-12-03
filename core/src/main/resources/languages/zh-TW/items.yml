@@ -1,0 +1,4278 @@
+PORTABLE_CRAFTER:
+  name: "&6隨身工作臺"
+  description:
+    - '&a&o隨身工作臺'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e右鍵&7開啟'
+PORTABLE_DUSTBIN:
+  name: "&6隨身垃圾桶"
+  description:
+    - '&f隨身物品銷毀器~燒毀~'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e右鍵&7開啟'
+ENDER_BACKPACK:
+  name: "&6終界背包"
+  description:
+    - '&a&o★隨身終界箱★'
+  type:
+    - '&7&o背包'
+  usage:
+    - '&e右鍵&7開啟'
+MAGIC_EYE_OF_ENDER:
+  name: "&6&l魔法終界之眼"
+  description:
+    - '&4&l需要穿戴全套終界防具'
+  type:
+    - '&7&o魔法'
+  usage:
+    - '&7&e右鍵&7射出終界珍珠'
+BROKEN_SPAWNER:
+  name: "&c損壞的生怪磚"
+  description:
+    - '&c已破損，必須在古代祭壇修復'
+  type:
+    - '&7&o資源'
+REINFORCED_SPAWNER:
+  name: "&b已修復的生怪磚"
+  description:
+    - '&7已修復的生怪磚'
+    - '&7放置後可生成生物'
+  type:
+    - '&7&o魔法'
+INFERNAL_BONEMEAL:
+  name: "&4地獄骨粉"
+  description:
+    - '&c也能加速'
+    - '&c地獄疙瘩生長'
+  type:
+    - '&7&o魔法'
+TAPE_MEASURE:
+  name: "&6捲尺"
+  type:
+    - '&7&o工具'
+  usage:
+    - '&e蹲下右鍵&7設定起點'
+    - '&e右鍵&7測量'
+GOLD_PAN:
+  name: "&6淘金盤"
+  type:
+    - '&7&o工具'
+  usage:
+    - '&e右鍵&7收集'
+    - '&7礫石中的資源'
+NETHER_GOLD_PAN:
+  name: "&4地獄淘金盤"
+  type:
+    - '&7&o工具'
+  usage:
+    - '&e右鍵&7收集'
+    - '&7靈魂砂中的資源'
+PARACHUTE:
+  name: "&f&l降落傘"
+  description:
+    - '&7裝備後可減緩下落速度'
+    - '&7按住蹲下鍵，即可安全滑翔至地面'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e蹲下&7使用'
+GRAPPLING_HOOK:
+  name: "&6鉤爪"
+  description:
+    - '&7使用時，將你拉向'
+    - '&7準星瞄準的位置'
+  type:
+    - '&7&o工具'
+  usage:
+    - '&e右鍵&7使用'
+SOLAR_HELMET:
+  name: "&b太陽能頭盔"
+  description:
+    - '&a&o為手持物品與防具充電'
+  type:
+    - '&7&o道具'
+CLOTH:
+  name: "&b布料"
+  type:
+    - '&7&o組件'
+REINFORCED_CLOTH:
+  name: "&b強化布料"
+  description:
+    - '&f這種布料經過強化，'
+    - '&f添加&b鉛&f以防護放射性物質'
+  type:
+    - '&7&o組件'
+CAN:
+  name: "&f錫罐"
+  type:
+    - '&7&o組件'
+NIGHT_VISION_GOGGLES:
+  name: "&a夜視鏡"
+  stats:
+    - '&9+ 夜視'
+  type:
+    - '&7&o道具'
+ELYTRA_CAP:
+  name: "&5鞘翅帽"
+  description:
+    - '&7能在鞘翅飛行時，'
+    - '&7保護你免受碰撞傷害'
+  type:
+    - '&7&o盔甲'
+FARMER_SHOES:
+  name: "&e農夫鞋"
+  description:
+    - '&6&o防止你踩壞作物↓'
+  type:
+    - '&7&o盔甲'
+# BEGIN zh-TW translation note
+# Infused Magnet → 魔法磁鐵
+#
+# I chose 「魔法磁鐵」 (Magic Magnet) to preserve the established Traditional Chinese translation from Slimefun4.
+#
+# According to the official Slimefun4 Javadoc, the Infused Magnet allows players to automatically collect nearby dropped items while sneaking, provided the item is in their inventory.
+#
+# The term 「魔法磁鐵」 conveys the item's supernatural ability to attract nearby items, rather than suggesting that it is an ordinary magnet.
+#
+# This translation also fits the item's classification under Magical Gadgets and maintains familiarity for existing Traditional Chinese players.
+#
+# - Reference: Slimefun4 Official Javadoc — InfusedMagnet
+# https://slimefun.github.io/javadocs/Slimefun4/docs/io/github/thebusybiscuit/slimefun4/implementation/items/magical/InfusedMagnet.html
+# END zh-TW translation note
+INFUSED_MAGNET:
+  name: "&a魔法磁鐵"
+  description:
+    - '&f只要將這個灌注魔力的磁鐵'
+    - '&f放在你的物品欄裡，'
+    - '&f它就會吸引'
+    - '&f附近的物品'
+  type:
+    - '&7&o魔法'
+  usage:
+    - '&7按住&eShift&7拾取附近物品'
+RAG:
+  name: "&c紗布"
+  stats:
+    - '&aI 級醫療用品'
+    - '&f恢復 2 顆心'
+    - '&f撲滅身上的火'
+  type:
+    - '&7&o雜項'
+  usage:
+    - '&e右鍵&7使用'
+BANDAGE:
+  name: "&c繃帶"
+  stats:
+    - '&aII 級醫療用品'
+    - '&f恢復 4 顆心'
+    - '&f撲滅身上的火'
+  type:
+    - '&7&o雜項'
+  usage:
+    - '&e右鍵&7使用'
+SPLINT:
+  name: "&c夾板"
+  stats:
+    - '&aI 級醫療用品'
+    - '&f恢復 2 顆心'
+  type:
+    - '&7&o雜項'
+  usage:
+    - '&e右鍵&7使用'
+VITAMINS:
+  name: "&c維生素"
+  stats:
+    - '&aIII 級醫療用品'
+    - '&f恢復 4 顆心'
+    - '&f撲滅身上的火'
+    - '&f治療中毒/凋零/輻射'
+  type:
+    - '&7&o雜項'
+  usage:
+    - '&e右鍵&7使用'
+MEDICINE:
+  name: "&c急救藥劑"
+  stats:
+    - '&aIII 級醫療用品'
+    - '&f恢復 4 顆心'
+    - '&f撲滅身上的火'
+    - '&f治療中毒/凋零/輻射'
+  type:
+    - '&7&o雜項'
+# BEGIN zh-TW translation note
+# Magical Zombie Pills → 速效殭屍藥丸
+#
+# I chose 「速效殭屍藥丸」 (Fast-Acting Zombie Pills) because it better reflects the item's actual effect.
+#
+# According to the official Slimefun4 Wiki, Magical Zombie Pills can instantly cure Zombie Villagers, turning them back into normal Villagers.
+#
+# The term 「速效」 (Fast-Acting) emphasizes the immediate onset of the item's effect, rather than its magical properties. It also gives the name a playful pharmaceutical touch while preserving its original fantasy theme.
+#
+# This is a functionality-based adaptation rather than a literal translation of "Magical."
+#
+# - Reference: Slimefun4 Official Wiki — Magical Zombie Pills
+# https://github.com/Slimefun/Slimefun4/wiki/Magical-Zombie-Pills
+# END zh-TW translation note
+MAGICAL_ZOMBIE_PILLS:
+  name: "&6速效殭屍藥丸"
+  type:
+    - '&7&o魔法'
+  usage:
+    - '&e右鍵&7點擊殭屍村民'
+    - '&e或&7殭屍化豬布林，即可'
+    - '&7立刻解除其詛咒'
+FLASK_OF_KNOWLEDGE:
+  name: "&c空學識之瓶"
+  description:
+    - '&f扣除億些些經驗值'
+    - '&f儲存於瓶子中(越低越划算)'
+  stats:
+    - '&7消耗： &a1 級'
+  type:
+    - '&7&o魔法'
+FILLED_FLASK_OF_KNOWLEDGE:
+  name: "&a學識之瓶"
+  type:
+    - '&7&o組件'
+SMALL_BACKPACK:
+  name: "&e小背包"
+  description:
+    - '&7可隨處開啟的儲物容器'
+  stats:
+    - '&7容量： &e9'
+  type:
+    - '&7&o背包'
+  usage:
+    - '&e右鍵&7開啟'
+MEDIUM_BACKPACK:
+  name: "&e背包"
+  description:
+    - '&7可隨處開啟的儲物容器'
+  stats:
+    - '&7容量： &e18'
+  type:
+    - '&7&o背包'
+  usage:
+    - '&e右鍵&7開啟'
+LARGE_BACKPACK:
+  name: "&e大背包"
+  description:
+    - '&7可隨處開啟的儲物容器'
+  stats:
+    - '&7容量： &e27'
+  type:
+    - '&7&o背包'
+  usage:
+    - '&e右鍵&7開啟'
+WOVEN_BACKPACK:
+  name: "&e編織背包"
+  description:
+    - '&7可隨處開啟的儲物容器'
+  stats:
+    - '&7容量： &e36'
+  type:
+    - '&7&o背包'
+  usage:
+    - '&e右鍵&7開啟'
+GILDED_BACKPACK:
+  name: "&e鍍金背包"
+  description:
+    - '&7可隨處開啟的儲物容器'
+    - '&7(金光隱現)'
+  stats:
+    - '&7容量： &e45'
+  type:
+    - '&7&o背包'
+  usage:
+    - '&e右鍵&7開啟'
+RADIANT_BACKPACK:
+  name: "&e璀璨背包"
+  description:
+    - '&7可隨處開啟的儲物容器'
+    - '&7(金光閃閃)'
+  stats:
+    - '&7容量： &e54 (大型箱子)'
+  type:
+    - '&7&o背包'
+  usage:
+    - '&e右鍵&7開啟'
+BOUND_BACKPACK:
+  name: "&c靈魂綁定背包"
+  description:
+    - '&7隨身儲物容器，'
+    - '&7即使死亡也會留在物品欄'
+  stats:
+    - '&7容量： &e36'
+  type:
+    - '&7&o背包'
+  usage:
+    - '&e右鍵&7開啟'
+COOLER:
+  name: "&b隨身小冰箱"
+  description:
+    - '&f可儲存果汁或冰沙'
+    - '&f把它放在物品欄，'
+    - '&f餓了就會自動飲用'
+  stats:
+    - '&7容量： &e27'
+  type:
+    - '&7&o背包'
+  usage:
+    - '&e右鍵&7開啟'
+RESTORED_BACKPACK:
+  name: "&e復原背包"
+  description:
+    - '&7取回遺失的物品 ？！'
+  type:
+    - '&7&o背包'
+  usage:
+    - '&e右鍵&7開啟'
+DURALUMIN_JETPACK:
+  name: "&9電動噴射背包 &7- &eI"
+  description:
+    - '&7以能量⚡驅動的推進器，讓你在空中飛行'
+  stats:
+    - '&8⇨ &7材料： &b硬鋁'
+    - '&8⇨ &e⚡ &7%charge% / 20 J'
+    - '&8⇨ &7推力： &c0.35'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e蹲下&7使用'
+SOLDER_JETPACK:
+  name: "&9電動噴射背包 &7- &eII"
+  description:
+    - '&7以能量⚡驅動的推進器，讓你在空中飛行'
+  stats:
+    - '&8⇨ &7材料： &b焊錫'
+    - '&8⇨ &e⚡ &7%charge% / 30 J'
+    - '&8⇨ &7推力： &c0.4'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e蹲下&7使用'
+BILLON_JETPACK:
+  name: "&9電動噴射背包 &7- &eIII"
+  description:
+    - '&7以能量⚡驅動的推進器，讓你在空中飛行'
+  stats:
+    - '&8⇨ &7材料： &b銀銅合金'
+    - '&8⇨ &e⚡ &7%charge% / 45 J'
+    - '&8⇨ &7推力： &c0.45'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e蹲下&7使用'
+STEEL_JETPACK:
+  name: "&9電動噴射背包 &7- &eIV"
+  description:
+    - '&7以能量⚡驅動的推進器，讓你在空中飛行'
+  stats:
+    - '&8⇨ &7材料： &b鋼'
+    - '&8⇨ &e⚡ &7%charge% / 60 J'
+    - '&8⇨ &7推力： &c0.5'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e蹲下&7使用'
+DAMASCUS_STEEL_JETPACK:
+  name: "&9電動噴射背包 &7- &eV"
+  description:
+    - '&7以能量⚡驅動的推進器，讓你在空中飛行'
+  stats:
+    - '&8⇨ &7材料： &b大馬士革鋼'
+    - '&8⇨ &e⚡ &7%charge% / 75 J'
+    - '&8⇨ &7推力： &c0.55'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e蹲下&7使用'
+REINFORCED_ALLOY_JETPACK:
+  name: "&9電動噴射背包 &7- &eVI"
+  description:
+    - '&7以能量⚡驅動的推進器，讓你在空中飛行'
+  stats:
+    - '&8⇨ &7材料： &b強化合金'
+    - '&8⇨ &e⚡ &7%charge% / 100 J'
+    - '&8⇨ &7推力： &c0.6'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e蹲下&7使用'
+CARBONADO_JETPACK:
+  name: "&9電動噴射背包 &7- &eVII"
+  description:
+    - '&7以能量⚡驅動的推進器，讓你在空中飛行'
+  stats:
+    - '&8⇨ &7材料： &b黑鑽石'
+    - '&8⇨ &e⚡ &7%charge% / 150 J'
+    - '&8⇨ &7推力： &c0.7'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e蹲下&7使用'
+ARMORED_JETPACK:
+  name: "&9裝甲噴射背包"
+  description:
+    - '&7以能量⚡驅動的推進器，讓你在空中飛行'
+  stats:
+    - '&8⇨ &7材料： &b鋼'
+    - '&8⇨ &e⚡ &7%charge% / 50 J'
+    - '&8⇨ &7推力： &c0.5'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e蹲下&7使用'
+DURALUMIN_JETBOOTS:
+  name: "&9噴射靴 &7- &eI"
+  description:
+    - '&7消耗儲存的能量⚡，讓你在空中短暫懸停'
+  stats:
+    - '&8⇨ &7材料： &b硬鋁'
+    - '&8⇨ &e⚡ &7%charge% / 20 J'
+    - '&8⇨ &b⚡ &7速度： &b0.35x'
+    - '&8⇨ &7準確率： &c50%'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e蹲下&7使用'
+SOLDER_JETBOOTS:
+  name: "&9噴射靴 &7- &eII"
+  description:
+    - '&7消耗儲存的能量⚡，讓你在空中短暫懸停'
+  stats:
+    - '&8⇨ &7材料： &b焊錫'
+    - '&8⇨ &e⚡ &7%charge% / 30 J'
+    - '&8⇨ &b⚡ &7速度： &b0.4x'
+    - '&8⇨ &7準確率： &660%'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e蹲下&7使用'
+BILLON_JETBOOTS:
+  name: "&9噴射靴 &7- &eIII"
+  description:
+    - '&7消耗儲存的能量⚡，讓你在空中短暫懸停'
+  stats:
+    - '&8⇨ &7材料： &b銀銅合金'
+    - '&8⇨ &e⚡ &7%charge% / 40 J'
+    - '&8⇨ &b⚡ &7速度： &b0.45x'
+    - '&8⇨ &7準確率： &665%'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e蹲下&7使用'
+STEEL_JETBOOTS:
+  name: "&9噴射靴 &7- &eIV"
+  description:
+    - '&7消耗儲存的能量⚡，讓你在空中短暫懸停'
+  stats:
+    - '&8⇨ &7材料： &b鋼'
+    - '&8⇨ &e⚡ &7%charge% / 50 J'
+    - '&8⇨ &b⚡ &7速度： &b0.5x'
+    - '&8⇨ &7準確率： &e70%'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e蹲下&7使用'
+DAMASCUS_STEEL_JETBOOTS:
+  name: "&9噴射靴 &7- &eV"
+  description:
+    - '&7消耗儲存的能量⚡，讓你在空中短暫懸停'
+  stats:
+    - '&8⇨ &7材料： &b大馬士革鋼'
+    - '&8⇨ &e⚡ &7%charge% / 75 J'
+    - '&8⇨ &b⚡ &7速度： &b0.55x'
+    - '&8⇨ &7準確率： &a75%'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e蹲下&7使用'
+REINFORCED_ALLOY_JETBOOTS:
+  name: "&9噴射靴 &7- &eVI"
+  description:
+    - '&7消耗儲存的能量⚡，讓你在空中短暫懸停'
+  stats:
+    - '&8⇨ &7材料： &b強化合金'
+    - '&8⇨ &e⚡ &7%charge% / 100 J'
+    - '&8⇨ &b⚡ &7速度： &b0.6x'
+    - '&8⇨ &7準確率： &c80%'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e蹲下&7使用'
+CARBONADO_JETBOOTS:
+  name: "&9噴射靴 &7- &eVII"
+  description:
+    - '&7消耗儲存的能量⚡，讓你在空中短暫懸停'
+  stats:
+    - '&8⇨ &7材料： &b黑鑽石'
+    - '&8⇨ &e⚡ &7%charge% / 125 J'
+    - '&8⇨ &b⚡ &7速度： &b0.7x'
+    - '&8⇨ &7準確率： &c99.9%'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e蹲下&7使用'
+ARMORED_JETBOOTS:
+  name: "&9裝甲噴射靴"
+  description:
+    - '&7消耗儲存的能量⚡，讓你在空中短暫懸停'
+  stats:
+    - '&8⇨ &7材料： &b鋼'
+    - '&8⇨ &e⚡ &7%charge% / 50 J'
+    - '&8⇨ &b⚡ &7速度： &b0.45x'
+    - '&8⇨ &7準確率： &e70%'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e蹲下&7使用'
+DURALUMIN_MULTI_TOOL:
+  name: "&9多功能工具 &7- &eI"
+  description:
+    - '&7能模擬其他工具功能的⚡電動工具'
+  stats:
+    - '&8⇨ &7材料： &b硬鋁'
+    - '&8⇨ &e⚡ &7%charge% / 20 J'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e右鍵&7使用'
+    - '&e蹲下右鍵&7切換模式'
+SOLDER_MULTI_TOOL:
+  name: "&9多功能工具 &7- &eII"
+  description:
+    - '&7能模擬其他工具功能的⚡電動工具'
+  stats:
+    - '&8⇨ &7材料： &b焊錫'
+    - '&8⇨ &e⚡ &7%charge% / 30 J'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e右鍵&7使用'
+    - '&e蹲下並右鍵&7切換模式'
+BILLON_MULTI_TOOL:
+  name: "&9多功能工具 &7- &eIII"
+  description:
+    - '&7能模擬其他工具功能的⚡電動工具'
+  stats:
+    - '&8⇨ &7材料： &b銀銅合金'
+    - '&8⇨ &e⚡ &7%charge% / 40 J'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e右鍵&7使用'
+    - '&e蹲下並右鍵&7切換模式'
+STEEL_MULTI_TOOL:
+  name: "&9多功能工具 &7- &eIV"
+  description:
+    - '&7能模擬其他工具功能的⚡電動工具'
+  stats:
+    - '&8⇨ &7材料： &b鋼'
+    - '&8⇨ &e⚡ &7%charge% / 50 J'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e右鍵&7使用'
+    - '&e蹲下並右鍵&7切換模式'
+DAMASCUS_STEEL_MULTI_TOOL:
+  name: "&9多功能工具 &7- &eV"
+  description:
+    - '&7能模擬其他工具功能的⚡電動工具'
+  stats:
+    - '&8⇨ &7材料： &b大馬士革鋼'
+    - '&8⇨ &e⚡ &7%charge% / 60 J'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e右鍵&7使用'
+    - '&e蹲下並右鍵&7切換模式'
+REINFORCED_ALLOY_MULTI_TOOL:
+  name: "&9多功能工具 &7- &eVI"
+  description:
+    - '&7能模擬其他工具功能的⚡電動工具'
+  stats:
+    - '&8⇨ &7材料： &b強化合金'
+    - '&8⇨ &e⚡ &7%charge% / 75 J'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e右鍵&7使用'
+    - '&e蹲下並右鍵&7切換模式'
+CARBONADO_MULTI_TOOL:
+  name: "&9多功能工具 &7- &eVII"
+  description:
+    - '&7能模擬其他工具功能的⚡電動工具'
+  stats:
+    - '&8⇨ &7材料： &b黑鑽石'
+    - '&8⇨ &e⚡ &7%charge% / 100 J'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e右鍵&7使用'
+    - '&e蹲下並右鍵&7切換模式'
+FORTUNE_COOKIE:
+  name: "&6幸運餅乾"
+  description:
+    - '&a&o噓~告訴你一些未來的事 :o'
+  type:
+    - '&7&o食品'
+DIET_COOKIE:
+  name: "&6減肥餅乾"
+  description:
+    - '&a一塊&o輕得不像話的&f&a餅乾'
+  type:
+    - '&7&o食品'
+MAGIC_SUGAR:
+  name: "&6魔法糖"
+  description:
+    - '&a&o感受赫爾墨斯的力量！'
+  type:
+    - '&7&o食品'
+MONSTER_JERKY:
+  name: "&6腐肉乾"
+  description:
+    - '&a&o不再飢餓'
+  type:
+    - '&7&o食品'
+APPLE_JUICE:
+  name: "&c蘋果汁"
+  description:
+    - '&7以蘋果製成的 treetop 蘋果汁'
+  stats:
+    - '&7&o恢復 &b&o3.0 &7&o點飢餓值'
+  type:
+    - '&7&o食品'
+MELON_JUICE:
+  name: "&c西瓜汁"
+  description:
+    - '&7以西瓜製成的清爽果汁'
+  stats:
+    - '&7&o恢復 &b&o3.0 &7&o點飢餓值'
+  type:
+    - '&7&o食品'
+CARROT_JUICE:
+  name: "&6胡蘿蔔汁"
+  description:
+    - '&7以胡蘿蔔製成的清爽胡蘿蔔果汁'
+  stats:
+    - '&7&o恢復 &b&o3.0 &7&o點飢餓值'
+  type:
+    - '&7&o食品'
+PUMPKIN_JUICE:
+  name: "&6南瓜汁"
+  description:
+    - '&7以南瓜製成的清爽果汁'
+  stats:
+    - '&7&o恢復 &b&o3.0 &7&o點飢餓值'
+  type:
+    - '&7&o食品'
+SWEET_BERRY_JUICE:
+  name: "&c甜莓汁"
+  description:
+    - '&7以甜莓製成的冰鎮類蔓越莓汁'
+  stats:
+    - '&7&o恢復 &b&o3.0 &7&o點飢餓值'
+  type:
+    - '&7&o食品'
+GLOW_BERRY_JUICE:
+  name: "&6螢光莓汁"
+  description:
+    - '&7用螢光莓榨成的蔓越莓汁'
+  stats:
+    - '&7&o恢復 &b&o3.0 &7&o點飢餓值'
+  type:
+    - '&7&o食品'
+GOLDEN_APPLE_JUICE:
+  name: "&b金蘋果汁"
+  description:
+    - '&7以金蘋果製成的閃耀果汁，吃了不會長生不老'
+    - '&7但可以暫時提供吸收傷害的護盾'
+  type:
+    - '&7&o食品'
+BEEF_JERKY:
+  name: "&6牛肉乾"
+  description:
+    - '&f格外飽足！'
+  type:
+    - '&7&o食品'
+PORK_JERKY:
+  name: "&6豬肉乾"
+  description:
+    - '&f格外飽足！'
+  type:
+    - '&7&o食品'
+CHICKEN_JERKY:
+  name: "&6雞肉乾"
+  description:
+    - '&f格外飽足！'
+  type:
+    - '&7&o食品'
+MUTTON_JERKY:
+  name: "&6羊肉乾"
+  description:
+    - '&f格外飽足！'
+  type:
+    - '&7&o食品'
+RABBIT_JERKY:
+  name: "&6兔肉乾"
+  description:
+    - '&f格外飽足！'
+  type:
+    - '&7&o食品'
+FISH_JERKY:
+  name: "&6魚乾"
+  description:
+    - '&f格外飽足！'
+  type:
+    - '&7&o食品'
+KELP_COOKIE:
+  name: "&2海帶餅乾"
+  type:
+    - '&7&o食品'
+CHRISTMAS_MILK:
+  name: "&6熱牛奶"
+  description:
+    - '&7一杯暖徹心扉的節慶牛奶'
+  stats:
+    - '&7&o恢復 &b&o2.5 &7&o點飢餓值'
+  type:
+    - '&7&o食品'
+CHRISTMAS_CHOCOLATE_MILK:
+  name: "&6巧克力牛奶"
+  description:
+    - '&7濃郁巧克力與牛奶混合'
+  stats:
+    - '&7&o恢復 &b&o6.0 &7&o點飢餓值'
+  type:
+    - '&7&o食品'
+CHRISTMAS_EGG_NOG:
+  name: "&a聖誕蛋奶酒"
+  description:
+    - '&7以牛奶與雞蛋製成的節慶飲品'
+  stats:
+    - '&7&o恢復 &b&o3.5 &7&o點飢餓值'
+  type:
+    - '&7&o食品'
+CHRISTMAS_APPLE_CIDER:
+  name: "&c蘋果西打"
+  description:
+    - '&7一杯加入香料的溫熱蘋果酒'
+  stats:
+    - '&7&o恢復 &b&o7.0 &7&o點飢餓值'
+  type:
+    - '&7&o食品'
+CHRISTMAS_COOKIE:
+  name: "&f聖誕餅乾"
+  type:
+    - '&7&o食品'
+CHRISTMAS_FRUIT_CAKE:
+  name: "&f水果蛋糕"
+  type:
+    - '&7&o食品'
+CHRISTMAS_APPLE_PIE:
+  name: "&f蘋果派"
+  type:
+    - '&7&o食品'
+CHRISTMAS_HOT_CHOCOLATE:
+  name: "&6熱可可"
+  description:
+    - '&7一杯熱騰騰的熱可可，獻給熱愛105度的你'
+  stats:
+    - '&7&o恢復 &b&o7.0 &7&o點飢餓值'
+  type:
+    - '&7&o食品'
+CHRISTMAS_CAKE:
+  name: "&f聖誕蛋糕"
+  type:
+    - '&7&o食品'
+CHRISTMAS_CARAMEL:
+  name: "&6焦糖"
+  type:
+    - '&7&o食品'
+CHRISTMAS_CARAMEL_APPLE:
+  name: "&6焦糖蘋果"
+  type:
+    - '&7&o食品'
+CHRISTMAS_CHOCOLATE_APPLE:
+  name: "&6巧克力蘋果"
+  type:
+    - '&7&o食品'
+CHRISTMAS_PRESENT:
+  name: "&f聖誕禮物"
+  description:
+    - '&7寄件人：&cTheBusyBiscuit'
+    - '&7收件人：&e你'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e右鍵&7開啟'
+EASTER_EGG:
+  name: "&f復活節彩蛋"
+  description:
+    - '&d復活節快樂！送你一個驚喜'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e右鍵&7開啟'
+CARROT_PIE:
+  name: "&6胡蘿蔔派"
+  type:
+    - '&7&o食品'
+EASTER_APPLE_PIE:
+  name: "&f蘋果派"
+  type:
+    - '&7&o食品'
+GRANDMAS_WALKING_STICK:
+  name: "&7奶奶的柺杖"
+  type:
+    - '&7&o武器'
+GRANDPAS_WALKING_STICK:
+  name: "&7爺爺的柺杖"
+  type:
+    - '&7&o武器'
+SWORD_OF_BEHEADING:
+  name: "&6斬首之劍"
+  description:
+    - '&7斬首 II'
+    - '&f有機率斬下生物的頭顱'
+    - '&f（獲取凋零骷髏頭顱更有效率）'
+  type:
+    - '&7&o武器'
+BLADE_OF_VAMPIRES:
+  name: "&c吸血鬼之刃"
+  description:
+    - '&7生命竊取 I'
+    - '&f每次攻擊目標時，'
+    - '&f有 45% 機率'
+    - '&f恢復 2 顆心'
+  type:
+    - '&7&o武器'
+SEISMIC_AXE:
+  name: "&a地震斧"
+  description:
+    - '&7&o製造一場地震……'
+  type:
+    - '&7&o武器'
+  usage:
+    - '&e右鍵&7使用'
+EXPLOSIVE_BOW:
+  name: "&c爆裂弓"
+  description:
+    - '&4★爆炸吧現充★'
+    - '&f(無法破壞方塊)'
+  type:
+    - '&7&o武器'
+ICY_BOW:
+  name: "&b寒冰弓"
+  description:
+    - '&f以此弓射出的箭'
+    - '&f會使命中的敵人'
+    - '&f無法移動 2 秒'
+  type:
+    - '&7&o武器'
+SMELTERS_PICKAXE:
+  name: "&6熔煉鎬"
+  description:
+    - '&c&l自動熔煉'
+    - '&9可搭配幸運附魔'
+  type:
+    - '&7&o工具'
+LUMBER_AXE:
+  name: "&6伐木斧"
+  description:
+    - '&a&o一次砍倒整棵樹……'
+  type:
+    - '&7&o工具'
+PICKAXE_OF_CONTAINMENT:
+  name: "&c生怪磚之鎬"
+  description:
+    - '&9可挖掘生怪磚'
+  type:
+    - '&7&o工具'
+EXPLOSIVE_PICKAXE:
+  name: "&e爆炸鎬"
+  description:
+    - '&f可一次挖掘'
+    - '&f大量方塊……'
+    - '&9搭配幸運附魔有奇效'
+  type:
+    - '&7&o工具'
+EXPLOSIVE_SHOVEL:
+  name: "&e爆炸鏟"
+  description:
+    - '&f可一次挖掘'
+    - '&f大量方塊……'
+  type:
+    - '&7&o工具'
+PICKAXE_OF_THE_SEEKER:
+  name: "&a尋礦鎬"
+  description:
+    - '&f會指向最近的礦石，'
+    - '&f但使用時可能受損'
+  type:
+    - '&7&o工具'
+  usage:
+    - '&e右鍵&7指向最近的礦石'
+COBALT_PICKAXE:
+  name: "&9鈷鎬"
+  type:
+    - '&7&o工具'
+PICKAXE_OF_VEIN_MINING:
+  name: "&e連鎖礦鎬"
+  description:
+    - '&f這把鎬可以挖掘'
+    - '&f整條礦脈……'
+  type:
+    - '&7&o工具'
+CLIMBING_PICK:
+  name: "&b攀岩鎬"
+  description:
+    - '&f對特定表面右鍵即可'
+    - '&f向上攀爬'
+    - '&f想爬快一點？'
+    - '&f替這把鎬附上效率'
+  type:
+    - '&7&o工具'
+GLOWSTONE_HELMET:
+  name: "&e&l螢光石頭盔"
+  description:
+    - '&a&o如太陽般閃耀！'
+    - '&9+ 夜視'
+  type:
+    - '&7&o盔甲'
+# BEGIN zh-TW translation note
+# Glowstone Chestplate → 螢光石胸甲
+#
+# I chose 「螢光石胸甲」 because 「螢光石」 is the official Traditional Chinese (Taiwan) translation of Glowstone in Minecraft. This ensures consistency with vanilla Minecraft terminology and avoids confusion with 「螢石」, which is not the official block name.
+# END zh-TW translation note
+GLOWSTONE_CHESTPLATE:
+  name: "&e&l螢光石胸甲"
+  description:
+    - '&a&o如太陽般閃耀！'
+    - '&9+ 夜視'
+  type:
+    - '&7&o盔甲'
+GLOWSTONE_LEGGINGS:
+  name: "&e&l螢光石護腿"
+  description:
+    - '&a&o如太陽般閃耀！'
+    - '&9+ 夜視'
+  type:
+    - '&7&o盔甲'
+GLOWSTONE_BOOTS:
+  name: "&e&l螢光石靴子"
+  description:
+    - '&a&o如太陽般閃耀！'
+    - '&9+ 夜視'
+  type:
+    - '&7&o盔甲'
+RAINBOW_LEATHER:
+  name: "&d彩虹皮革"
+  description:
+    - '&f製作彩虹盔甲的材料'
+  type:
+    - '&7&o組件'
+RAINBOW_HELMET:
+  name: "&d&l彩虹頭盔"
+  description:
+    - '&dRGB 循環！'
+  type:
+    - '&7&o盔甲'
+RAINBOW_CHESTPLATE:
+  name: "&d&l彩虹胸甲"
+  description:
+    - '&dRGB 循環！'
+  type:
+    - '&7&o盔甲'
+RAINBOW_LEGGINGS:
+  name: "&d&l彩虹護腿"
+  description:
+    - '&dRGB 循環！'
+  type:
+    - '&7&o盔甲'
+RAINBOW_BOOTS:
+  name: "&d&l彩虹靴子"
+  description:
+    - '&dRGB 循環！'
+  type:
+    - '&7&o盔甲'
+ENDER_HELMET:
+  name: "&5&l終界頭盔"
+  description:
+    - '&a&o我進來了~我又出去了！'
+    - '&9全套效果：&7遭投射物攻擊時傳送閃避'
+  type:
+    - '&7&o盔甲'
+ENDER_CHESTPLATE:
+  name: "&5&l終界胸甲"
+  description:
+    - '&a&o我進來了~我又出去了！'
+    - '&9全套效果：&7遭投射物攻擊時傳送閃避'
+  type:
+    - '&7&o盔甲'
+ENDER_LEGGINGS:
+  name: "&5&l終界護腿"
+  description:
+    - '&a&o我進來了~我又出去了！'
+    - '&9全套效果：&7遭投射物攻擊時傳送閃避'
+  type:
+    - '&7&o盔甲'
+ENDER_BOOTS:
+  name: "&5&l終界靴子"
+  description:
+    - '&a&o我進來了~我又出去了！'
+    - '&9+ 免疫終界珍珠傷害'
+    - '&9全套效果：&7遭投射物攻擊時傳送閃避'
+  type:
+    - '&7&o盔甲'
+SLIME_HELMET:
+  name: "&a&l史萊姆頭盔"
+  description:
+    - '&a&o彈力十足'
+  type:
+    - '&7&o盔甲'
+SLIME_CHESTPLATE:
+  name: "&a&l史萊姆胸甲"
+  description:
+    - '&a&o彈力十足'
+  type:
+    - '&7&o盔甲'
+SLIME_LEGGINGS:
+  name: "&a&l史萊姆護腿"
+  description:
+    - '&a&o彈力十足'
+    - '&9+ 加速'
+  type:
+    - '&7&o盔甲'
+SLIME_BOOTS:
+  name: "&a&l史萊姆靴子"
+  description:
+    - '&a&o彈力十足'
+    - '&9+ 跳躍提升'
+    - '&9+ 免疫摔落傷害'
+  type:
+    - '&7&o盔甲'
+CACTUS_HELMET:
+  name: "&2仙人掌頭盔"
+  type:
+    - '&7&o盔甲'
+CACTUS_CHESTPLATE:
+  name: "&2仙人掌胸甲"
+  type:
+    - '&7&o盔甲'
+CACTUS_LEGGINGS:
+  name: "&2仙人掌護腿"
+  type:
+    - '&7&o盔甲'
+CACTUS_BOOTS:
+  name: "&2仙人掌靴子"
+  type:
+    - '&7&o盔甲'
+DAMASCUS_STEEL_HELMET:
+  name: "&7大馬士革鋼頭盔"
+  type:
+    - '&7&o盔甲'
+DAMASCUS_STEEL_CHESTPLATE:
+  name: "&7大馬士革鋼胸甲"
+  type:
+    - '&7&o盔甲'
+DAMASCUS_STEEL_LEGGINGS:
+  name: "&7大馬士革鋼護腿"
+  type:
+    - '&7&o盔甲'
+DAMASCUS_STEEL_BOOTS:
+  name: "&7大馬士革鋼靴"
+  type:
+    - '&7&o盔甲'
+REINFORCED_ALLOY_HELMET:
+  name: "&b強化合金頭盔"
+  type:
+    - '&7&o盔甲'
+REINFORCED_ALLOY_CHESTPLATE:
+  name: "&b強化合金胸甲"
+  type:
+    - '&7&o盔甲'
+REINFORCED_ALLOY_LEGGINGS:
+  name: "&b強化合金護腿"
+  type:
+    - '&7&o盔甲'
+REINFORCED_ALLOY_BOOTS:
+  name: "&b強化合金靴"
+  type:
+    - '&7&o盔甲'
+SCUBA_HELMET:
+  name: "&c潛水頭盔"
+  description:
+    - '&7讓你能在水下呼吸'
+    - '全套效果：'
+    - '－免疫輻射'
+    - '－防止蜂螫傷害'
+  type:
+    - '&7&o盔甲'
+HAZMAT_CHESTPLATE:
+  name: "&c防護衣"
+  description:
+    - '&7讓你能穿越火焰與熔岩'
+    - '全套效果：'
+    - '－免疫輻射'
+    - '－防止蜂螫傷害'
+  type:
+    - '&7&o盔甲'
+HAZMAT_LEGGINGS:
+  name: "&c防護褲"
+  description:
+    - '全套效果：'
+    - '－免疫輻射'
+    - '－防止蜂螫傷害'
+  type:
+    - '&7&o盔甲'
+RUBBER_BOOTS:
+  name: "&c防護靴"
+  description:
+    - '全套效果：'
+    - '－免疫輻射'
+    - '－防止蜂螫傷害'
+  type:
+    - '&7&o盔甲'
+GILDED_IRON_HELMET:
+  name: "&6鍍金鐵頭盔"
+  type:
+    - '&7&o盔甲'
+GILDED_IRON_CHESTPLATE:
+  name: "&6鍍金鐵胸甲"
+  type:
+    - '&7&o盔甲'
+GILDED_IRON_LEGGINGS:
+  name: "&6鍍金鐵護腿"
+  type:
+    - '&7&o盔甲'
+GILDED_IRON_BOOTS:
+  name: "&6鍍金鐵靴子"
+  type:
+    - '&7&o盔甲'
+GOLD_12K_HELMET:
+  name: "&6黃金頭盔 &7(12克拉)"
+  type:
+    - '&7&o盔甲'
+GOLD_12K_CHESTPLATE:
+  name: "&6黃金胸甲 &7(12克拉)"
+  type:
+    - '&7&o盔甲'
+GOLD_12K_LEGGINGS:
+  name: "&6黃金護腿 &7(12克拉)"
+  type:
+    - '&7&o盔甲'
+GOLD_12K_BOOTS:
+  name: "&6黃金靴子 &7(12克拉)"
+  type:
+    - '&7&o盔甲'
+# BEGIN zh-TW translation note
+# Slime Armor / Slime Steel Armor → 史萊姆系列／史萊姆鋼系列
+#
+# I chose 「史萊姆鋼」 (Slime Steel) for the `SLIME_STEEL_*` armor set to distinguish it from the standard `SLIME_*` armor set.
+#
+# Although both sets have nearly identical English display names, their internal item IDs and crafting recipes clearly distinguish them.
+#
+# The `SLIME_*` set is based on leather armor, while the `SLIME_STEEL_*` set is based on iron armor and uses Steel Plates in its crafting recipes.
+#
+# The term 「史萊姆鋼」 (Slime Steel) reflects the internal item IDs and crafting materials rather than introducing an arbitrary distinction.
+#
+# Therefore, this translation helps players distinguish between the two armor sets while maintaining consistent naming across all four equipment pieces.
+#
+# References:
+#
+# Beyond Horizons — Slime Boots
+# https://beyondhorizonsmc.com/wiki/items/slime_boots
+#
+# Beyond Horizons — Slime Steel Boots
+# https://beyondhorizonsmc.com/wiki/items/slime_steel_boots
+# END zh-TW translation note
+SLIME_STEEL_HELMET:
+  name: "&a&l史萊姆鋼盔"
+  description:
+    - '&7&o強化'
+    - '&a&o彈力十足'
+  type:
+    - '&7&o盔甲'
+SLIME_STEEL_CHESTPLATE:
+  name: "&a&l史萊姆鋼胸甲"
+  description:
+    - '&7&o強化'
+    - '&a&o彈力十足'
+  type:
+    - '&7&o盔甲'
+SLIME_STEEL_LEGGINGS:
+  name: "&a&l史萊姆鋼護腿"
+  description:
+    - '&7&o強化'
+    - '&a&o彈力十足'
+    - '&9+ 速度 III'
+  type:
+    - '&7&o盔甲'
+SLIME_STEEL_BOOTS:
+  name: "&a&l史萊姆鋼靴"
+  description:
+    - '&7&o強化'
+    - '&a&o彈力十足'
+    - '&9+ 跳躍提升 VI'
+    - '&9+ 免疫摔落傷害'
+  type:
+    - '&7&o盔甲'
+BOOTS_OF_THE_STOMPER:
+  name: "&b踐踏之靴"
+  description:
+    - '&9你受到的所有摔落傷害'
+    - '&9會轉移給附近的生物/玩家'
+    - '&9+ 免疫摔落傷害'
+  type:
+    - '&7&o盔甲'
+BEE_HELMET:
+  name: "&e&l蜜蜂頭盔"
+  description:
+    - '&f嗡嗡嗡…嗡嗡嗡…'
+  type:
+    - '&7&o盔甲'
+BEE_WINGS:
+  name: "&e&l蜜蜂之翼"
+  description:
+    - '&f嗡嗡嗡…嗡嗡嗡…'
+    - '&9接近地面時'
+    - '&9獲得緩降效果'
+  type:
+    - '&7&o盔甲'
+BEE_LEGGINGS:
+  name: "&e&l蜜蜂護腿"
+  description:
+    - '&f嗡嗡嗡…嗡嗡嗡…'
+  type:
+    - '&7&o盔甲'
+BEE_BOOTS:
+  name: "&e&l蜜蜂靴子"
+  description:
+    - '&f嗡嗡嗡…嗡嗡嗡…'
+    - '&9+ 跳躍提升 III'
+    - '&9+ 免疫摔落傷害'
+  type:
+    - '&7&o盔甲'
+# BEGIN zh-TW translation note
+# Magical Lump → 魔法結晶
+#
+# I chose 「魔法結晶」 (Magical Crystal) based on the visual appearance of the Lump series in the resource pack.
+#
+# The textures depict these materials as glowing, faceted, crystal-like objects, especially at higher tiers.
+#
+# While "Lump" literally refers to a small, irregular mass, 「結晶」 (Crystal) better reflects their visual presentation and fits the fantasy theme of Slimefun.
+#
+# This is a visual-based localization choice rather than a literal translation. The name will be used consistently across all three tiers (I, II, and III).
+#
+# Reference: In-game resource pack textures (see attached screenshot).
+# END zh-TW translation note
+MAGIC_LUMP_1:
+  name: "&6魔法結晶 &7- &eI"
+  type:
+    - '&7&o資源'
+MAGIC_LUMP_2:
+  name: "&6魔法結晶 &7- &eII"
+  type:
+    - '&7&o資源'
+MAGIC_LUMP_3:
+  name: "&6魔法結晶 &7- &eIII"
+  type:
+    - '&7&o資源'
+ENDER_LUMP_1:
+  name: "&5終界結晶 &7- &eI"
+  type:
+    - '&7&o資源'
+ENDER_LUMP_2:
+  name: "&5終界結晶 &7- &eII"
+  type:
+    - '&7&o資源'
+ENDER_LUMP_3:
+  name: "&5終界結晶 &7- &eIII"
+  type:
+    - '&7&o資源'
+MAGICAL_BOOK_COVER:
+  name: "&6魔法書皮"
+  description:
+    - '&a&o用於製作魔法書、元素法杖等魔法道具'
+  type:
+    - '&7&o組件'
+MAGICAL_GLASS:
+  name: "&6魔法玻璃"
+  description:
+    - '&a&o用於製作附魔符文、村民符文等魔法物品'
+  type:
+    - '&7&o組件'
+SYNTHETIC_SHULKER_SHELL:
+  name: "&d人造界伏殼"
+  description:
+    - '&f可做為原版界伏殼使用'
+  type:
+    - '&7&o組件'
+BASIC_CIRCUIT_BOARD:
+  name: "&b基礎電路板"
+  description:
+    - '&7基礎合成組件'
+    - '&7鐵魔像有時會掉落'
+  type:
+    - '&7&o組件'
+ADVANCED_CIRCUIT_BOARD:
+  name: "&b高級電路板"
+  type:
+    - '&7&o組件'
+WHEAT_FLOUR:
+  name: "&f小麥麵粉"
+  type:
+    - '&7&o資源'
+STEEL_PLATE:
+  name: "&7&l鋼板"
+  type:
+    - '&7&o組件'
+BATTERY:
+  name: "&6電池"
+  type:
+    - '&7&o組件'
+CARBON:
+  name: "&e碳"
+  type:
+    - '&7&o資源'
+COMPRESSED_CARBON:
+  name: "&c壓縮碳"
+  type:
+    - '&7&o資源'
+CARBON_CHUNK:
+  name: "&4碳塊"
+  type:
+    - '&7&o資源'
+STEEL_THRUSTER:
+  name: "&7&l鋼製推進器"
+  description:
+    - '&7製作噴射背包'
+    - '&7與噴射靴的組件'
+  type:
+    - '&7&o組件'
+POWER_CRYSTAL:
+  name: "&c&l能量水晶"
+  type:
+    - '&7&o組件'
+# BEGIN zh-TW translation note
+# 鋼鏈
+# 將「鏈條」譯為「鋼鏈」，主要考量其合成材料為鋼錠，能更準確反映物品材質，並與 Minecraft 原版的「鎖鏈」區分。名稱簡潔直觀，且符合 Slimefun 的工業科技風格。
+# END zh-TW translation note
+CHAIN:
+  name: "&b鋼鏈"
+  type:
+    - '&7&o組件'
+HOOK:
+  name: "&b鉤子"
+  type:
+    - '&7&o組件'
+SIFTED_ORE:
+  name: "&6篩礦"
+  type:
+    - '&7&o資源'
+STONE_CHUNK:
+  name: "&6石塊"
+  type:
+    - '&7&o資源'
+LAVA_CRYSTAL:
+  name: "&4熔岩水晶"
+  type:
+    - '&7&o資源'
+SALT:
+  name: "&f鹽"
+  type:
+    - '&7&o資源'
+CHEESE:
+  name: "&f起司"
+  type:
+    - '&7&o食品'
+BUTTER:
+  name: "&f奶油"
+  type:
+    - '&7&o食品'
+DUCT_TAPE:
+  name: "&8強力膠帶"
+  description:
+    - '&f放入自動鐵砧，'
+    - '&f以修復物品'
+  type:
+    - '&7&o組件'
+HEAVY_CREAM:
+  name: "&f鮮奶油"
+  type:
+    - '&7&o資源'
+# BEGIN zh-TW translation note
+# 碎篩礦
+# I chose「碎篩礦」because Crushed Ore is produced by crushing Sifted Ore. This name reflects the material's origin and helps distinguish the two processing stages.
+# END zh-TW translation note
+CRUSHED_ORE:
+  name: "&6碎篩礦"
+  type:
+    - '&7&o資源'
+PULVERIZED_ORE:
+  name: "&6粉碎礦"
+  type:
+    - '&7&o資源'
+PURE_ORE_CLUSTER:
+  name: "&6純淨礦簇"
+  type:
+    - '&7&o資源'
+SMALL_URANIUM:
+  name: "&c一小塊鈾"
+  stats:
+    - '&a☢&7 輻射程度： &e中等'
+    - '&8⇨ &4必須穿戴防護衣！'
+  type:
+    - '&7&o資源'
+TINY_URANIUM:
+  name: "&c一小堆鈾"
+  stats:
+    - '&a☢&7 輻射程度： &e低'
+  type:
+    - '&7&o資源'
+SOLAR_PANEL:
+  name: "&9太陽能矽晶板"
+  description:
+    - '&7用於製作太陽能頭盔，'
+    - '&7也可用來製作 &b太陽能發電機'
+  type:
+    - '&7&o組件'
+PLASTIC_SHEET:
+  name: "&f塑膠片"
+  type:
+    - '&7&o資源'
+MAGNET:
+  name: "&c磁鐵"
+  type:
+    - '&7&o組件'
+NECROTIC_SKULL:
+  name: "&c壞死頭顱"
+  type:
+    - '&7&o資源'
+ESSENCE_OF_AFTERLIFE:
+  name: "&4重生精華"
+  type:
+    - '&7&o資源'
+STRANGE_NETHER_GOO:
+  name: "&5奇怪的地獄黏液"
+  description:
+    - '&f一種奇異的生物物質，可以透過'
+    - "&f與豬布林以物易物取得"
+  type:
+    - '&7&o資源'
+ELECTRO_MAGNET:
+  name: "&c電磁鐵"
+  type:
+    - '&7&o組件'
+HEATING_COIL:
+  name: "&c加熱線圈"
+  type:
+    - '&7&o組件'
+COOLING_UNIT:
+  name: "&b冷卻單元"
+  type:
+    - '&7&o組件'
+ELECTRIC_MOTOR:
+  name: "&c電動馬達"
+  description:
+    - '&7用於製作加熱線圈、'
+    - '&7自動合成機等多種設備'
+  type:
+    - '&7&o組件'
+SLOT_LOCK:
+  name: "&b欄位鎖"
+  description:
+    - '&7放入多方塊設備的發射器欄位，'
+    - '&7即可鎖定該欄位（如同原版合成器）：'
+    - '&7配方將視為空白，漏斗也不會送入'
+  type:
+    - '&7&o組件'
+CARGO_MOTOR:
+  name: "&3物流馬達"
+  description:
+    - '&7用於製作物流管理器、'
+    - '&7物流節點等設備'
+  type:
+    - '&7&o組件'
+# BEGIN zh-TW translation note
+# Scroll of Dimensional Teleposition → 空間翻轉卷軸
+#
+# I chose 「空間翻轉卷軸」 (Spatial Reversal Scroll) because it better reflects the item's actual functionality.
+#
+# According to the official Slimefun4 Javadoc, the TelepositionScroll causes nearby living entities to turn around by 180 degrees.
+#
+# Despite its English name, the item does not actually teleport entities to another location or dimension.
+#
+# The term 「翻轉」 (Reversal) emphasizes the change in direction, while 「空間」 (Spatial) preserves the original item's magical and dimensional theme.
+#
+# Therefore, this translation avoids misleading players about the item's functionality while maintaining its fantasy-inspired naming style.
+#
+# References:
+#
+# Slimefun4 Official Javadoc — TelepositionScroll
+# https://slimefun.github.io/javadocs/Slimefun4/docs/io/github/thebusybiscuit/slimefun4/implementation/items/magical/TelepositionScroll.html
+#
+# Slimefun4 Official Wiki — Scroll of Dimensional Teleposition
+# https://github.com/Slimefun/Slimefun4/wiki/Scroll-of-Dimensional-Teleposition
+# END zh-TW translation note
+SCROLL_OF_DIMENSIONAL_TELEPOSITION:
+  name: "&6空間翻轉卷軸"
+  description:
+    - '&c據說這張卷軸能召喚黑洞，'
+    - '&c將附近生物捲入其中，'
+    - '&c送往另一個神祕維度'
+    - '&c等他們回過神來，'
+    - '&c眼前的世界早已翻轉！'
+    - '&f白話文：讓實體轉向 180 度'
+  type:
+    - '&7&o魔法'
+TOME_OF_KNOWLEDGE_SHARING:
+  name: "&6學識共享之書"
+  description:
+    - '&7綁定後可將持有者的研究'
+    - '&7無條件分享給其他使用者'
+  type:
+    - '&7&o魔法'
+  usage:
+    - '&e右鍵&7綁定'
+# BEGIN zh-TW translation note
+# Hardened Glass → 強化玻璃
+#
+# I chose 「強化玻璃」 (Reinforced Glass) because this translation better reflects both the item's crafting recipe and its actual functionality.
+#
+# In Slimefun, Hardened Glass is crafted using a Reinforced Plate surrounded by glass blocks. This suggests that the glass is strengthened through reinforcement rather than simply hardened.
+#
+# Furthermore, according to the official Slimefun4 Wiki, Hardened Glass is resistant to most explosions, except those caused by the Wither boss.
+#
+# In Traditional Chinese (Taiwan), 「強化玻璃」 is also a more natural and familiar term for glass designed to withstand external forces.
+#
+# Therefore, this translation emphasizes the item's reinforced structure and enhanced durability while remaining consistent with its intended functionality.
+#
+# - Reference: Slimefun4 Official Wiki — Hardened Glass
+# https://github.com/Slimefun/Slimefun4/wiki/Hardened-Glass
+# END zh-TW translation note
+HARDENED_GLASS:
+  name: "&7強化玻璃"
+  description:
+    - '&f可承受爆炸'
+  type:
+    - '&7&o組件'
+WITHER_PROOF_OBSIDIAN:
+  name: "&5抗凋零黑曜石"
+  description:
+    - '&f可承受爆炸'
+    - '&f可抵擋凋零怪的攻擊'
+  type:
+    - '&7&o組件'
+WITHER_PROOF_GLASS:
+  name: "&5抗凋零玻璃"
+  description:
+    - '&f可承受爆炸'
+    - '&f可抵擋凋零怪的攻擊'
+  type:
+    - '&7&o組件'
+REINFORCED_PLATE:
+  name: "&7強化合金板"
+  type:
+    - '&7&o組件'
+# BEGIN zh-TW translation note
+# 古代祭壇基座
+# This translation follows the existing Traditional Chinese terminology used in Slimefun4. "祭壇" (Altar) is included for consistency and to clarify the item's role in the Ancient Altar structure.
+# END zh-TW translation note
+ANCIENT_PEDESTAL:
+  name: "&d古代祭壇基座"
+  description:
+    - '&5古代祭壇的一部分'
+  type:
+    - '&7&o多方塊結構'
+ANCIENT_ALTAR:
+  name: "&d古代祭壇"
+  description:
+    - '&5用於合成符文的'
+    - '&5多方塊祭壇結構'
+  type:
+    - '&7&o多方塊結構'
+COPPER_WIRE:
+  name: "&6銅線"
+  description:
+    - '&6製作電子設備的關鍵科技組件'
+  type:
+    - '&7&o組件'
+CRAFTING_MOTOR:
+  name: "&6合成器馬達"
+  description:
+    - '&7用於製作自動合成機（原版、進階、盔甲鍛造臺）'
+  type:
+    - '&7&o組件'
+RAINBOW_WOOL:
+  name: "&5彩虹羊毛"
+  description:
+    - '&dRGB 循環！'
+  type:
+    - '&7&o魔法'
+RAINBOW_GLASS:
+  name: "&5彩虹玻璃"
+  description:
+    - '&dRGB 循環！'
+  type:
+    - '&7&o魔法'
+RAINBOW_CLAY:
+  name: "&5彩虹陶土"
+  description:
+    - '&dRGB 循環！'
+  type:
+    - '&7&o魔法'
+RAINBOW_GLASS_PANE:
+  name: "&5彩虹玻璃片"
+  description:
+    - '&dRGB 循環！'
+  type:
+    - '&7&o魔法'
+RAINBOW_CONCRETE:
+  name: "&5彩虹混凝土"
+  description:
+    - '&dRGB 循環！'
+  type:
+    - '&7&o魔法'
+RAINBOW_GLAZED_TERRACOTTA:
+  name: "&5彩虹釉陶"
+  description:
+    - '&dRGB 循環！'
+  type:
+    - '&7&o魔法'
+RAINBOW_WOOL_XMAS:
+  name: "&5彩虹羊毛 &7(聖誕節)"
+  description:
+    - '&dRGB 循環！'
+    - '&a[&c聖誕節限定版&a]'
+  type:
+    - '&7&o魔法'
+RAINBOW_GLASS_XMAS:
+  name: "&5彩虹玻璃 &7(聖誕節)"
+  description:
+    - '&dRGB 循環！'
+    - '&a[&c聖誕節限定版&a]'
+  type:
+    - '&7&o魔法'
+RAINBOW_CLAY_XMAS:
+  name: "&5彩虹陶土 &7(聖誕節)"
+  description:
+    - '&dRGB 循環！'
+    - '&a[&c聖誕節限定版&a]'
+  type:
+    - '&7&o魔法'
+RAINBOW_GLASS_PANE_XMAS:
+  name: "&5彩虹玻璃片 &7(聖誕節)"
+  description:
+    - '&dRGB 循環！'
+    - '&a[&c聖誕節限定版&a]'
+  type:
+    - '&7&o魔法'
+RAINBOW_CONCRETE_XMAS:
+  name: "&5彩虹混凝土 &7(聖誕節)"
+  description:
+    - '&dRGB 循環！'
+    - '&a[&c聖誕節限定版&a]'
+  type:
+    - '&7&o魔法'
+RAINBOW_GLAZED_TERRACOTTA_XMAS:
+  name: "&5彩虹釉陶 &7(聖誕節)"
+  description:
+    - '&dRGB 循環！'
+    - '&a[&c聖誕節限定版&a]'
+  type:
+    - '&7&o魔法'
+RAINBOW_WOOL_VALENTINE:
+  name: "&5彩虹羊毛 &7(情人節)"
+  description:
+    - '&dRGB 循環！'
+    - '&5[&d情人節限定版&5]'
+  type:
+    - '&7&o魔法'
+RAINBOW_GLASS_VALENTINE:
+  name: "&5彩虹玻璃 &7(情人節)"
+  description:
+    - '&dRGB 循環！'
+    - '&5[&d情人節限定版&5]'
+  type:
+    - '&7&o魔法'
+RAINBOW_CLAY_VALENTINE:
+  name: "&5彩虹陶土 &7(情人節)"
+  description:
+    - '&dRGB 循環！'
+    - '&5[&d情人節限定版&5]'
+  type:
+    - '&7&o魔法'
+RAINBOW_GLASS_PANE_VALENTINE:
+  name: "&5彩虹玻璃片 &7(情人節)"
+  description:
+    - '&dRGB 循環！'
+    - '&5[&d情人節限定版&5]'
+  type:
+    - '&7&o魔法'
+RAINBOW_CONCRETE_VALENTINE:
+  name: "&5彩虹混凝土 &7(情人節)"
+  description:
+    - '&dRGB 循環！'
+    - '&5[&d情人節限定版&5]'
+  type:
+    - '&7&o魔法'
+RAINBOW_GLAZED_TERRACOTTA_VALENTINE:
+  name: "&5彩虹釉陶 &7(情人節)"
+  description:
+    - '&dRGB 循環！'
+    - '&5[&d情人節限定版&5]'
+  type:
+    - '&7&o魔法'
+RAINBOW_WOOL_HALLOWEEN:
+  name: "&5彩虹羊毛 &7(萬聖節)"
+  description:
+    - '&dRGB 循環！'
+    - '&c[&6萬聖節限定版&c]'
+  type:
+    - '&7&o魔法'
+RAINBOW_GLASS_HALLOWEEN:
+  name: "&5彩虹玻璃 &7(萬聖節)"
+  description:
+    - '&dRGB 循環！'
+    - '&c[&6萬聖節限定版&c]'
+  type:
+    - '&7&o魔法'
+RAINBOW_CLAY_HALLOWEEN:
+  name: "&5彩虹陶土 &7(萬聖節)"
+  description:
+    - '&dRGB 循環！'
+    - '&c[&6萬聖節限定版&c]'
+  type:
+    - '&7&o魔法'
+RAINBOW_GLASS_PANE_HALLOWEEN:
+  name: "&5彩虹玻璃片 &7(萬聖節)"
+  description:
+    - '&dRGB 循環！'
+    - '&c[&6萬聖節限定版&c]'
+  type:
+    - '&7&o魔法'
+RAINBOW_CONCRETE_HALLOWEEN:
+  name: "&5彩虹混凝土 &7(萬聖節)"
+  description:
+    - '&dRGB 循環！'
+    - '&c[&6萬聖節限定版&c]'
+  type:
+    - '&7&o魔法'
+RAINBOW_GLAZED_TERRACOTTA_HALLOWEEN:
+  name: "&5彩虹釉陶 &7(萬聖節)"
+  description:
+    - '&dRGB 循環！'
+    - '&c[&6萬聖節限定版&c]'
+  type:
+    - '&7&o魔法'
+COPPER_INGOT:
+  name: "&b銅錠"
+  type:
+    - '&7&o資源'
+TIN_INGOT:
+  name: "&b錫錠"
+  type:
+    - '&7&o資源'
+SILVER_INGOT:
+  name: "&b銀錠"
+  type:
+    - '&7&o資源'
+ALUMINUM_INGOT:
+  name: "&b鋁錠"
+  type:
+    - '&7&o資源'
+LEAD_INGOT:
+  name: "&b鉛錠"
+  type:
+    - '&7&o資源'
+ZINC_INGOT:
+  name: "&b鋅錠"
+  type:
+    - '&7&o資源'
+MAGNESIUM_INGOT:
+  name: "&b鎂錠"
+  type:
+    - '&7&o資源'
+STEEL_INGOT:
+  name: "&b鋼錠"
+  type:
+    - '&7&o資源'
+BRONZE_INGOT:
+  name: "&b青銅錠"
+  type:
+    - '&7&o資源'
+DURALUMIN_INGOT:
+  name: "&b硬鋁錠"
+  type:
+    - '&7&o資源'
+BILLON_INGOT:
+  name: "&b銀銅合金錠"
+  type:
+    - '&7&o資源'
+BRASS_INGOT:
+  name: "&b黃銅錠"
+  type:
+    - '&7&o資源'
+ALUMINUM_BRASS_INGOT:
+  name: "&b鋁黃銅錠"
+  type:
+    - '&7&o資源'
+ALUMINUM_BRONZE_INGOT:
+  name: "&b鋁青銅錠"
+  type:
+    - '&7&o資源'
+CORINTHIAN_BRONZE_INGOT:
+  name: "&b科林斯青銅錠"
+  type:
+    - '&7&o資源'
+SOLDER_INGOT:
+  name: "&b焊錫錠"
+  type:
+    - '&7&o資源'
+DAMASCUS_STEEL_INGOT:
+  name: "&b大馬士革鋼錠"
+  type:
+    - '&7&o資源'
+HARDENED_METAL_INGOT:
+  name: "&b&l硬化金屬"
+  type:
+    - '&7&o資源'
+REINFORCED_ALLOY_INGOT:
+  name: "&b&l強化合金錠"
+  type:
+    - '&7&o資源'
+FERROSILICON:
+  name: "&b矽鐵"
+  type:
+    - '&7&o資源'
+GILDED_IRON:
+  name: "&6&l鍍金鐵錠"
+  type:
+    - '&7&o資源'
+REDSTONE_ALLOY:
+  name: "&c紅石合金錠"
+  type:
+    - '&7&o資源'
+NICKEL_INGOT:
+  name: "&b鎳錠"
+  type:
+    - '&7&o資源'
+COBALT_INGOT:
+  name: "&9鈷錠"
+  type:
+    - '&7&o資源'
+GOLD_4K:
+  name: "&f金錠 &7(4克拉)"
+  type:
+    - '&7&o資源'
+GOLD_6K:
+  name: "&f金錠 &7(6克拉)"
+  type:
+    - '&7&o資源'
+GOLD_8K:
+  name: "&f金錠 &7(8克拉)"
+  type:
+    - '&7&o資源'
+GOLD_10K:
+  name: "&f金錠 &7(10克拉)"
+  type:
+    - '&7&o資源'
+GOLD_12K:
+  name: "&f金錠 &7(12克拉)"
+  type:
+    - '&7&o資源'
+GOLD_14K:
+  name: "&f金錠 &7(14克拉)"
+  type:
+    - '&7&o資源'
+GOLD_16K:
+  name: "&f金錠 &7(16克拉)"
+  type:
+    - '&7&o資源'
+GOLD_18K:
+  name: "&f金錠 &7(18克拉)"
+  type:
+    - '&7&o資源'
+GOLD_20K:
+  name: "&f金錠 &7(20克拉)"
+  type:
+    - '&7&o資源'
+GOLD_22K:
+  name: "&f金錠 &7(22克拉)"
+  type:
+    - '&7&o資源'
+# BEGIN zh-TW translation note
+# Gold Ingot (24-Carat) → 純金 (24克拉)
+#
+# I chose 「純金」 (Pure Gold) to distinguish the final stage of gold refinement from the lower-purity gold ingots.
+#
+# Over my five years of playing Slimefun, I've found that obtaining 24-carat gold often involves a lengthy and repetitive refinement process. Since it is also an essential material for crafting Reinforced Alloy Ingots, reaching this stage has always felt like a meaningful milestone.
+#
+# While the lower-purity variants retain the name 「金錠」 (Gold Ingot), giving the final 24-carat variant the distinct name 「純金」 provides a stronger sense of progression and accomplishment.
+#
+# This intentional naming difference serves as a subtle reward for completing the refinement process. Rather than simply increasing the carat number, it gives players a small but satisfying sense of achievement when they finally obtain the material.
+#
+# Furthermore, since 24-carat gold is commonly associated with pure gold, this translation remains consistent with the material's intended purity.
+# END zh-TW translation note
+GOLD_24K:
+  name: "&f純金 &7(24克拉)"
+  type:
+    - '&7&o資源'
+IRON_DUST:
+  name: "&6鐵粉"
+  type:
+    - '&7&o資源'
+GOLD_DUST:
+  name: "&6金粉"
+  type:
+    - '&7&o資源'
+TIN_DUST:
+  name: "&6錫粉"
+  type:
+    - '&7&o資源'
+COPPER_DUST:
+  name: "&6銅粉"
+  type:
+    - '&7&o資源'
+SILVER_DUST:
+  name: "&6銀粉"
+  type:
+    - '&7&o資源'
+ALUMINUM_DUST:
+  name: "&6鋁粉"
+  type:
+    - '&7&o資源'
+LEAD_DUST:
+  name: "&6鉛粉"
+  type:
+    - '&7&o資源'
+ZINC_DUST:
+  name: "&6鋅粉"
+  type:
+    - '&7&o資源'
+MAGNESIUM_DUST:
+  name: "&6鎂粉"
+  type:
+    - '&7&o資源'
+SULFATE:
+  name: "&6硫酸鹽"
+  type:
+    - '&7&o資源'
+SILICON:
+  name: "&6矽"
+  type:
+    - '&7&o資源'
+# BEGIN zh-TW translation note
+# Gold Block (24-Carat) → 純金磚 (24克拉)
+#
+# Same reasoning as Gold Ingot (24-Carat). This translation maintains naming consistency with 「純金」 (Pure Gold) while distinguishing the block form.
+# END zh-TW translation note
+GOLD_24K_BLOCK:
+  name: "&f純金磚 &7(24克拉)"
+  type:
+    - '&7&o資源'
+SYNTHETIC_DIAMOND:
+  name: "&b人造鑽石"
+  description:
+    - '&f可做為原版鑽石使用'
+  type:
+    - '&7&o資源'
+SYNTHETIC_EMERALD:
+  name: "&b人造綠寶石"
+  description:
+    - '&f可用於與村民交易'
+  type:
+    - '&7&o資源'
+SYNTHETIC_SAPPHIRE:
+  name: "&b人造藍寶石"
+  description:
+    - '&f可做為原版青金石使用'
+  type:
+    - '&7&o資源'
+CARBONADO:
+  name: "&b&l黑鑽石"
+  description:
+    - '&7&o「黑鑽石」'
+  type:
+    - '&7&o資源'
+RAW_CARBONADO:
+  name: "&b黑鑽石原礦"
+  type:
+    - '&7&o資源'
+URANIUM:
+  name: "&4鈾"
+  stats:
+    - '&a☢&7 輻射程度： &6高'
+    - '&8⇨ &4必須穿戴防護衣！'
+  type:
+    - '&7&o資源'
+NEPTUNIUM:
+  name: "&a錼"
+  stats:
+    - '&a☢&7 輻射程度： &6高'
+    - '&8⇨ &4必須穿戴防護衣！'
+  type:
+    - '&7&o資源'
+PLUTONIUM:
+  name: "&7鈽"
+  stats:
+    - '&a☢&7 輻射程度： &c極高'
+    - '&8⇨ &4必須穿戴防護衣！'
+  type:
+    - '&7&o資源'
+BOOSTED_URANIUM:
+  name: "&2鈽鈾混合燃料"
+  stats:
+    - '&a☢&7 輻射程度： &c極高'
+    - '&8⇨ &4必須穿戴防護衣！'
+  type:
+    - '&7&o資源'
+COMMON_TALISMAN:
+  name: "&6普通護符"
+  type:
+    - '&7&o組件'
+ENDER_TALISMAN:
+  name: "&5終界護符"
+  type:
+    - '&7&o組件'
+ANVIL_TALISMAN:
+  name: "&a鐵砧護符"
+  description:
+    - '&f每個護符可防止'
+    - '&f1 件工具損壞，'
+    - '&f觸發後被消耗'
+    - ''
+    - '&4&l警告：'
+    - '&4此護符無法用於'
+    - '&4因結構複雜而'
+    - '&4過於強大★的工具'
+  type:
+    - '&7&o護符'
+MINER_TALISMAN:
+  name: "&a礦工護符"
+  description:
+    - '&f護符放在物品欄時，'
+    - "&f有 20% 機率讓"
+    - "&f開採礦石產量加倍(×2)"
+  type:
+    - '&7&o護符'
+FARMER_TALISMAN:
+  name: "&a農夫護符"
+  description:
+    - '&f護符放在物品欄時，'
+    - "&f有 20% 機率讓"
+    - "&f收成的作物數量加倍(×2)"
+  type:
+    - '&7&o護符'
+HUNTER_TALISMAN:
+  name: "&a獵人護符"
+  description:
+    - '&f護符放在物品欄時，'
+    - "&f有 20% 機率讓"
+    - "&f擊殺生物所得的全部掉落物加倍(×2)"
+  type:
+    - '&7&o護符'
+LAVA_TALISMAN:
+  name: "&a熔岩行者護符"
+  description:
+    - '&f護符放在物品欄時，'
+    - "&f一碰到熔岩便會獲得抗火，"
+    - "&f效果觸發後"
+    - "&f護符會被消耗"
+  type:
+    - '&7&o護符'
+WATER_TALISMAN:
+  name: "&a水下呼吸護符"
+  description:
+    - '&f護符放在物品欄時，一旦'
+    - '&f溺水就會獲得水下呼吸'
+    - '&f護符會被消耗'
+  type:
+    - '&7&o護符'
+ANGEL_TALISMAN:
+  name: "&a天使護符"
+  description:
+    - '&f護符放在物品欄時，'
+    - "&f有 75% 機率避免"
+    - "&f受到摔落傷害"
+  type:
+    - '&7&o護符'
+FIRE_TALISMAN:
+  name: "&a消防員護符"
+  description:
+    - '&f護符放在物品欄時，'
+    - "&f燃燒時會獲得抗火效果，"
+    - "&f觸發後被消耗"
+  type:
+    - '&7&o護符'
+MAGICIAN_TALISMAN:
+  name: "&a法師護符"
+  description:
+    - '&f護符放在物品欄時，'
+    - "&f使附魔幸運加成提高 80%"
+    - "&f有時會額外獲得一種附魔"
+  type:
+    - '&7&o護符'
+TRAVELLER_TALISMAN:
+  name: "&a旅行者護符"
+  description:
+    - '&f護符放在物品欄時，'
+    - "&f疾跑時有 60% 的機率"
+    - "&f獲得加速效果"
+  type:
+    - '&7&o護符'
+WARRIOR_TALISMAN:
+  name: "&a戰士護符"
+  description:
+    - '&f護符放在物品欄時，'
+    - "&f受到攻擊時獲得力量 III"
+    - "&f觸發後被消耗"
+  type:
+    - '&7&o護符'
+KNIGHT_TALISMAN:
+  name: "&a騎士護符"
+  description:
+    - '&f護符放在物品欄時，'
+    - "&f有 30% 機率獲得 5 秒回復效果，"
+    - "&f每次受到攻擊時判定"
+    - "&f觸發後被消耗"
+  type:
+    - '&7&o護符'
+WHIRLWIND_TALISMAN:
+  name: "&a旋風護符"
+  description:
+    - '&f護符放在物品欄時，可反彈 60% 投射物'
+    - "&e&o只有投出的三叉戟能穿透"
+  type:
+    - '&7&o護符'
+WIZARD_TALISMAN:
+  name: "&a巫師護符"
+  description:
+    - '&f護符放在物品欄時，'
+    - "&f可讓你取得幸運 4/5，同時有機率"
+    - "&f降低物品上部分附魔的等級"
+  type:
+    - '&7&o護符'
+CAVEMAN_TALISMAN:
+  name: "&a穴居人護符"
+  description:
+    - '&f護符放在物品欄時，'
+    - "&f開採礦石時有 50% 機率"
+    - "&f獲得挖掘加速效果"
+  type:
+    - '&7&o護符'
+WISE_TALISMAN:
+  name: "&a賢者護符"
+  description:
+    - '&f護符放在物品欄時，有 20% 機率讓'
+    - "&f獲得的經驗值加倍(×2)"
+  type:
+    - '&7&o護符'
+STAFF_ELEMENTAL:
+  name: "&6元素法杖"
+  type:
+    - '&7&o組件'
+STAFF_ELEMENTAL_WIND:
+  name: "&6元素法杖 &7- &b&o風"
+  description:
+    - '&7消耗部分飽食度，往你注視的方向衝刺'
+  stats:
+    - '&7元素： &b&o風'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e右鍵&7向前衝刺'
+STAFF_ELEMENTAL_FIRE:
+  name: "&6元素法杖 &7- &c&o火"
+  description:
+    - '&7注入火焰精華的法杖'
+  stats:
+    - '&7元素： &c&o火'
+  type:
+    - '&7&o道具'
+STAFF_ELEMENTAL_WATER:
+  name: "&6元素法杖 &7- &1&o水"
+  description:
+    - '&7撲滅你身上的火焰'
+  stats:
+    - '&7元素： &1&o水'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e右鍵&7撲滅身上的火焰'
+STAFF_ELEMENTAL_STORM:
+  name: "&6元素法杖 &7- &8&o風暴"
+  description:
+    - '&7對你注視的位置'
+    - '&7召喚一道閃電，'
+    - '&7使用次數有限'
+  stats:
+    - '&7元素： &8&o風暴'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e右鍵&7召喚閃電'
+ENHANCED_CRAFTING_TABLE:
+  name: "&e進階合成臺"
+  description:
+    - '&a一般工作臺可撐不住'
+    - '&a這麼龐大的能量 (sob)……'
+  type:
+    - '&7&o多方塊結構'
+GRIND_STONE:
+  name: "&b磨石"
+  description:
+    - '&a將物品研磨成其他物品'
+  type:
+    - '&7&o多方塊結構'
+ARMOR_FORGE:
+  name: "&6盔甲鍛造臺"
+  description:
+    - '&a讓你製作強大的防具'
+  type:
+    - '&7&o多方塊結構'
+MAKESHIFT_SMELTERY:
+  name: "&e簡易冶煉爐"
+  description:
+    - '&f冶煉爐的簡易版本，'
+    - '&f只能將礦粉熔煉成錠'
+  type:
+    - '&7&o多方塊結構'
+SMELTERY:
+  name: "&6冶煉爐"
+  description:
+    - '&f可將礦粉冶煉成錠，並製作合金'
+    - '&f的超高溫熔爐'
+  type:
+    - '&7&o多方塊結構'
+ORE_CRUSHER:
+  name: "&b粉碎機"
+  description:
+    - '&a粉碎礦石，讓產量加倍(×2)'
+  type:
+    - '&7&o多方塊結構'
+COMPRESSOR:
+  name: "&b壓縮機"
+  description:
+    - '&a壓縮物品'
+  type:
+    - '&7&o多方塊結構'
+PRESSURE_CHAMBER:
+  name: "&b加壓艙"
+  description:
+    - '&a進一步壓縮物品'
+  type:
+    - '&7&o多方塊結構'
+MAGIC_WORKBENCH:
+  name: "&6魔法工作臺"
+  description:
+    - '&d為物品注入魔法能量'
+  type:
+    - '&7&o多方塊結構'
+ORE_WASHER:
+  name: "&6礦物洗滌機"
+  description:
+    - '&a清洗篩礦以提取礦物，'
+    - '&a並產出小石塊'
+  type:
+    - '&7&o多方塊結構'
+TABLE_SAW:
+  name: "&6鋸木機"
+  description:
+    - '&a可從 1 個原木中取得 8 個木材'
+    - '&a（各種原木皆可使用）'
+  type:
+    - '&7&o多方塊結構'
+JUICER:
+  name: "&a果汁機"
+  description:
+    - '&a讓你製作美味的果汁'
+  type:
+    - '&7&o多方塊結構'
+AUTOMATED_PANNING_MACHINE:
+  name: "&e自動淘金機"
+  description:
+    - '&f結合淘金盤與地獄淘金盤的'
+    - '&f多方塊結構'
+  type:
+    - '&7&o多方塊結構'
+INDUSTRIAL_MINER:
+  name: "&b工業挖礦機"
+  description:
+    - '&f這座多方塊設備會採掘任何礦石'
+    - '&f範圍為設備下方的 7x7 區域'
+    - '&f將煤炭等燃料放入箱子中，'
+    - '&f即可為設備提供燃料'
+  type:
+    - '&7&o多方塊結構'
+ADVANCED_INDUSTRIAL_MINER:
+  name: "&c高級工業挖礦機"
+  description:
+    - '&f這臺多方塊機器能開採下方'
+    - '&f11x11 範圍內的所有礦石'
+    - '&f將一桶燃油或熔岩'
+    - '&f放入機器的箱子，即可補充燃料'
+  stats:
+    - '&a+ 絲綢之觸'
+  type:
+    - '&7&o多方塊結構'
+COMPOSTER:
+  name: "&a堆肥機"
+  description:
+    - '&a&o隨著時間的推移可以轉換各種材料……'
+  type:
+    - '&7&o基礎機器'
+CRUCIBLE:
+  name: "&c坩堝"
+  description:
+    - '&a&o將物品超高溫熔化'
+  type:
+    - '&7&o基礎機器'
+OUTPUT_CHEST:
+  name: "&4物品輸出箱"
+  description:
+    - '&c&o將此箱子放在'
+    - '&c&o發射器旁邊時，'
+    - '&c&o基礎機器會嘗試把物品放入箱內'
+  type:
+    - '&7&o基礎機器'
+IGNITION_CHAMBER:
+  name: "&4自動點火器"
+  description:
+    - '&f防止冶煉爐的火源熄滅'
+    - '&f只要裝入「打火石」，'
+    - '&f並放在冶煉爐發射器的旁邊'
+  type:
+    - '&7&o基礎機器'
+HOLOGRAM_PROJECTOR:
+  name: "&b全像投影機"
+  description:
+    - '&f投影出可編輯的全像文字'
+  type:
+    - '&7&o機器'
+BLOCK_PLACER:
+  name: "&a方塊放置器"
+  description:
+    - '&f放入此發射器的所有方塊'
+    - '&f都會被自動放置'
+  type:
+    - '&7&o基礎機器'
+ENHANCED_FURNACE:
+  name: "&7強化熔爐 - &eI"
+  stats:
+    - '&7處理速度： &e1x'
+    - '&7燃料效率： &e1x'
+    - '&7幸運倍率： &e1x'
+  type:
+    - '&7&o基礎機器'
+ENHANCED_FURNACE_2:
+  name: "&7強化熔爐 - &eII"
+  stats:
+    - '&7處理速度： &e2x'
+    - '&7燃料效率： &e1x'
+    - '&7幸運倍率： &e1x'
+  type:
+    - '&7&o基礎機器'
+ENHANCED_FURNACE_3:
+  name: "&7強化熔爐 - &eIII"
+  stats:
+    - '&7處理速度： &e2x'
+    - '&7燃料效率： &e2x'
+    - '&7幸運倍率： &e1x'
+  type:
+    - '&7&o基礎機器'
+ENHANCED_FURNACE_4:
+  name: "&7強化熔爐 - &eIV"
+  stats:
+    - '&7處理速度： &e3x'
+    - '&7燃料效率： &e2x'
+    - '&7幸運倍率： &e1x'
+  type:
+    - '&7&o基礎機器'
+ENHANCED_FURNACE_5:
+  name: "&7強化熔爐 - &eV"
+  stats:
+    - '&7處理速度： &e3x'
+    - '&7燃料效率： &e2x'
+    - '&7幸運倍率： &e2x'
+  type:
+    - '&7&o基礎機器'
+ENHANCED_FURNACE_6:
+  name: "&7強化熔爐 - &eVI"
+  stats:
+    - '&7處理速度： &e3x'
+    - '&7燃料效率： &e3x'
+    - '&7幸運倍率： &e2x'
+  type:
+    - '&7&o基礎機器'
+ENHANCED_FURNACE_7:
+  name: "&7強化熔爐 - &eVII"
+  stats:
+    - '&7處理速度： &e4x'
+    - '&7燃料效率： &e3x'
+    - '&7幸運倍率： &e2x'
+  type:
+    - '&7&o基礎機器'
+ENHANCED_FURNACE_8:
+  name: "&7強化熔爐 - &eVIII"
+  stats:
+    - '&7處理速度： &e4x'
+    - '&7燃料效率： &e4x'
+    - '&7幸運倍率： &e2x'
+  type:
+    - '&7&o基礎機器'
+ENHANCED_FURNACE_9:
+  name: "&7強化熔爐 - &eIX"
+  stats:
+    - '&7處理速度： &e5x'
+    - '&7燃料效率： &e4x'
+    - '&7幸運倍率： &e2x'
+  type:
+    - '&7&o基礎機器'
+ENHANCED_FURNACE_10:
+  name: "&7強化熔爐 - &eX"
+  stats:
+    - '&7處理速度： &e5x'
+    - '&7燃料效率： &e5x'
+    - '&7幸運倍率： &e2x'
+  type:
+    - '&7&o基礎機器'
+ENHANCED_FURNACE_11:
+  name: "&7強化熔爐 - &eXI"
+  stats:
+    - '&7處理速度： &e5x'
+    - '&7燃料效率： &e5x'
+    - '&7幸運倍率： &e3x'
+  type:
+    - '&7&o基礎機器'
+REINFORCED_FURNACE:
+  name: "&7強化合金熔爐"
+  stats:
+    - '&7處理速度： &e10x'
+    - '&7燃料效率： &e10x'
+    - '&7幸運倍率： &e3x'
+  type:
+    - '&7&o基礎機器'
+CARBONADO_EDGED_FURNACE:
+  name: "&7黑鑽石鑲邊熔爐"
+  stats:
+    - '&7處理速度： &e20x'
+    - '&7燃料效率： &e10x'
+    - '&7幸運倍率： &e3x'
+  type:
+    - '&7&o基礎機器'
+SOULBOUND_SWORD:
+  name: "&c靈魂綁定劍"
+  description:
+    - '&7與靈魂綁定的劍，死亡不掉落'
+  type:
+    - '&7&o武器'
+SOULBOUND_BOW:
+  name: "&c靈魂綁定弓"
+  description:
+    - '&7與靈魂綁定的弓，死亡不掉落'
+  type:
+    - '&7&o武器'
+SOULBOUND_PICKAXE:
+  name: "&c靈魂綁定鎬"
+  description:
+    - '&7與靈魂綁定的鎬，死亡不掉落'
+  type:
+    - '&7&o工具'
+SOULBOUND_AXE:
+  name: "&c靈魂綁定斧"
+  description:
+    - '&7與靈魂綁定的斧，死亡不掉落'
+  type:
+    - '&7&o工具'
+SOULBOUND_SHOVEL:
+  name: "&c靈魂綁定鍬"
+  description:
+    - '&7與靈魂綁定的鏟，死亡不掉落'
+  type:
+    - '&7&o工具'
+SOULBOUND_HOE:
+  name: "&c靈魂綁定鋤"
+  description:
+    - '&7與靈魂綁定的鋤，死亡不掉落'
+  type:
+    - '&7&o工具'
+SOULBOUND_TRIDENT:
+  name: "&c靈魂綁定三叉戟"
+  description:
+    - '&7與靈魂綁定的三叉戟，死亡不掉落'
+  type:
+    - '&7&o武器'
+SOULBOUND_HELMET:
+  name: "&c靈魂綁定頭盔"
+  description:
+    - '&7與靈魂綁定的頭盔，死亡不掉落'
+  type:
+    - '&7&o盔甲'
+SOULBOUND_CHESTPLATE:
+  name: "&c靈魂綁定胸甲"
+  description:
+    - '&7與靈魂綁定的胸甲，死亡不掉落'
+  type:
+    - '&7&o盔甲'
+SOULBOUND_LEGGINGS:
+  name: "&c靈魂綁定護腿"
+  description:
+    - '&7與靈魂綁定的護腿，死亡不掉落'
+  type:
+    - '&7&o盔甲'
+SOULBOUND_BOOTS:
+  name: "&c靈魂綁定靴"
+  description:
+    - '&7與靈魂綁定的靴子，死亡不掉落'
+  type:
+    - '&7&o盔甲'
+BLANK_RUNE:
+  name: "&8空白符文"
+  type:
+    - '&7&o組件'
+ANCIENT_RUNE_AIR:
+  name: "&7古代符文 &8&l[&b&l風&8&l]"
+  type:
+    - '&7&o組件'
+ANCIENT_RUNE_WATER:
+  name: "&7古代符文 &8&l[&1&l水&8&l]"
+  type:
+    - '&7&o組件'
+ANCIENT_RUNE_FIRE:
+  name: "&7古代符文 &8&l[&4&l火&8&l]"
+  type:
+    - '&7&o組件'
+ANCIENT_RUNE_EARTH:
+  name: "&7古代符文 &8&l[&c&l大地&8&l]"
+  type:
+    - '&7&o組件'
+ANCIENT_RUNE_ENDER:
+  name: "&7遠古符文 &8&l[&5&l終界&8&l]"
+  type:
+    - '&7&o組件'
+ANCIENT_RUNE_RAINBOW:
+  name: "&7古代符文 &8&l[&d&l彩虹&8&l]"
+  type:
+    - '&7&o組件'
+ANCIENT_RUNE_LIGHTNING:
+  name: "&7古代符文 &8&l[&e&l閃電&8&l]"
+  type:
+    - '&7&o組件'
+ANCIENT_RUNE_SOULBOUND:
+  name: "&7古代符文 &8&l[&5&l靈魂綁定&8&l]"
+  description:
+    - '&e建議將這枚符文'
+    - '&e用在 &6重要&e的物品上'
+    - '&e該物品在死亡時不會掉落'
+  type:
+    - '&7&o魔法'
+  usage:
+    - '&e將這枚符文和一件物品'
+    - '&5放入符文鐵砧&e，即可將物品與你的靈魂綁定'
+ANCIENT_RUNE_ENCHANTMENT:
+  name: "&7古代符文 &8&l[&6&l附魔&8&l]"
+  type:
+    - '&7&o魔法'
+  usage:
+    - '&e將這枚符文和一件物品'
+    - '&5放入符文鐵砧&e，即可施加&6附魔&e，'
+    - '&e效果隨機決定'
+ANCIENT_RUNE_VILLAGERS:
+  name: "&7古代符文 &8&l[&4&l村民&8&l]"
+  description:
+    - '&e經過一段時間後，'
+    - '&e村民會重新'
+    - '&e尋找新工作'
+  type:
+    - '&7&o魔法'
+  usage:
+    - '&e對村民右鍵，清除'
+    - '&e實時的職業與交易'
+RUNE_ANVIL:
+  name: "&5符文鐵砧"
+  description:
+    - '&7將符文套用至物品'
+  type:
+    - '&7&o魔法'
+  usage:
+    - '&7將物品放入符文鐵砧，'
+    - '&7消耗符文即可取得強化物品'
+    - '&7（僅限靈魂綁定或附魔符文）'
+SOLAR_GENERATOR:
+  name: "&b太陽能板"
+  stats:
+    - '&8⇨ &e⚡ &70 J 緩衝容量'
+    - '&8⇨ &e⚡ &74 J/s'
+  type:
+    - '&7&o發電機'
+SOLAR_GENERATOR_2:
+  name: "&c高級太陽能板"
+  description:
+    - '&7白天利用直射陽光發電'
+  stats:
+    - '&8⇨ &e⚡ &70 J 緩衝容量'
+    - '&8⇨ &e⚡ &716 J/s'
+  type:
+    - '&7&o發電機'
+SOLAR_GENERATOR_3:
+  name: "&4黑鑽石太陽能板"
+  description:
+    - '&7白天利用直射陽光發電'
+  stats:
+    - '&8⇨ &e⚡ &70 J 緩衝容量'
+    - '&8⇨ &e⚡ &764 J/s'
+  type:
+    - '&7&o發電機'
+SOLAR_GENERATOR_4:
+  name: "&e充能太陽能板"
+  description:
+    - '&9夜間也能運作'
+  stats:
+    - '&8⇨ &e⚡ &70 J 緩衝容量'
+    - '&8⇨ &e⚡ &7256 J/s （白天）'
+    - '&8⇨ &e⚡ &7128 J/s （夜間）'
+  type:
+    - '&7&o發電機'
+COAL_GENERATOR:
+  name: "&c火力發電機"
+  description:
+    - '&7燃燒煤炭等燃料來發電'
+  stats:
+    - '&8⇨ &e⚡ &764 J 緩衝容量'
+    - '&8⇨ &e⚡ &716 J/s'
+  type:
+    - '&7&o發電機'
+COAL_GENERATOR_2:
+  name: "&c火力發電機 &7(&eII&7)"
+  description:
+    - '&7燃燒煤炭等燃料來發電'
+  stats:
+    - '&8⇨ &e⚡ &7256 J 緩衝容量'
+    - '&8⇨ &e⚡ &730 J/s'
+  type:
+    - '&7&o發電機'
+LAVA_GENERATOR:
+  name: "&4熔岩發電機"
+  description:
+    - '&7以熔岩桶作為燃料發電'
+  stats:
+    - '&8⇨ &e⚡ &7512 J 緩衝容量'
+    - '&8⇨ &e⚡ &720 J/s'
+  type:
+    - '&7&o發電機'
+LAVA_GENERATOR_2:
+  name: "&4熔岩發電機 &7(&eII&7)"
+  description:
+    - '&7燃燒熔岩桶來發電'
+  stats:
+    - '&8⇨ &e⚡ &71024 J 緩衝容量'
+    - '&8⇨ &e⚡ &740 J/s'
+  type:
+    - '&7&o發電機'
+ELECTRIC_FURNACE:
+  name: "&c電動熔爐"
+  description:
+    - '&7同熔爐，自動熔煉物品'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b1.0x'
+    - '&8⇨ &e⚡ &74 J/s'
+  type:
+    - '&7&o機器'
+ELECTRIC_FURNACE_2:
+  name: "&c電動熔爐 &7- &eII"
+  description:
+    - '&7同熔爐，自動熔煉物品'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b2.0x'
+    - '&8⇨ &e⚡ &76 J/s'
+  type:
+    - '&7&o機器'
+ELECTRIC_FURNACE_3:
+  name: "&c電動熔爐 &7- &eIII"
+  description:
+    - '&7同熔爐，自動熔煉物品'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b4.0x'
+    - '&8⇨ &e⚡ &710 J/s'
+  type:
+    - '&7&o機器'
+ELECTRIC_ORE_GRINDER:
+  name: "&c電動粉碎機"
+  description:
+    - '&f兼具粉碎機與磨石的功能'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b1.0x'
+    - '&8⇨ &e⚡ &712 J/s'
+  type:
+    - '&7&o機器'
+ELECTRIC_ORE_GRINDER_2:
+  name: "&c電動粉碎機 &7(&eII&7)"
+  description:
+    - '&f兼具粉碎機與磨石的功能'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b4.0x'
+    - '&8⇨ &e⚡ &730 J/s'
+  type:
+    - '&7&o機器'
+ELECTRIC_ORE_GRINDER_3:
+  name: "&c電動粉碎機 &7(&eIII&7)"
+  description:
+    - '&f兼具粉碎機與磨石的功能'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b10.0x'
+    - '&8⇨ &e⚡ &790 J/s'
+  type:
+    - '&7&o機器'
+ELECTRIC_INGOT_PULVERIZER:
+  name: "&c電動碎錠機"
+  description:
+    - '&f將金屬錠磨成粉末'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b1.0x'
+    - '&8⇨ &e⚡ &714 J/s'
+  type:
+    - '&7&o機器'
+AUTO_DRIER:
+  name: "&6自動乾燥機"
+  description:
+    - '&7處理物品的烘乾配方，'
+    - '&7能將腐肉製成皮革'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b1.0x'
+    - '&8⇨ &e⚡ &710 J/s'
+  type:
+    - '&7&o機器'
+AUTO_ENCHANTER:
+  name: "&5自動附魔機"
+  description:
+    - '&7將附魔書的附魔轉移到物品上'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b1.0x'
+    - '&8⇨ &e⚡ &718 J/s'
+  type:
+    - '&7&o機器'
+AUTO_ENCHANTER_2:
+  name: "&5自動附魔機 &7- &eII"
+  description:
+    - '&7將附魔書的附魔轉移到物品上'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b3.0x'
+    - '&8⇨ &e⚡ &748 J/s'
+  type:
+    - '&7&o機器'
+AUTO_DISENCHANTER:
+  name: "&5自動祛魔機"
+  description:
+    - '&7移除物品附魔，並儲存到書中'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b1.0x'
+    - '&8⇨ &e⚡ &718 J/s'
+  type:
+    - '&7&o機器'
+AUTO_DISENCHANTER_2:
+  name: "&5自動祛魔機 &7- &eII"
+  description:
+    - '&7更快移除物品附魔，並儲存到書中'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b3.0x'
+    - '&8⇨ &e⚡ &748 J/s'
+  type:
+    - '&7&o機器'
+AUTO_ANVIL:
+  name: "&7自動鐵砧"
+  description:
+    - '&7使用強力膠帶修復物品'
+  stats:
+    - '&8⇨ &7修復比例： 10%'
+    - '&8⇨ &e⚡ &724 J/s'
+  type:
+    - '&7&o機器'
+AUTO_ANVIL_2:
+  name: "&7自動鐵砧 Mk.II"
+  description:
+    - '&7使用強力膠帶進一步修復物品'
+  stats:
+    - '&8⇨ &7修復比例： 25%'
+    - '&8⇨ &e⚡ &732 J/s'
+  type:
+    - '&7&o機器'
+AUTO_BREWER:
+  name: "&6自動釀造機"
+  description:
+    - '&7自動釀造(大概)所有藥水配方'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b1.0x'
+    - '&8⇨ &e⚡ &712 J/s'
+  type:
+    - '&7&o機器'
+BOOK_BINDER:
+  name: "&6附魔書整合機"
+  description:
+    - '&f將多本附魔書合併成一本'
+  stats:
+    - '&8⇨ &e⚡ &716 J/s'
+  type:
+    - '&7&o機器'
+BIO_REACTOR:
+  name: "&2生化反應爐"
+  description:
+    - '&7可燃燒腐肉等'
+    - '&7有機廢料來發電'
+  stats:
+    - '&8⇨ &e⚡ &7128 J 緩衝容量'
+    - '&8⇨ &e⚡ &78 J/s'
+  type:
+    - '&7&o發電機'
+MULTIMETER:
+  name: "&e萬用電表"
+  description:
+    - '&f測量方塊中'
+    - '&f儲存的電量'
+  type:
+    - '&7&o工具'
+SMALL_CAPACITOR:
+  name: "&a小型能量電容"
+  description:
+    - '&7儲存能源網路中的能量，'
+    - '&7在供不應求時釋放'
+  stats:
+    - '&8⇨ &e⚡ &7%capacity% J 緩衝容量'
+  type:
+    - '&7&o小型能量電容'
+  usage:
+    - '&7放置於能源網路中'
+MEDIUM_CAPACITOR:
+  name: "&a中型能量電容"
+  description:
+    - '&7儲存能源網路中的能量，'
+    - '&7在供不應求時釋放'
+  stats:
+    - '&7範圍： &c6 格'
+    - '&8⇨ &e⚡ &7512 J 容量'
+  type:
+    - '&7&o機器'
+  usage:
+    - '&7放置於能源網路中'
+BIG_CAPACITOR:
+  name: "&a大型電容"
+  description:
+    - '&7儲存能源網路中的能量，'
+    - '&7在供不應求時釋放'
+  stats:
+    - '&7範圍： &c6 格'
+    - '&8⇨ &e⚡ &71024 J 容量'
+  type:
+    - '&7&o機器'
+  usage:
+    - '&7放置於能源網路中'
+LARGE_CAPACITOR:
+  name: "&a巨型能量電容"
+  description:
+    - '&7儲存能源網路中的能量，'
+    - '&7在供不應求時釋放'
+  stats:
+    - '&7範圍： &c6 格'
+    - '&8⇨ &e⚡ &78192 J 容量'
+  type:
+    - '&7&o機器'
+  usage:
+    - '&7放置於能源網路中'
+CARBONADO_EDGED_CAPACITOR:
+  name: "&aCarbonado黑鑽石能量電容"
+  description:
+    - '&7儲存能源網路中的能量，'
+    - '&7在供不應求時釋放'
+  stats:
+    - '&7範圍： &c6 格'
+    - '&8⇨ &e⚡ &765536 J 容量'
+  type:
+    - '&7&o機器'
+  usage:
+    - '&7放置於能源網路中'
+ENERGIZED_CAPACITOR:
+  name: "&a充能電容"
+  description:
+    - '&7儲存能源網路中的能量，'
+    - '&7在供不應求時釋放'
+  stats:
+    - '&7範圍： &c6 格'
+    - '&8⇨ &e⚡ &7524288 J 容量'
+  type:
+    - '&7&o機器'
+  usage:
+    - '&7放置於能源網路中'
+PROGRAMMABLE_ANDROID:
+  name: "&c可編輯機器人 &7(一般)"
+  description:
+    - '&7可透過腳本設定的機器人，'
+    - '&7用於執行自動化工作'
+  stats:
+    - '&8⇨ &7功能： 無'
+    - '&8⇨ &7燃料效率： 1.0x'
+  type:
+    - '&7&o機器'
+PROGRAMMABLE_ANDROID_FARMER:
+  name: "&c可編輯機器人 &7(農夫)"
+  description:
+    - '&7具備特定功能的機器人，'
+    - '&7會自動耕種作物'
+  stats:
+    - '&8⇨ &7功能： 種植'
+    - '&8⇨ &7燃料效率： 1.0x'
+  type:
+    - '&7&o機器'
+PROGRAMMABLE_ANDROID_MINER:
+  name: "&c可編輯機器人 &7(礦工)"
+  description:
+    - '&7具備特定功能的機器人，'
+    - '&7會自動開採資源'
+  stats:
+    - '&8⇨ &7功能： 採礦'
+    - '&8⇨ &7燃料效率： 1.0x'
+  type:
+    - '&7&o機器'
+PROGRAMMABLE_ANDROID_WOODCUTTER:
+  name: "&c可編輯機器人 &7(伐木工)"
+  description:
+    - '&7具備特定功能的機器人，'
+    - '&7會自動砍伐樹木'
+  stats:
+    - '&8⇨ &7功能： 伐木'
+    - '&8⇨ &7燃料效率： 1.0x'
+  type:
+    - '&7&o機器'
+PROGRAMMABLE_ANDROID_BUTCHER:
+  name: "&c可編輯機器人 &7(屠夫)"
+  description:
+    - '&7具備特定功能的機器人，'
+    - '&7會自動屠宰附近的動物'
+  stats:
+    - '&8⇨ &7功能： 屠宰'
+    - '&8⇨ &7傷害： 4'
+    - '&8⇨ &7燃料效率： 1.0x'
+  type:
+    - '&7&o機器'
+PROGRAMMABLE_ANDROID_FISHERMAN:
+  name: "&c可編輯機器人 &7(漁夫)"
+  description:
+    - '&7具備特定功能的機器人，'
+    - '&7會自動釣魚'
+  stats:
+    - '&8⇨ &7功能： 釣魚'
+    - '&8⇨ &7成功率： 10%'
+    - '&8⇨ &7燃料效率： 1.0x'
+  type:
+    - '&7&o機器'
+PROGRAMMABLE_ANDROID_2:
+  name: "&c高級可編輯機器人 &7(一般)"
+  description:
+    - '&7功能更強大的可編輯機器人，'
+    - '&7可透過腳本自訂行為'
+  stats:
+    - '&8⇨ &7功能： 無'
+    - '&8⇨ &7燃料效率： 1.5x'
+  type:
+    - '&7&o機器'
+PROGRAMMABLE_ANDROID_2_FISHERMAN:
+  name: "&c高級可編輯機器人 &7(漁夫)"
+  description:
+    - '&7具備特定功能的機器人，'
+    - '&7會自動釣魚'
+  stats:
+    - '&8⇨ &7功能： 釣魚'
+    - '&8⇨ &7成功率： 20%'
+    - '&8⇨ &7燃料效率： 1.5x'
+  type:
+    - '&7&o機器'
+PROGRAMMABLE_ANDROID_2_FARMER:
+  name: "&c高級可編輯機器人 &7(農夫)"
+  description:
+    - '&7具備特定功能的機器人，'
+    - '&7會自動耕種作物'
+  stats:
+    - '&8⇨ &7功能： 種植'
+    - '&8⇨ &7燃料效率： 1.5x'
+    - '&8⇨ &7也能採收 ExoticGarden 的作物'
+  type:
+    - '&7&o機器'
+PROGRAMMABLE_ANDROID_2_BUTCHER:
+  name: "&c高級可編輯機器人 &7(屠夫)"
+  description:
+    - '&7具備特定功能的機器人，'
+    - '&7會自動屠宰附近的動物'
+  stats:
+    - '&8⇨ &7功能： 屠宰'
+    - '&8⇨ &7傷害： 8'
+    - '&8⇨ &7燃料效率： 1.5x'
+  type:
+    - '&7&o機器'
+PROGRAMMABLE_ANDROID_3:
+  name: "&e終極可編輯機器人 &7(普通)"
+  description:
+    - '&7功能最強大的可編輯機器人，'
+    - '&7可透過腳本自訂行為'
+  stats:
+    - '&8⇨ &7功能： 無'
+    - '&8⇨ &7燃料效率： 3.0x'
+  type:
+    - '&7&o機器'
+PROGRAMMABLE_ANDROID_3_FISHERMAN:
+  name: "&e終極可編輯機器人 &7(漁夫)"
+  description:
+    - '&7具備特定功能的機器人，'
+    - '&7會自動釣魚'
+  stats:
+    - '&8⇨ &7功能： 釣魚'
+    - '&8⇨ &7成功率： 30%'
+    - '&8⇨ &7燃料效率： 8.0x'
+  type:
+    - '&7&o機器'
+PROGRAMMABLE_ANDROID_3_BUTCHER:
+  name: "&e終極可編輯機器人 &7(屠夫)"
+  description:
+    - '&7具備特定功能的機器人，'
+    - '&7會自動屠宰附近的動物'
+  stats:
+    - '&8⇨ &7功能： 屠宰'
+    - '&8⇨ &7傷害： 20'
+    - '&8⇨ &7燃料效率： 8.0x'
+  type:
+    - '&7&o機器'
+GPS_TRANSMITTER:
+  name: "&bGPS 發訊器"
+  description:
+    - '&7將你的位置廣播至 GPS 網路，'
+    - '&7讓你能夠設定傳送點'
+  stats:
+    - '&8⇨ &e⚡ &716 J 緩衝容量'
+    - '&8⇨ &e⚡ &72 J/s'
+  type:
+    - '&7&o機器'
+GPS_TRANSMITTER_2:
+  name: "&c高級 GPS 發射器"
+  description:
+    - '&7將你的位置廣播至 GPS 網路，'
+    - '&7讓你能夠設定傳送點'
+  stats:
+    - '&8⇨ &e⚡ &764 J 緩衝容量'
+    - '&8⇨ &e⚡ &76 J/s'
+  type:
+    - '&7&o機器'
+GPS_TRANSMITTER_3:
+  name: "&4黑鑽石 GPS 發訊器"
+  description:
+    - '&7將你的位置廣播至 GPS 網路，'
+    - '&7讓你能夠設定傳送點'
+  stats:
+    - '&8⇨ &e⚡ &7256 J 緩衝容量'
+    - '&8⇨ &e⚡ &722 J/s'
+  type:
+    - '&7&o機器'
+GPS_TRANSMITTER_4:
+  name: "&e充能 GPS 發訊器"
+  description:
+    - '&7將你的位置廣播至 GPS 網路，'
+    - '&7讓你能夠設定傳送點'
+  stats:
+    - '&8⇨ &e⚡ &71024 J 緩衝容量'
+    - '&8⇨ &e⚡ &792 J/s'
+  type:
+    - '&7&o機器'
+GPS_MARKER_TOOL:
+  name: "&bGPS 標記工具"
+  description:
+    - '&f在放置此工具的位置'
+    - '&f設定傳送點'
+  type:
+    - '&7&o工具'
+GPS_CONTROL_PANEL:
+  name: "&bGPS 控制面板"
+  description:
+    - '&f可追蹤你的衛星，'
+    - '&f並管理傳送點'
+  type:
+    - '&7&o道具'
+GPS_EMERGENCY_TRANSMITTER:
+  name: "&cGPS緊急發送器"
+  description:
+    - '&f將此物品放在物品欄，'
+    - '&f死亡時會自動在'
+    - '&f死亡位置設定傳送點'
+  type:
+    - '&7&o道具'
+ANDROID_INTERFACE_FUEL:
+  name: "&7機器人介面 &c(燃料)"
+  description:
+    - '&7當機器人要求補充燃料時，'
+    - '&7此介面會將儲存的燃料送入'
+  type:
+    - '&7&o道具'
+ANDROID_INTERFACE_ITEMS:
+  name: "&7機器人介面 &9(物品)"
+  description:
+    - '&f當機器人執行存放指令時，'
+    - '&f機器人物品欄的物品'
+    - '&f就會送入此介面'
+  type:
+    - '&7&o道具'
+GPS_GEO_SCANNER:
+  name: "&bGPS 地質掃描儀"
+  description:
+    - '&f掃描區塊中的自然資源，'
+    - '&f如&8原油'
+  type:
+    - '&7&o道具'
+PORTABLE_GEO_SCANNER:
+  name: "&b隨身地質掃描儀"
+  description:
+    - '&f掃描區塊內的自然資源'
+  type:
+    - '&7&o工具'
+  usage:
+    - '&e右鍵&7掃描'
+GEO_MINER:
+  name: "&6GEO 採掘機"
+  description:
+    - '&e從區塊中開採資源'
+    - '&e這些資源無法使用鎬開採'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b1.0x'
+    - '&8⇨ &e⚡ &748 J/s'
+  type:
+    - '&7&o機器'
+  usage:
+    - '&c&l！&c請先對該區塊進行地質掃描&l！'
+OIL_PUMP:
+  name: "&4原油泵"
+  description:
+    - '&7抽取原油並裝入桶子'
+  type:
+    - '&7&o機器'
+  usage:
+    - '&c&l！&c請先對該區塊進行地質掃描&l！'
+BUCKET_OF_OIL:
+  name: "&f原油桶"
+  type:
+    - '&7&o資源'
+BUCKET_OF_FUEL:
+  name: "&f燃料桶"
+  type:
+    - '&7&o資源'
+REFINERY:
+  name: "&c煉油廠"
+  description:
+    - '&f精煉原油以製造燃油'
+  type:
+    - '&7&o機器'
+COMBUSTION_REACTOR:
+  name: "&c燃油發電機"
+  description:
+    - '&7燃燒原油或燃油來發電'
+  stats:
+    - '&8⇨ &e⚡ &7256 J 緩衝容量'
+    - '&8⇨ &e⚡ &724 J/s'
+  type:
+    - '&7&o發電機'
+ANDROID_MEMORY_CORE:
+  name: "&b機器人記憶核心"
+  type:
+    - '&7&o組件'
+# BEGIN zh-TW translation note
+# GPS Teleporter Pylon → GPS 傳送裝置 (組件)
+#
+# I chose 「GPS 傳送裝置 (組件)」 (GPS Teleporter Component) to distinguish this block from the central GPS Teleporter Matrix.
+#
+# According to the official Slimefun4 Wiki, eight GPS Teleporter Pylons must be placed around the central Matrix to complete the teleportation structure.
+#
+# The official source code also implements these blocks separately through the `TeleporterPylon` class, confirming their role as distinct components required by the Teleporter.
+#
+# Rather than using a literal translation such as 「傳送塔」 (Teleportation Tower), which may imply a tall or independently functioning structure, 「組件」 (Component) emphasizes their role as supporting parts of the complete teleporter.
+#
+# This naming approach also maintains consistency with 「GPS 傳送裝置基座」 (GPS Teleporter Base), helping players distinguish the central block from its surrounding components.
+#
+# References:
+# - Slimefun4 Official Wiki — Teleporter
+# https://github.com/Slimefun/Slimefun4/wiki/Teleporter
+# - Slimefun4 Source Code — TeleporterPylon.java
+# https://github.com/Slimefun/Slimefun4/blob/experimental/src/main/java/io/github/thebusybiscuit/slimefun4/implementation/items/teleporter/TeleporterPylon.java
+# END zh-TW translation note
+GPS_TELEPORTER_PYLON:
+  name: "&5GPS傳送裝置(組件)"
+  type:
+    - '&7&o組件'
+# BEGIN zh-TW translation note
+# GPS Teleporter Matrix → GPS 傳送裝置基座
+#
+# I chose 「GPS 傳送裝置基座」 (GPS Teleporter Base) because this block serves as the central component of the GPS teleportation structure.
+#
+# According to the official Slimefun4 Wiki, the GPS Teleporter Matrix is placed at the center of the structure, surrounded by eight GPS Teleporter Pylons, with a GPS Activation Device placed directly on top.
+#
+# Additionally, the official source code implements this item using the `Teleporter` class, supporting its role as the main component of the teleportation system.
+#
+# Therefore, 「基座」 (Base) provides a more intuitive description of its structural role than the literal translation 「矩陣」 (Matrix).
+#
+# This translation aims to help players understand how the components fit together when constructing a teleporter.
+#
+# References:
+# - Slimefun4 Official Wiki — Teleporter
+# https://github.com/Slimefun/Slimefun4/wiki/Teleporter
+# - Slimefun4 Source Code — Teleporter.java
+# https://github.com/Slimefun/Slimefun4/blob/experimental/src/main/java/io/github/thebusybiscuit/slimefun4/implementation/items/teleporter/TeleporterPylon.java
+# END zh-TW translation note
+GPS_TELEPORTATION_MATRIX:
+  name: "&bGPS 傳送裝置基座"
+  description:
+    - '&fGPS 傳送裝置的核心'
+    - '&f可從放置基座的玩家'
+    - '&f所建立的傳送點中'
+    - '&f選擇目的地'
+  type:
+    - '&7&o多方塊結構'
+GPS_ACTIVATION_DEVICE_SHARED:
+  name: "&fGPS傳送板 &3(公共)"
+  description:
+    - '&f放在傳送基座上，'
+    - '&f再站上平台，'
+    - '&f即可啟動傳送程序'
+  type:
+    - '&7&o多方塊結構'
+# BEGIN zh-TW translation note
+# GPS Activation Device (Personal) → GPS 傳送板 (私人)
+#
+# I chose 「GPS 傳送板」 (GPS Teleportation Pad) based on both the device's actual functionality and the terminology used in Slimefun4's official source code.
+#
+# In the official implementation, this device is represented by the class `PersonalActivationPlate`, which extends `AbstractTeleporterPlate`. The official Javadoc explicitly describes it as a teleporter activation plate.
+#
+# Players stand on this plate to access the teleportation menu and select their destination. Therefore, 「傳送板」 more accurately conveys its physical form and practical purpose than the generic term 「啟動裝置」 (Activation Device).
+#
+# Although it requires the complete GPS teleportation structure to function, the proposed translation helps players immediately recognize its role in the teleportation system.
+#
+# Reference: Slimefun4 Official Javadoc
+#
+# PersonalActivationPlate:
+# https://slimefun.github.io/javadocs/Slimefun4/docs/io/github/thebusybiscuit/slimefun4/implementation/items/teleporter/PersonalActivationPlate.html
+#
+# AbstractTeleporterPlate:
+# https://slimefun.github.io/javadocs/Slimefun4/docs/io/github/thebusybiscuit/slimefun4/implementation/items/teleporter/AbstractTeleporterPlate.html
+# END zh-TW translation note
+GPS_ACTIVATION_DEVICE_PERSONAL:
+  name: "&fGPS傳送板 &a(私人)"
+  description:
+    - '&f放在傳送基座上，'
+    - '&f再站上平台，'
+    - '&f即可啟動傳送程序'
+    - '&f此版本只允許'
+    - '&f放置裝置的玩家使用'
+  type:
+    - '&7&o多方塊結構'
+PORTABLE_TELEPORTER:
+  name: "&b隨身傳送器"
+  description:
+    - '&f此裝置可讓你從任何位置'
+    - '&f傳送至自己的傳送點'
+  stats:
+    - '&8⇨ &e⚡ &7%charge% / 50 J'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e右鍵&7使用'
+ELEVATOR_PLATE:
+  name: "&b電梯板"
+  description:
+    - '&f在每一層樓放置電梯板，'
+    - '&f即可在各樓層之間傳送'
+  type:
+    - '&7&o道具'
+  usage:
+    - '&e對此方塊右鍵&7命名'
+# BEGIN zh-TW translation note
+# Infused Hopper → 真空漏斗
+#
+# I chose 「真空漏斗」 (Vacuum Hopper) to preserve the established Traditional Chinese translation from Slimefun4.
+#
+# According to the official Slimefun4 Javadoc, the Infused Hopper automatically teleports nearby dropped items to itself.
+#
+# Although the mechanism is teleportation rather than actual vacuum suction, 「真空漏斗」 intuitively describes the item's observable effect of collecting nearby items.
+#
+# This translation emphasizes its functionality while maintaining consistency with the terminology familiar to existing Traditional Chinese players.
+#
+# - Reference: Slimefun4 Official Javadoc — InfusedHopper
+# https://slimefun.github.io/javadocs/Slimefun4/docs/io/github/thebusybiscuit/slimefun4/implementation/items/magical/InfusedHopper.html
+# END zh-TW translation note
+INFUSED_HOPPER:
+  name: "&5真空漏斗"
+  description:
+    - '&f自動拾取附近 7x7x7'
+    - '&f範圍內的掉落物（放置後生效）'
+  type:
+    - '&7&o道具'
+HEATED_PRESSURE_CHAMBER:
+  name: "&c加熱壓力艙"
+  description:
+    - '&7處理需要高溫'
+    - '&7與高壓的配方'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b1.0x'
+    - '&8⇨ &e⚡ &710 J/s'
+  type:
+    - '&7&o機器'
+HEATED_PRESSURE_CHAMBER_2:
+  name: "&c加熱壓力艙 &7- &eII"
+  description:
+    - '&7處理需要高溫'
+    - '&7與高壓的配方'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b5.0x'
+    - '&8⇨ &e⚡ &744 J/s'
+  type:
+    - '&7&o機器'
+ELECTRIC_SMELTERY:
+  name: "&c電動冶煉爐"
+  description:
+    - '&4僅能冶煉合金，不能將礦粉熔煉成錠'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b1.0x'
+    - '&8⇨ &e⚡ &720 J/s'
+  type:
+    - '&7&o機器'
+ELECTRIC_SMELTERY_2:
+  name: "&c電動冶煉爐 &7- &eII"
+  description:
+    - '&4僅能冶煉合金，不能將礦粉熔煉成錠'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b3.0x'
+    - '&8⇨ &e⚡ &740 J/s'
+  type:
+    - '&7&o機器'
+ELECTRIC_PRESS:
+  name: "&e電動壓縮機"
+  description:
+    - '&7可壓縮方塊、銅線與金屬板'
+    - '&7另可合成魔法/終界結晶(不推)'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b1.0x'
+    - '&8⇨ &e⚡ &716 J/s'
+  type:
+    - '&7&o機器'
+ELECTRIC_PRESS_2:
+  name: "&e電動壓縮機 &7- &eII"
+  description:
+    - '&7可壓縮方塊、銅線與金屬板'
+    - '&7另可合成魔法/終界結晶(不推)'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b3.0x'
+    - '&8⇨ &e⚡ &740 J/s'
+  type:
+    - '&7&o機器'
+ELECTRIFIED_CRUCIBLE:
+  name: "&c電動坩堝"
+  description:
+    - '&7將石材類熔化成熔岩桶，'
+    - '&7也能將樹葉轉換成水桶'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b1.0x'
+    - '&8⇨ &e⚡ &748 J/s'
+  type:
+    - '&7&o機器'
+ELECTRIFIED_CRUCIBLE_2:
+  name: "&c電動坩堝 &7- &eII"
+  description:
+    - '&7將石材類熔化成熔岩桶，'
+    - '&7也能將樹葉轉換成水桶'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b2.0x'
+    - '&8⇨ &e⚡ &780 J/s'
+  type:
+    - '&7&o機器'
+ELECTRIFIED_CRUCIBLE_3:
+  name: "&c電動坩堝 &7- &eIII"
+  description:
+    - '&7將石材類熔化成熔岩桶，'
+    - '&7也能將樹葉轉換成水桶'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b4.0x'
+    - '&8⇨ &e⚡ &7120 J/s'
+  type:
+    - '&7&o機器'
+CARBON_PRESS:
+  name: "&c碳壓縮機"
+  description:
+    - '&7進一步加工煤炭與碳，'
+    - '&7最終製成黑鑽石'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b1.0x'
+    - '&8⇨ &e⚡ &720 J/s'
+  type:
+    - '&7&o機器'
+CARBON_PRESS_2:
+  name: "&c碳壓縮機 &7- &eII"
+  description:
+    - '&7進一步加工煤炭與碳，'
+    - '&7最終製成黑鑽石'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b3.0x'
+    - '&8⇨ &e⚡ &750 J/s'
+  type:
+    - '&7&o機器'
+CARBON_PRESS_3:
+  name: "&c碳壓縮機 &7- &eIII"
+  description:
+    - '&7進一步加工煤炭與碳，'
+    - '&7最終可製成 Carbonado'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b15.0x'
+    - '&8⇨ &e⚡ &7180 J/s'
+  type:
+    - '&7&o機器'
+BLISTERING_INGOT:
+  name: "&6起泡錠 &7(33%)"
+  stats:
+    - '&a☢&7 輻射程度： &6高'
+    - '&8⇨ &4必須穿戴防護衣！'
+  type:
+    - '&7&o資源'
+BLISTERING_INGOT_2:
+  name: "&6起泡錠 &7(66%)"
+  stats:
+    - '&a☢&7 輻射程度： &c極高'
+    - '&8⇨ &4必須穿戴防護衣！'
+  type:
+    - '&7&o資源'
+BLISTERING_INGOT_3:
+  name: "&6起泡錠"
+  stats:
+    - '&a☢&7 輻射程度： &c極高'
+    - '&8⇨ &4必須穿戴防護衣！'
+  type:
+    - '&7&o資源'
+# BEGIN zh-TW translation note
+# Energy Regulator → 能量核心
+#
+# I chose 「能量核心」 (Energy Core) because it more accurately reflects the device's central role in Slimefun's energy network.
+#
+# According to the official Slimefun4 Javadoc, the `EnergyRegulator` class is described as serving as the "heart of every EnergyNet."
+#
+# Furthermore, each energy network requires exactly one Energy Regulator to function properly. Without it, energy cannot be transferred between connected devices.
+#
+# Therefore, 「能量核心」 emphasizes its essential role as the central component of the energy network, rather than simply describing it as a device that regulates energy.
+#
+# This translation is based on the functionality and terminology documented by the original developers.
+#
+# Official references:
+# - Javadoc: https://slimefun.github.io/javadocs/Slimefun4/docs/io/github/thebusybiscuit/slimefun4/implementation/items/electric/EnergyRegulator.html
+# - Wiki: https://github.com/Slimefun/Slimefun4/wiki/Energy-Regulator
+# END zh-TW translation note
+ENERGY_REGULATOR:
+  name: "&6能量核心"
+  description:
+    - '&f能源網路的核心組件'
+  type:
+    - '&7&o機器'
+ENERGY_CONNECTOR:
+  name: "&e能量中繼器"
+  stats:
+    - '&7範圍： &c6 格'
+  type:
+    - '&7&o機器'
+  usage:
+    - '&f放置於機器與發電機間，'
+    - '&f即可將它們連接至能量網路'
+DEBUG_FISH:
+  name: "&3這條魚多少錢？"
+  description:
+    - '&7用於檢查與修改'
+    - '&7Slimefun 方塊資料的除錯工具'
+  type:
+    - '&7&o工具'
+  usage:
+    - '&e右鍵&f查看 Slimefun 方塊資料'
+    - '&e按左鍵&f破壞方塊'
+    - '&eShift + 左鍵&f點擊方塊，清除其 BlockData'
+    - '&eShift + 右鍵&f放置佔位符方塊'
+  lore:
+    - "&7&o工具"
+    - ""
+    - "&7用於檢查與修改"
+    - "&7Slimefun 方塊資料的除錯工具"
+    - ""
+    - "&e右鍵&f查看 Slimefun 方塊資料"
+    - "&e按左鍵&f破壞方塊"
+    - "&eShift + 左鍵&f點擊方塊，清除其 BlockData"
+    - "&eShift + 右鍵&f放置佔位符方塊"
+NETHER_ICE:
+  name: "&e地獄冰"
+  stats:
+    - '&a☢&7 輻射程度： &e中等'
+    - '&8⇨ &4必須穿戴防護衣！'
+  type:
+    - '&7&o資源'
+ENRICHED_NETHER_ICE:
+  name: "&e濃縮地獄冰"
+  stats:
+    - '&a☢&7 輻射程度： &c極高'
+    - '&8⇨ &4必須穿戴防護衣！'
+  type:
+    - '&7&o資源'
+NETHER_ICE_COOLANT_CELL:
+  name: "&6地獄冰冷卻單元"
+  type:
+    - '&7&o組件'
+# BEGIN zh-TW translation note
+# Cargo Manager → 物流核心
+#
+# I chose 「物流核心」 (Cargo Core) because it better reflects the device's central role in Slimefun's cargo network.
+#
+# According to the official Slimefun4 Wiki, the Cargo Manager is described as the "core part of a cargo management system."
+#
+# Every cargo network requires exactly one Cargo Manager to enable item transfers between connected nodes.
+#
+# Furthermore, 「物流核心」 is already an established translation used by the Traditional Chinese Slimefun community.
+#
+# This translation emphasizes the device's essential role rather than simply describing it as a manager. It also maintains naming consistency with 「能量核心」 (Energy Core).
+#
+# References:
+#
+# Official Slimefun4 Wiki:
+# https://github.com/Slimefun/Slimefun4/wiki/Cargo-Manager
+#
+# Traditional Chinese Slimefun Wiki:
+# https://slimetraditionaltranslation.github.io/docs/Slimefun/Cargo-Management/Cargo-Manager/
+# END zh-TW translation note
+CARGO_MANAGER:
+  name: "&6物流核心"
+  description:
+    - '&f物流網路的核心組件'
+  type:
+    - '&7&o機器'
+CARGO_NODE:
+  name: "&7物流節點 &c(中繼)"
+  description:
+    - '&f物流連接'
+  type:
+    - '&7&o機器'
+CARGO_NODE_INPUT:
+  name: "&7物流節點 &c(輸入)"
+  description:
+    - '&f物流輸入'
+  type:
+    - '&7&o機器'
+CARGO_NODE_OUTPUT:
+  name: "&7物流節點 &c(輸出)"
+  description:
+    - '&f物流輸出'
+  type:
+    - '&7&o機器'
+CARGO_NODE_OUTPUT_ADVANCED:
+  name: "&6高級物流節點 &c(輸出)"
+  description:
+    - '&f物流輸出'
+  type:
+    - '&7&o機器'
+AUTO_BREEDER:
+  name: "&e自動繁殖機"
+  description:
+    - '&f消耗&a有機罐頭'
+  stats:
+    - '&8⇨ &e⚡ &71024 J 緩衝容量'
+    - '&8⇨ &e⚡ &760 J/動物'
+  type:
+    - '&7&o機器'
+# BEGIN zh-TW translation note
+# Produce Collector → 畜產收集器
+#
+# I chose 「畜產收集器」 (Livestock Produce Collector) because this machine specifically collects products from animals, such as milk and mushroom stew, rather than harvesting crops.
+#
+# This translation better reflects its actual functionality and helps distinguish it from agricultural machines.
+#
+# Reference: https://github.com/Slimefun/Slimefun4/wiki/Produce-Collector
+# END zh-TW translation note
+PRODUCE_COLLECTOR:
+  name: "&b畜產收集器"
+  description:
+    - '&f這臺機器可讓你'
+    - '&f收集附近動物的產物'
+  stats:
+    - '&8⇨ &e⚡ &7512 J 緩衝容量'
+    - '&8⇨ &e⚡ &732 J/s'
+  type:
+    - '&7&o機器'
+ORGANIC_FOOD:
+  name: "&a有機罐頭"
+  stats:
+    - '&7內容： &9？？？'
+  type:
+    - '&7&o資源'
+ORGANIC_FOOD_WHEAT:
+  name: "&a有機罐頭 (小麥)"
+  stats:
+    - '&7內容： &9小麥'
+  type:
+    - '&7&o資源'
+ORGANIC_FOOD_CARROT:
+  name: "&a有機罐頭 (胡蘿蔔)"
+  stats:
+    - '&7內容： &9胡蘿蔔'
+  type:
+    - '&7&o資源'
+ORGANIC_FOOD_POTATO:
+  name: "&a有機罐頭 (馬鈴薯)"
+  stats:
+    - '&7內容： &9馬鈴薯'
+  type:
+    - '&7&o資源'
+ORGANIC_FOOD_SEEDS:
+  name: "&a有機罐頭 (種子)"
+  stats:
+    - '&7內容： &9種子'
+  type:
+    - '&7&o資源'
+ORGANIC_FOOD_BEETROOT:
+  name: "&a有機罐頭 (甜菜根)"
+  stats:
+    - '&7內容： &9甜菜根'
+  type:
+    - '&7&o資源'
+ORGANIC_FOOD_MELON:
+  name: "&a有機罐頭 (西瓜)"
+  stats:
+    - '&7內容： &9西瓜'
+  type:
+    - '&7&o資源'
+ORGANIC_FOOD_APPLE:
+  name: "&a有機罐頭 (蘋果)"
+  stats:
+    - '&7內容： &9蘋果'
+  type:
+    - '&7&o資源'
+ORGANIC_FOOD_SWEET_BERRIES:
+  name: "&a有機罐頭 (甜莓)"
+  stats:
+    - '&7內容： &9甜莓'
+  type:
+    - '&7&o資源'
+ORGANIC_FOOD_KELP:
+  name: "&a有機罐頭 (乾海帶)"
+  stats:
+    - '&7內容： &9乾海帶'
+  type:
+    - '&7&o資源'
+ORGANIC_FOOD_COCOA:
+  name: "&a有機罐頭 (可可豆)"
+  stats:
+    - '&7內容： &9可可豆'
+  type:
+    - '&7&o資源'
+ORGANIC_FOOD_SEAGRASS:
+  name: "&a有機罐頭 (海草)"
+  stats:
+    - '&7內容： &9海草'
+  type:
+    - '&7&o資源'
+FERTILIZER:
+  name: "&a有機肥料"
+  stats:
+    - '&7內容： &9？？？'
+  type:
+    - '&7&o資源'
+FERTILIZER_WHEAT:
+  name: "&a罐裝小麥肥料"
+  stats:
+    - '&7內容： &9小麥'
+  type:
+    - '&7&o資源'
+FERTILIZER_CARROT:
+  name: "&a罐裝胡蘿蔔肥料"
+  stats:
+    - '&7內容： &9胡蘿蔔'
+  type:
+    - '&7&o資源'
+FERTILIZER_POTATO:
+  name: "&a罐裝馬鈴薯肥料"
+  stats:
+    - '&7內容： &9馬鈴薯'
+  type:
+    - '&7&o資源'
+FERTILIZER_SEEDS:
+  name: "&a罐裝種子肥料"
+  stats:
+    - '&7內容： &9種子'
+  type:
+    - '&7&o資源'
+FERTILIZER_BEETROOT:
+  name: "&a罐裝甜菜根肥料"
+  stats:
+    - '&7內容： &9甜菜根'
+  type:
+    - '&7&o資源'
+FERTILIZER_MELON:
+  name: "&a罐裝西瓜肥料"
+  stats:
+    - '&7內容： &9西瓜'
+  type:
+    - '&7&o資源'
+FERTILIZER_APPLE:
+  name: "&a罐裝蘋果肥料"
+  stats:
+    - '&7內容： &9蘋果'
+  type:
+    - '&7&o資源'
+FERTILIZER_SWEET_BERRIES:
+  name: "&a罐裝甜莓肥料"
+  stats:
+    - '&7內容： &9甜莓'
+  type:
+    - '&7&o資源'
+FERTILIZER_KELP:
+  name: "&a罐裝乾海帶肥料"
+  stats:
+    - '&7內容： &9乾海帶'
+  type:
+    - '&7&o資源'
+FERTILIZER_COCOA:
+  name: "&a罐裝可可豆肥料"
+  stats:
+    - '&7內容： &9可可豆'
+  type:
+    - '&7&o資源'
+FERTILIZER_SEAGRASS:
+  name: "&a罐裝海帶肥料"
+  stats:
+    - '&7內容： &9海草'
+  type:
+    - '&7&o資源'
+ANIMAL_GROWTH_ACCELERATOR:
+  name: "&b動物生長加速器"
+  description:
+    - '&f使用&a有機罐頭作為燃料'
+  stats:
+    - '&8⇨ &e⚡ &71024 J 緩衝容量'
+    - '&8⇨ &e⚡ &728 J/s'
+  type:
+    - '&7&o機器'
+CROP_GROWTH_ACCELERATOR:
+  name: "&a作物生長加速器"
+  description:
+    - '&f消耗&a有機肥料'
+  stats:
+    - '&8⇨ &7範圍： 7x7'
+    - '&8⇨ &7速度： &a3/次'
+    - '&8⇨ &e⚡ &71024 J 緩衝容量'
+    - '&8⇨ &e⚡ &750 J/s'
+  type:
+    - '&7&o機器'
+CROP_GROWTH_ACCELERATOR_2:
+  name: "&a作物生長加速器 &7(&eII&7)"
+  description:
+    - '&f使用&a有機肥料作為燃料'
+  stats:
+    - '&8⇨ &7範圍： 9x9'
+    - '&8⇨ &7速度： &a4/次'
+    - '&8⇨ &e⚡ &71024 J 緩衝容量'
+    - '&8⇨ &e⚡ &760 J/s'
+  type:
+    - '&7&o機器'
+TREE_GROWTH_ACCELERATOR:
+  name: "&a樹木生長加速器"
+  description:
+    - '&f使用&a有機肥料作為燃料'
+  stats:
+    - '&8⇨ &7範圍： 9x9'
+    - '&8⇨ &7速度： &a4/次'
+    - '&8⇨ &e⚡ &71024 J 緩衝容量'
+    - '&8⇨ &e⚡ &748 J/s'
+  type:
+    - '&7&o機器'
+FOOD_FABRICATOR:
+  name: "&c食品製造機"
+  description:
+    - '&f產出&a有機罐頭'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b1.0x'
+    - '&8⇨ &e⚡ &7256 J 緩衝容量'
+    - '&8⇨ &e⚡ &714 J/s'
+  type:
+    - '&7&o機器'
+FOOD_FABRICATOR_2:
+  name: "&c食品製造機 &7(&eII&7)"
+  description:
+    - '&f產出&a有機罐頭'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b6.0x'
+    - '&8⇨ &e⚡ &7512 J 緩衝容量'
+    - '&8⇨ &e⚡ &748 J/s'
+  type:
+    - '&7&o機器'
+FOOD_COMPOSTER:
+  name: "&c食品堆肥機"
+  description:
+    - '&f產出&a有機肥料'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b1.0x'
+    - '&8⇨ &e⚡ &7256 J 緩衝容量'
+    - '&8⇨ &e⚡ &716 J/s'
+  type:
+    - '&7&o機器'
+FOOD_COMPOSTER_2:
+  name: "&c食品堆肥機 &7(&eII&7)"
+  description:
+    - '&f產出&a有機肥料'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b10.0x'
+    - '&8⇨ &e⚡ &7512 J 緩衝容量'
+    - '&8⇨ &e⚡ &752 J/s'
+  type:
+    - '&7&o機器'
+XP_COLLECTOR:
+  name: "&a經驗收集器"
+  description:
+    - '&f收集並儲存附近的經驗值'
+  stats:
+    - '&8⇨ &e⚡ &71024 J 緩衝容量'
+    - '&8⇨ &e⚡ &720 J/s'
+  type:
+    - '&7&o機器'
+REACTOR_COLLANT_CELL:
+  name: "&b反應爐冷卻單元"
+  type:
+    - '&7&o組件'
+NUCLEAR_REACTOR:
+  name: "&2核反應爐"
+  description:
+    - '&f需要冷卻！'
+    - '&8⇨ &b周圍必須有水'
+    - '&8⇨ &b必須供應反應爐冷卻單元'
+  stats:
+    - '&8⇨ &e⚡ &716384 J 緩衝容量'
+    - '&8⇨ &e⚡ &7500 J/s'
+  type:
+    - '&7&o發電機'
+NETHERSTAR_REACTOR:
+  name: "&f地獄之星反應爐"
+  description:
+    - '&f使用地獄之星作為燃料'
+    - '&8⇨ &b周圍必須有水'
+    - '&8⇨ &b必須供應地獄冰冷卻單元'
+  stats:
+    - '&8⇨ &e⚡ &732768 J 緩衝容量'
+    - '&8⇨ &e⚡ &71024 J/s'
+    - '&8⇨ &4使附近實體受到凋零效果'
+  type:
+    - '&7&o發電機'
+REACTOR_ACCESS_PORT:
+  name: "&2反應爐存取埠"
+  description:
+    - '&f透過物流節點與反應爐互動，'
+    - '&f也能用作緩衝區'
+  type:
+    - '&7&o機器'
+  usage:
+    - '&8⇨ &e必須放在反應爐上方&a3 格&e處'
+# BEGIN zh-TW translation note
+# Freezer → 冷卻機
+# I chose 「冷卻機」 because this machine handles more than just freezing. Its recipes include cooling lava into obsidian and converting magma-related materials. Therefore, 「冷卻機」 (Cooling Machine) better reflects its broader functionality.
+# END zh-TW translation note
+FREEZER:
+  name: "&b冷卻機"
+  description:
+    - '&7消耗能量，將水、冰、雪、岩漿塊'
+    - '&7與熔岩等冷卻成相應產物'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b1.0x'
+    - '&8⇨ &e⚡ &7256 J 緩衝容量'
+    - '&8⇨ &e⚡ &718 J/s'
+  type:
+    - '&7&o機器'
+FREEZER_2:
+  name: "&b冷卻機 &7(&eII&7) "
+  description:
+    - '&7消耗能量，將水、冰、雪、岩漿塊'
+    - '&7與熔岩等冷卻成相應產物'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b2.0x'
+    - '&8⇨ &e⚡ &7256 J 緩衝容量'
+    - '&8⇨ &e⚡ &730 J/s'
+  type:
+    - '&7&o機器'
+FREEZER_3:
+  name: "&b冷卻機 &7(&eIII&7)"
+  description:
+    - '&7消耗能量，將水、冰、雪、岩漿塊'
+    - '&7與熔岩等冷卻成相應產物'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b3.0x'
+    - '&8⇨ &e⚡ &7256 J 緩衝容量'
+    - '&8⇨ &e⚡ &742 J/s'
+  type:
+    - '&7&o機器'
+ELECTRIC_GOLD_PAN:
+  name: "&6電動淘金機"
+  description:
+    - '&7自動篩洗篩礦或'
+    - '&7地獄石，取得隨機產物'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b1.0x'
+    - '&8⇨ &e⚡ &72 J/s'
+  type:
+    - '&7&o機器'
+ELECTRIC_GOLD_PAN_2:
+  name: "&6電動淘金機 &7(&eII&7)"
+  description:
+    - '&7自動篩洗篩礦或'
+    - '&7地獄石，取得隨機產物'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b3.0x'
+    - '&8⇨ &e⚡ &74 J/s'
+  type:
+    - '&7&o機器'
+ELECTRIC_GOLD_PAN_3:
+  name: "&6電動淘金機 &7(&eIII&7)"
+  description:
+    - '&7自動篩洗篩礦或'
+    - '&7地獄石，取得隨機產物'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b10.0x'
+    - '&8⇨ &e⚡ &714 J/s'
+  type:
+    - '&7&o機器'
+ELECTRIC_DUST_WASHER:
+  name: "&3電動洗礦機"
+  description:
+    - '&7自動清洗篩礦、'
+    - '&7粉碎礦與沙子，取得副產物'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b1.0x'
+    - '&8⇨ &e⚡ &76 J/s'
+  type:
+    - '&7&o機器'
+ELECTRIC_DUST_WASHER_2:
+  name: "&3電動洗礦機 &7(&eII&7)"
+  description:
+    - '&7自動清洗篩礦、'
+    - '&7粉碎礦與沙子，取得副產物'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b2.0x'
+    - '&8⇨ &e⚡ &710 J/s'
+  type:
+    - '&7&o機器'
+ELECTRIC_DUST_WASHER_3:
+  name: "&3電動洗礦機 &7(&eIII&7)"
+  description:
+    - '&7自動清洗篩礦、'
+    - '&7粉碎礦與沙子，取得副產物'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b10.0x'
+    - '&8⇨ &e⚡ &730 J/s'
+  type:
+    - '&7&o機器'
+ELECTRIC_INGOT_FACTORY:
+  name: "&c電動製錠機"
+  description:
+    - '&7將礦石與礦粉熔煉成錠，'
+    - '&7無須使用熔爐'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b1.0x'
+    - '&8⇨ &e⚡ &78 J/s'
+  type:
+    - '&7&o機器'
+ELECTRIC_INGOT_FACTORY_2:
+  name: "&c電動製錠機 &7(&eII&7)"
+  description:
+    - '&7將礦石與礦粉熔煉成錠，'
+    - '&7無須使用熔爐'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b2.0x'
+    - '&8⇨ &e⚡ &714 J/s'
+  type:
+    - '&7&o機器'
+ELECTRIC_INGOT_FACTORY_3:
+  name: "&c電動製錠機 &7(&eIII&7)"
+  description:
+    - '&7將礦石與礦粉熔煉成錠，'
+    - '&7無須使用熔爐'
+  stats:
+    - '&8⇨ &b⚡ &7速度： &b8.0x'
+    - '&8⇨ &e⚡ &740 J/s'
+  type:
+    - '&7&o機器'
+FLUID_PUMP:
+  name: "&9流體泵"
+  description:
+    - '&7放在液體源頭上方↑，'
+    - '&7即可泵入桶子或玻璃瓶'
+  stats:
+    - '&8⇨ &e⚡ &732 J/Block'
+  type:
+    - '&7&o機器'
+CHARGING_BENCH:
+  name: "&6充電臺"
+  description:
+    - '&f為噴射背包等物品充電'
+  stats:
+    - '&8⇨ &e⚡ &7128 J 緩衝容量'
+    - '&8⇨ &e⚡ &7能量損耗： &c50%'
+  type:
+    - '&7&o機器'
+VANILLA_AUTO_CRAFTER:
+  name: "&2自動合成機 &8(原版)"
+  description:
+    - '&f將此機器放在箱子等容器上方，'
+    - '&f即可自動合成'
+    - "&f所有能在原版&e工作臺製作的物品"
+  stats:
+    - '&8⇨ &e⚡ &716 J/Item'
+  type:
+    - '&7&o機器'
+ENHANCED_AUTO_CRAFTER:
+  name: "&2自動合成機 &8(進階)"
+  description:
+    - '&f放在箱子或類似的容器上方'
+    - "&f可自動合成進階工作臺的配方"
+  stats:
+    - '&8⇨ &e⚡ &716 J/Item'
+  type:
+    - '&7&o機器'
+ARMOR_AUTO_CRAFTER:
+  name: "&2自動合成機 &8(盔甲鍛造臺)"
+  description:
+    - '&f將這臺機器放在箱子或類似容器上方'
+    - "&f可自動合成任何盔甲鍛造臺的物品"
+  stats:
+    - '&8⇨ &e⚡ &732 J/Item'
+  type:
+    - '&7&o機器'
+IRON_GOLEM_ASSEMBLER:
+  name: "&6鐵魔像組裝機"
+  description:
+    - '&7消耗儲存的能量，以南瓜'
+    - '&7與 4 個鐵方塊組裝鐵傀儡'
+  stats:
+    - '&8⇨ &7冷卻時間： &b30 秒'
+    - '&8⇨ &e⚡ &74096 J 緩衝容量'
+    - '&8⇨ &e⚡ &72048 J/鐵魔像'
+  type:
+    - '&7&o機器'
+WITHER_ASSEMBLER:
+  name: "&5凋零組裝機"
+  description:
+    - '&7消耗儲存的能量，以凋零骷髏'
+    - '&7頭顱與靈魂砂組裝凋零怪'
+  stats:
+    - '&8⇨ &7冷卻時間： &b30 秒'
+    - '&8⇨ &e⚡ &74096 J 緩衝容量'
+    - '&8⇨ &e⚡ &74096 J/凋零'
+  type:
+    - '&7&o機器'
+TRASH_CAN_BLOCK:
+  name: "&3垃圾桶"
+  description:
+    - '&f！銷毀放入其中的所有物品！'
+  type:
+    - '&7&o機器'
+ELYTRA_SCALE:
+  name: "&b鞘翅鱗片"
+  type:
+    - '&7&o資源'
+INFUSED_ELYTRA:
+  name: "&5經驗修補鞘翅"
+  description:
+    - '&7預先附有'
+    - '&7修補附魔的鞘翅'
+  type:
+    - '&7&o盔甲'
+SOULBOUND_ELYTRA:
+  name: "&c靈魂綁定鞘翅"
+  description:
+    - '&7與靈魂綁定的鞘翅，死亡不掉落'
+  type:
+    - '&7&o盔甲'
+MAGNESIUM_SALT:
+  name: "&c鎂鹽"
+  type:
+    - '&7&o資源'
+MAGNESIUM_GENERATOR:
+  name: "&c鎂發電機"
+  description:
+    - '&7燃燒鎂鹽來發電'
+  stats:
+    - '&8⇨ &e⚡ &7128 J 緩衝容量'
+    - '&8⇨ &e⚡ &736 J/s'
+  type:
+    - '&7&o發電機'
+
+ENDER_ANVIL_TALISMAN:
+  name: "&5終界鐵砧護符"
+  description:
+    - '&7&o★終界灌注'
+    - '&7放在終界箱中也能用，跨維度生效'
+    - '&f每個護符可防止'
+    - '&f1 件工具損壞，'
+    - '&f觸發後被消耗'
+    - ''
+    - '&4&l警告：'
+    - '&4此護符無法用於'
+    - '&4因結構複雜而'
+    - '&4過於強大★的工具'
+  type:
+    - '&7&o護符'
+ENDER_MINER_TALISMAN:
+  name: "&5終界礦工護符"
+  description:
+    - '&7&o★終界灌注'
+    - '&7放在終界箱中也能用，跨維度生效'
+    - '&f護符放在物品欄時，'
+    - "&f有 20% 機率讓"
+    - "&f開採礦石產量加倍(×2)"
+  type:
+    - '&7&o護符'
+ENDER_FARMER_TALISMAN:
+  name: "&5終界農夫護符"
+  description:
+    - '&7&o★終界灌注'
+    - '&7放在終界箱中也能用，跨維度生效'
+    - '&f護符放在物品欄時，'
+    - "&f有 20% 機率讓"
+    - "&f收成的作物數量加倍(×2)"
+  type:
+    - '&7&o護符'
+ENDER_HUNTER_TALISMAN:
+  name: "&5終界獵人護符"
+  description:
+    - '&7&o★終界灌注'
+    - '&7放在終界箱中也能用，跨維度生效'
+    - '&f護符放在物品欄時，'
+    - "&f有 20% 機率讓"
+    - "&f擊殺生物所得的全部掉落物加倍(×2)"
+  type:
+    - '&7&o護符'
+ENDER_LAVA_TALISMAN:
+  name: "&5終界熔岩行者護符"
+  description:
+    - '&7&o★終界灌注'
+    - '&7放在終界箱中也會生效，可跨世界使用'
+    - '&f護符放在物品欄時，'
+    - "&f一碰到熔岩便會獲得抗火，"
+    - "&f效果觸發後"
+    - "&f護符會被消耗"
+  type:
+    - '&7&o護符'
+ENDER_WATER_TALISMAN:
+  name: "&5終界水下呼吸護符"
+  description:
+    - '&7&o★終界灌注'
+    - '&7放在終界箱中也能用，跨維度生效'
+    - '&f護符放在物品欄時，一旦'
+    - '&f溺水就會獲得水下呼吸'
+    - '&f護符會被消耗'
+  type:
+    - '&7&o護符'
+ENDER_ANGEL_TALISMAN:
+  name: "&5終界天使護符"
+  description:
+    - '&7&o★終界灌注'
+    - '&7放在終界箱中也能用，跨維度生效'
+    - '&f護符放在物品欄時，'
+    - "&f有 75% 機率避免"
+    - "&f受到摔落傷害"
+  type:
+    - '&7&o護符'
+ENDER_FIRE_TALISMAN:
+  name: "&5終界消防員護符"
+  description:
+    - '&7&o★終界灌注'
+    - '&7放在終界箱中也能用，跨維度生效'
+    - '&f護符放在物品欄時，'
+    - "&f開始燃燒時會"
+    - "&f獲得抗火效果，"
+    - "&f觸發後被消耗"
+  type:
+    - '&7&o護符'
+ENDER_MAGICIAN_TALISMAN:
+  name: "&5終界魔術師護符"
+  description:
+    - '&7&o★終界灌注'
+    - '&7放在終界箱中也能用，跨維度生效'
+    - '&f護符放在物品欄時，'
+    - "&f使附魔幸運加成提高 80%"
+    - "&f有時會額外獲得一種附魔"
+  type:
+    - '&7&o護符'
+ENDER_TRAVELLER_TALISMAN:
+  name: "&5終界旅行者護符"
+  description:
+    - '&7&o★終界灌注'
+    - '&7放在終界箱中也能用，跨維度生效'
+    - '&f護符放在物品欄時，'
+    - "&f疾跑時有 60% 的機率"
+    - "&f獲得加速效果"
+  type:
+    - '&7&o護符'
+ENDER_WARRIOR_TALISMAN:
+  name: "&5終界戰士護符"
+  description:
+    - '&7&o★終界灌注'
+    - '&7放在終界箱中也能用，跨維度生效'
+    - '&f護符放在物品欄時，'
+    - "&f受到攻擊時獲得力量 III"
+    - "&f觸發後被消耗"
+  type:
+    - '&7&o護符'
+ENDER_KNIGHT_TALISMAN:
+  name: "&5終界騎士護符"
+  description:
+    - '&7&o★終界灌注'
+    - '&7放在終界箱中也能用，跨維度生效'
+    - '&f護符放在物品欄時，'
+    - "&f有 30% 機率獲得 5 秒回復效果，"
+    - "&f每次受到攻擊時判定"
+    - "&f觸發後被消耗"
+  type:
+    - '&7&o護符'
+ENDER_CAVEMAN_TALISMAN:
+  name: "&5終界穴居人護符"
+  description:
+    - '&7&o★終界灌注'
+    - '&7放在終界箱中也能用，跨維度生效'
+    - '&f護符放在物品欄時，'
+    - "&f開採礦石時有 50% 機率"
+    - "&f獲得挖掘加速效果"
+  type:
+    - '&7&o護符'
+ENDER_WISE_TALISMAN:
+  name: "&5終界賢者護符"
+  description:
+    - '&7&o★終界灌注'
+    - '&7放在終界箱中也能用，跨維度生效'
+    - '&f護符放在物品欄時，'
+    - "&f有 20% 機率讓"
+    - "&f獲得的經驗值加倍(×2)"
+  type:
+    - '&7&o護符'
+ENDER_WHIRLWIND_TALISMAN:
+  name: "&5終界旋風護符"
+  description:
+    - '&7&o★終界灌注'
+    - '&7放在終界箱中也能用，跨維度生效'
+    - '&f護符放在物品欄時，可反彈 60% 投射物'
+    - "&e&o只有投出的三叉戟能穿透"
+  type:
+    - '&7&o護符'
+ENDER_WIZARD_TALISMAN:
+  name: "&5終界巫師護符"
+  description:
+    - '&7&o★終界灌注'
+    - '&7放在終界箱中也能用，跨維度生效'
+    - '&f護符放在物品欄時，'
+    - "&f可讓你取得幸運 4/5，同時有機率"
+    - "&f降低部分原有附魔的等級"
+  type:
+    - '&7&o護符'
+BIRTHDAY_CAKE:
+  name: "&d生日蛋糕"
