@@ -301,32 +301,31 @@ public class AncientAltarListener implements Listener {
     private @Nonnull List<Block> getPedestals(@Nonnull Block altar) {
         List<Block> list = new ArrayList<>();
 
-        if (BlockStorage.check(altar.getRelative(2, 0, -2), pedestalItem.getId())) {
-            list.add(altar.getRelative(2, 0, -2));
-        }
-        if (BlockStorage.check(altar.getRelative(3, 0, 0), pedestalItem.getId())) {
-            list.add(altar.getRelative(3, 0, 0));
-        }
-        if (BlockStorage.check(altar.getRelative(2, 0, 2), pedestalItem.getId())) {
-            list.add(altar.getRelative(2, 0, 2));
-        }
-        if (BlockStorage.check(altar.getRelative(0, 0, 3), pedestalItem.getId())) {
-            list.add(altar.getRelative(0, 0, 3));
-        }
-        if (BlockStorage.check(altar.getRelative(-2, 0, 2), pedestalItem.getId())) {
-            list.add(altar.getRelative(-2, 0, 2));
-        }
-        if (BlockStorage.check(altar.getRelative(-3, 0, 0), pedestalItem.getId())) {
-            list.add(altar.getRelative(-3, 0, 0));
-        }
-        if (BlockStorage.check(altar.getRelative(-2, 0, -2), pedestalItem.getId())) {
-            list.add(altar.getRelative(-2, 0, -2));
-        }
-        if (BlockStorage.check(altar.getRelative(0, 0, -3), pedestalItem.getId())) {
-            list.add(altar.getRelative(0, 0, -3));
+        for (Block pedestal : pedestalCells(altar)) {
+            if (BlockStorage.check(pedestal, pedestalItem.getId())) {
+                list.add(pedestal);
+            }
         }
 
         return list;
+    }
+
+    /**
+     * The eight cells around {@code altar} where its {@link AncientPedestal Pedestals} stand, in the order a
+     * recipe's inputs are read from them: input {@code i} of {@link AltarRecipe#getInput()} lies on cell {@code i},
+     * turned by any whole number of cells.
+     */
+    public static @Nonnull List<Block> pedestalCells(@Nonnull Block altar) {
+        List<Block> cells = new ArrayList<>();
+        cells.add(altar.getRelative(2, 0, -2));
+        cells.add(altar.getRelative(3, 0, 0));
+        cells.add(altar.getRelative(2, 0, 2));
+        cells.add(altar.getRelative(0, 0, 3));
+        cells.add(altar.getRelative(-2, 0, 2));
+        cells.add(altar.getRelative(-3, 0, 0));
+        cells.add(altar.getRelative(-2, 0, -2));
+        cells.add(altar.getRelative(0, 0, -3));
+        return cells;
     }
 
     public @Nonnull Optional<ItemStack> getRecipeOutput(@Nonnull ItemStack catalyst, @Nonnull List<ItemStack> inputs) {

@@ -3,7 +3,6 @@ package io.github.thebusybiscuit.slimefun5.core.checks.scenarios;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -14,7 +13,6 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -292,7 +290,7 @@ final class MultiBlockCrafts {
          */
         private boolean everySiteMadeItsOutput() {
             for (Craft craft : crafts) {
-                if (!madeExpectedOutput(craft.pair, craft.produced())) {
+                if (!madeExpectedOutput(craft.pair, craft.outcome())) {
                     return false;
                 }
             }
@@ -308,15 +306,15 @@ final class MultiBlockCrafts {
          *           bucket or bottle of a bucket or potion it consumed.
          */
         private void judge(Craft craft) {
-            String subject = itemName(craft.pair.output) + " via " + typeKey;
+            String subject = CraftOutcome.itemName(craft.pair.output) + " via " + typeKey;
             List<String> problems = new ArrayList<>();
-            Map<ItemStack, Long> produced = craft.produced();
-            if (produced.isEmpty()) {
-                problems.add(machine.getId() + " crafted nothing from its declared inputs, telling the player " + told(craft.player));
-            } else if (!madeExpectedOutput(craft.pair, produced)) {
-                problems.add(wrongOutput(craft.pair, produced));
+            CraftOutcome outcome = craft.outcome();
+            if (outcome.produced().isEmpty()) {
+                problems.add(CraftOutcome.craftedNothing(machine.getId(), craft.player));
+            } else if (!madeExpectedOutput(craft.pair, outcome)) {
+                problems.add(wrongOutput(craft.pair, outcome));
             } else {
-                problems.addAll(craft.inputProblems());
+                problems.addAll(outcome.inputProblems(craft.pair.inputs));
             }
             for (String other : record.machinesFor(craft.player.player().getUniqueId())) {
                 if (!other.equals(machine.getId())) {
@@ -332,26 +330,26 @@ final class MultiBlockCrafts {
         }
 
         /** Whether the machine added the pair's output, or the output of a recipe with the very same inputs. */
-        private boolean madeExpectedOutput(Pair pair, Map<ItemStack, Long> produced) {
+        private boolean madeExpectedOutput(Pair pair, CraftOutcome outcome) {
             for (Pair candidate : pairs) {
-                if ((candidate == pair || sameInputs(candidate.inputs, pair.inputs)) && hasMade(produced, candidate.output)) {
+                if ((candidate == pair || sameInputs(candidate.inputs, pair.inputs)) && outcome.hasMade(candidate.output)) {
                     return true;
                 }
             }
             return false;
         }
 
-        private String wrongOutput(Pair pair, Map<ItemStack, Long> produced) {
-            String problem = "crafted " + describe(produced) + " instead of " + pair.output.getAmount() + " " + itemName(pair.output);
-            Pair winner = recipeThatWon(pair, produced);
-            return winner == null ? problem : problem + ": the same inputs match " + itemName(winner.output) + " first";
+        private String wrongOutput(Pair pair, CraftOutcome outcome) {
+            String problem = outcome.wrongOutput(pair.output);
+            Pair winner = recipeThatWon(pair, outcome);
+            return winner == null ? problem : problem + ": the same inputs match " + CraftOutcome.itemName(winner.output) + " first";
         }
 
         /** Another recipe of this machine whose output was added and whose inputs the pair's inputs hold. */
         @Nullable
-        private Pair recipeThatWon(Pair pair, Map<ItemStack, Long> produced) {
+        private Pair recipeThatWon(Pair pair, CraftOutcome outcome) {
             for (Pair candidate : pairs) {
-                if (candidate != pair && hasMade(produced, candidate.output) && holdsEveryKind(pair.inputs, candidate.inputs)) {
+                if (candidate != pair && outcome.hasMade(candidate.output) && holdsEveryKind(pair.inputs, candidate.inputs)) {
                     return candidate;
                 }
             }
@@ -393,39 +391,16 @@ final class MultiBlockCrafts {
             before = tally();
         }
 
-        /** Every kind the site holds more of than before the click, with how many more. */
-        Map<ItemStack, Long> produced() {
-            Map<ItemStack, Long> produced = new LinkedHashMap<>();
-            ItemTally after = tally();
-            for (ItemStack kind : after.kinds()) {
-                long added = after.countOf(kind) - before.countOf(kind);
-                if (added > 0) {
-                    produced.put(kind, added);
-                }
-            }
-            return produced;
-        }
-
-        List<String> inputProblems() {
-            ItemTally declared = new ItemTally().addAll(pair.inputs);
-            ItemTally after = tally();
-            List<String> problems = new ArrayList<>();
-            for (ItemStack kind : before.kinds()) {
-                long taken = before.countOf(kind) - after.countOf(kind);
-                long expected = declared.countOf(kind);
-                if (taken < expected) {
-                    problems.add("left " + (expected - taken) + " " + itemName(kind) + " of its inputs");
-                } else if (taken > expected) {
-                    problems.add("took " + (taken - expected) + " " + itemName(kind) + " it does not declare");
-                }
-            }
-            return problems;
+        /** What the site holds now against what it held once its inputs were in place. */
+        CraftOutcome outcome() {
+            return new CraftOutcome(before, tally());
         }
 
         /**
          * What the player holds, every container of the structure and the items dropped around it.
          *
-         * @implNote A drop in the sandbox world is kept as a stack where it fell, never as an item entity.
+         * @implNote Drops are counted from the sandbox world's record of them rather than its item entities, which
+         *           a machine or a pedestal may remove again.
          */
         private ItemTally tally() {
             ItemTally tally = new ItemTally().addAll(player.player().getInventory().getContents());
@@ -453,15 +428,6 @@ final class MultiBlockCrafts {
         Set<String> machinesFor(UUID player) {
             return machinesByPlayer.getOrDefault(player, Collections.emptySet());
         }
-    }
-
-    private static boolean hasMade(Map<ItemStack, Long> produced, ItemStack output) {
-        for (Map.Entry<ItemStack, Long> made : produced.entrySet()) {
-            if (made.getValue() == output.getAmount() && SlimefunUtils.isItemSimilar(made.getKey(), output, true, false)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /** Whether every present stack of {@code other} is of a kind {@code inputs} also holds. */
@@ -497,28 +463,6 @@ final class MultiBlockCrafts {
 
     private static boolean sameStack(@Nullable ItemStack first, @Nullable ItemStack second) {
         return first != null && second != null && first.getAmount() == second.getAmount() && SlimefunUtils.isItemSimilar(first, second, true, false);
-    }
-
-    private static String describe(Map<ItemStack, Long> produced) {
-        List<String> parts = new ArrayList<>();
-        for (Map.Entry<ItemStack, Long> made : produced.entrySet()) {
-            parts.add(made.getValue() + " " + itemName(made.getKey()));
-        }
-        return String.join(" and ", parts);
-    }
-
-    /** The Slimefun item's id, or the material of a vanilla item. */
-    private static String itemName(ItemStack item) {
-        SlimefunItem slimefunItem = SlimefunItem.getByItem(item);
-        return slimefunItem == null ? item.getType().name() : slimefunItem.getId();
-    }
-
-    private static String told(SandboxPlayer player) {
-        List<String> plain = new ArrayList<>();
-        for (String message : player.messages()) {
-            plain.add(ChatColor.stripColor(message));
-        }
-        return plain.toString();
     }
 
     @Nullable

@@ -135,6 +135,24 @@ final class SandboxEntity {
             return teleport(destination.getLocation());
         }
 
+        Entity getVehicle() {
+            return world.vehicleOf(entity);
+        }
+
+        List<Entity> getPassengers() {
+            return world.passengersOf(entity);
+        }
+
+        boolean addPassenger(Entity passenger) {
+            world.mount(passenger, entity);
+            return true;
+        }
+
+        boolean removePassenger(Entity passenger) {
+            world.dismount(passenger);
+            return true;
+        }
+
         void remove() {
             removed = true;
             world.removeEntity(entity);
