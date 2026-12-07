@@ -123,6 +123,8 @@ public class OreWasher extends MultiBlockMachine {
                         }
 
                         MultiBlockCraftEvent event = new MultiBlockCraftEvent(p, this, input, output);
+
+                        Bukkit.getPluginManager().callEvent(event);
                         if (event.isCancelled()) {
                             return;
                         }
@@ -139,6 +141,8 @@ public class OreWasher extends MultiBlockMachine {
                         Inventory outputInv = findOutputInventory(output, dispBlock, inv);
 
                         MultiBlockCraftEvent event = new MultiBlockCraftEvent(p, this, input, output);
+
+                        Bukkit.getPluginManager().callEvent(event);
                         if (event.isCancelled()) {
                             return;
                         }
