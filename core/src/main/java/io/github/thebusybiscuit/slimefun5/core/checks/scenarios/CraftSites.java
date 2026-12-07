@@ -17,6 +17,7 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
+import org.bukkit.scheduler.BukkitTask;
 
 import io.github.thebusybiscuit.slimefun5.core.checks.CheckStep;
 import io.github.thebusybiscuit.slimefun5.core.checks.sandbox.Sandbox;
@@ -70,12 +71,14 @@ final class CraftSites {
         private final Block center;
         private final Block dispenser;
         private final List<Block> blocks;
+        private final List<BukkitTask> placements;
 
-        private CraftSite(MultiBlockMachine machine, Block center, Block dispenser, List<Block> blocks) {
+        private CraftSite(MultiBlockMachine machine, Block center, Block dispenser, List<Block> blocks, List<BukkitTask> placements) {
             this.machine = machine;
             this.center = center;
             this.dispenser = dispenser;
             this.blocks = Collections.unmodifiableList(blocks);
+            this.placements = placements;
         }
 
         @Nonnull
@@ -126,11 +129,12 @@ final class CraftSites {
         Block[] cells = MultiBlockAssembler.cellsAround(center, builder.player());
         List<Block> placed = emptyCells(layout, cells);
         int messagesBefore = builder.messages().size();
-        if (!MultiBlockAssembler.assembleAround(layout, multiBlock.getCustomBlocks(), center, builder.player())) {
+        List<BukkitTask> placements = MultiBlockAssembler.scheduleAround(layout, multiBlock.getCustomBlocks(), center, builder.player());
+        if (placements == null) {
             reportUnbuildable(machine, toldBuilder(builder.messages().subList(messagesBefore, builder.messages().size())));
             return null;
         }
-        CraftSite site = new CraftSite(machine, center, dispenserOf(layout, cells), placed);
+        CraftSite site = new CraftSite(machine, center, dispenserOf(layout, cells), placed, placements);
         standing.add(site);
         return site;
     }
@@ -145,7 +149,8 @@ final class CraftSites {
     }
 
     /**
-     * Removes the site's blocks, their block data, the items dropped around it and its ownership.
+     * Stops the site's build if it is still queued, then removes its blocks, their block data, the items dropped
+     * around it and its ownership.
      *
      * @implNote Block data is deleted at once, as the ticker deletes it, rather than queued for the ticker with
      *           {@link BlockStorage#clearBlockInfo}: a queued delete would leave the data after this returns and
@@ -153,6 +158,7 @@ final class CraftSites {
      */
     void clear(@Nonnull CraftSite site) {
         standing.remove(site);
+        site.placements.forEach(BukkitTask::cancel);
         MultiBlockOwnership ownership = Slimefun.getMultiBlockOwnership();
         ownership.clear(MultiBlockOwnership.ownershipKey(site.center));
         if (site.dispenser != null) {
@@ -170,9 +176,9 @@ final class CraftSites {
     /**
      * {@code step}, clearing every site still standing when it throws, as the check ends there.
      *
-     * @implNote On a server {@link MultiBlockAssembler#assembleAround} places its cells through the scheduler
-     *           over the {@link #BUILD_TICKS} after {@link #build}, so a crash in that window is cleared at once
-     *           and again once every queued cell has landed.
+     * @implNote The clear cancels the placements a build still has queued rather than clearing again once they
+     *           land: the sandbox closes in the tick of the crash, and a sandbox reopened before then builds
+     *           at the same cells, which a late clear would remove.
      */
     @Nonnull
     CheckStep clearingAfterACrash(@Nonnull CheckStep step) {
@@ -184,9 +190,7 @@ final class CraftSites {
                 return wait;
             } finally {
                 if (!finished) {
-                    List<CraftSite> crashed = new ArrayList<>(standing);
                     clearAll();
-                    Slimefun.runSync(() -> crashed.forEach(this::clear), BUILD_TICKS);
                 }
             }
         };

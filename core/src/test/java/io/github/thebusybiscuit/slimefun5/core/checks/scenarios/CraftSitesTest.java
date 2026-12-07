@@ -141,21 +141,39 @@ class CraftSitesTest {
     }
 
     @Test
-    void aBuildStillQueuedWhenAStepCrashesIsClearedOnceItLands() throws ReflectiveOperationException {
+    void aBuildStillQueuedWhenAStepCrashesNeverLands() throws ReflectiveOperationException {
         MultiBlockMachine machine = machineWithACustomCell("SITE_QUEUED");
-        MinecraftVersion unitTest = Slimefun.getMinecraftVersion();
-        setMinecraftVersion(MinecraftVersion.MINECRAFT_1_21);
-        try {
+        Location owned = MultiBlockOwnership.ownershipKey(sandbox.world().blockAt(0, 65, 256));
+        onAServer(() -> {
             CraftSites.CraftSite site = sites.build(machine, 0, builder);
             Assertions.assertEquals(Material.AIR, site.center().getType(), "placement is queued on a server");
+            Slimefun.getMultiBlockOwnership().setOwnerIfAbsent(owned, UUID.randomUUID());
 
             Assertions.assertThrows(IllegalStateException.class, crashingStep()::run);
-            server.getScheduler().performTicks(CraftSites.BUILD_TICKS);
 
-            assertNothingStands(machine, site.center());
-        } finally {
-            setMinecraftVersion(unitTest);
-        }
+            for (int tick = 0; tick <= CraftSites.BUILD_TICKS; tick++) {
+                assertNothingStands(machine, site.center());
+                Assertions.assertTrue(sandbox.world().world().getNearbyEntities(site.center().getLocation(), 3, 3, 3).stream().noneMatch(Item.class::isInstance));
+                Assertions.assertNull(Slimefun.getMultiBlockOwnership().getOwner(owned));
+                server.getScheduler().performOneTick();
+            }
+        });
+    }
+
+    @Test
+    void aSiteRebuiltRightAfterACrashIsLeftStanding() throws ReflectiveOperationException {
+        MultiBlockMachine machine = machineWithACustomCell("SITE_REBUILT");
+        onAServer(() -> {
+            sites.build(machine, 0, builder);
+            Assertions.assertThrows(IllegalStateException.class, crashingStep()::run);
+            CraftSites reopened = new CraftSites(sandbox, new CraftFindings(new CheckContext(findings, Stage.MAX, true)));
+
+            CraftSites.CraftSite rebuilt = reopened.build(machine, 0, builder);
+            server.getScheduler().performTicks(CraftSites.BUILD_TICKS + 1L);
+
+            Assertions.assertTrue(machine.getMultiBlock().matches(rebuilt.center()));
+            Assertions.assertEquals("SITE_CORE", BlockStorage.checkID(cellOf(rebuilt, Material.IRON_BLOCK)));
+        });
     }
 
     @Test
@@ -205,6 +223,17 @@ class CraftSitesTest {
         }
         ItemStack[] structure = {null, null, null, core.getItem().clone(), new ItemStack(Material.CRAFTING_TABLE), null, null, new ItemStack(Material.DISPENSER), null};
         return machine(id, structure, BlockFace.SELF);
+    }
+
+    /** Runs {@code body} with {@link Slimefun#runSync} going through the scheduler, as on a server. */
+    private static void onAServer(Runnable body) throws ReflectiveOperationException {
+        MinecraftVersion unitTest = Slimefun.getMinecraftVersion();
+        setMinecraftVersion(MinecraftVersion.MINECRAFT_1_21);
+        try {
+            body.run();
+        } finally {
+            setMinecraftVersion(unitTest);
+        }
     }
 
     private static void setMinecraftVersion(MinecraftVersion version) throws ReflectiveOperationException {

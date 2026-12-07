@@ -1,5 +1,7 @@
 package io.github.thebusybiscuit.slimefun5.core.multiblocks;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import javax.annotation.Nonnull;
@@ -13,6 +15,7 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.scheduler.BukkitTask;
 
 import io.github.bakedlibs.dough.protection.Interaction;
 import io.github.thebusybiscuit.slimefun5.api.events.BlockPlacerPlaceEvent;
@@ -116,14 +119,25 @@ public final class MultiBlockAssembler {
      * @return Whether the structure was built (false = blocked or no permission; nothing placed)
      */
     public static boolean assembleAround(@Nonnull Material[] layout, @Nullable String[] customBlocks, @Nonnull Block center, @Nonnull Player p) {
+        return scheduleAround(layout, customBlocks, center, p) != null;
+    }
+
+    /**
+     * {@link #assembleAround}, handing back the cell placements it queued so the caller can stop a build that
+     * has not landed yet by cancelling them.
+     *
+     * @return the placements still queued, empty when every cell was placed at once, or null when the build
+     *         was refused
+     */
+    @Nullable
+    public static List<BukkitTask> scheduleAround(@Nonnull Material[] layout, @Nullable String[] customBlocks, @Nonnull Block center, @Nonnull Player p) {
         String[] custom = customBlocks != null ? customBlocks : new String[layout.length];
 
         if (!canBuildAt(layout, custom, center, p)) {
-            return false;
+            return null;
         }
 
-        placeStaggered(layout, custom, center, p);
-        return true;
+        return placeStaggered(layout, custom, center, p);
     }
 
     /**
@@ -179,9 +193,10 @@ public final class MultiBlockAssembler {
      * {@link #canBuildAt} already passed for the exact same arguments.
      */
     @ParametersAreNonnullByDefault
-    private static void placeStaggered(Material[] layout, String[] customBlocks, Block center, Player p) {
+    private static List<BukkitTask> placeStaggered(Material[] layout, String[] customBlocks, Block center, Player p) {
         Block[] targets = targetsAround(center, widthFacing(p));
         int[] order = { 6, 7, 8, 3, 4, 5, 0, 1, 2 };
+        List<BukkitTask> queued = new ArrayList<>();
         long delay = 0;
 
         for (int idx : order) {
@@ -198,7 +213,7 @@ public final class MultiBlockAssembler {
                 continue;
             }
 
-            Slimefun.runSync(() -> {
+            BukkitTask placement = Slimefun.runSync(() -> {
                 if (customId != null) {
                     placeCustomBlock(center, cell, required, customId);
                 } else {
@@ -208,8 +223,14 @@ public final class MultiBlockAssembler {
                 SoundCompat.playAt(cell.getLocation(), "BLOCK_STONE_PLACE", SoundCategory.BLOCKS, 0.6F, 1F);
             }, delay);
 
+            if (placement != null) {
+                queued.add(placement);
+            }
+
             delay += CELL_STAGGER;
         }
+
+        return queued;
     }
 
     /**
