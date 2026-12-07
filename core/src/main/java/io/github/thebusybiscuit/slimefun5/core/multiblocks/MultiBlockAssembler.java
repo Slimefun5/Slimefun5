@@ -130,14 +130,14 @@ public final class MultiBlockAssembler {
      *         was refused
      */
     @Nullable
-    public static List<BukkitTask> scheduleAround(@Nonnull Material[] layout, @Nullable String[] customBlocks, @Nonnull Block center, @Nonnull Player p) {
+    public static List<BukkitTask> scheduleAround(@Nonnull Material[] layout, @Nullable String[] customBlocks, @Nonnull Block center, @Nonnull Player player) {
         String[] custom = customBlocks != null ? customBlocks : new String[layout.length];
 
-        if (!canBuildAt(layout, custom, center, p)) {
+        if (!canBuildAt(layout, custom, center, player)) {
             return null;
         }
 
-        return placeStaggered(layout, custom, center, p);
+        return placeStaggered(layout, custom, center, player);
     }
 
     /**

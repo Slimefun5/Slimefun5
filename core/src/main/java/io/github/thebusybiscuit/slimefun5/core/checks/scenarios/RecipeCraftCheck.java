@@ -91,7 +91,7 @@ public final class RecipeCraftCheck implements Check {
         steps.thenPlanned(() -> multiBlocks.plan(typesOf(routes, RecipeTypeRoute.MULTIBLOCK)));
         steps.then(() -> {
             findings.finish();
-            Slimefun.logger().info(summary(routes, crafted.get() + multiBlocks.crafted(), findings.problems()));
+            Slimefun.logger().info(summary(routes, crafted.get() + multiBlocks.crafted(), findings.problems(), multiBlocks.notCrafted()));
             return 0;
         });
         return steps;
@@ -216,9 +216,12 @@ public final class RecipeCraftCheck implements Check {
         return routes.getOrDefault(route, Collections.emptyMap());
     }
 
-    /** One line: what was crafted, then how many items each route holds, which add up to every routed item. */
+    /**
+     * One line: what was crafted, then how many items each route holds, which add up to every routed item, the
+     * types outside Slimefun's machine classes and the multiblocks this check does not craft.
+     */
     @Nonnull
-    static String summary(Map<RecipeTypeRoute, Map<RecipeType, List<SlimefunItem>>> routes, int crafted, int problems) {
+    static String summary(Map<RecipeTypeRoute, Map<RecipeType, List<SlimefunItem>>> routes, int crafted, int problems, List<String> uncraftedMultiBlocks) {
         List<String> counts = new ArrayList<>();
         int total = 0;
         for (RecipeTypeRoute route : RecipeTypeRoute.values()) {
@@ -226,7 +229,7 @@ public final class RecipeCraftCheck implements Check {
             total += count;
             counts.add(count + " " + route.label());
         }
-        return "Recipes crafted through their real type: " + crafted + " crafted, " + problems + " problem(s); " + total + " items: " + String.join(", ", counts) + "; types outside Slimefun's machine classes: " + outsideKeys(routes);
+        return "Recipes crafted through their real type: " + crafted + " crafted, " + problems + " problem(s); " + total + " items: " + String.join(", ", counts) + "; types outside Slimefun's machine classes: " + outsideKeys(routes) + "; multiblocks not crafted by this check: " + (uncraftedMultiBlocks.isEmpty() ? "none" : String.join(", ", uncraftedMultiBlocks));
     }
 
     private static int countItems(Map<RecipeType, List<SlimefunItem>> types) {

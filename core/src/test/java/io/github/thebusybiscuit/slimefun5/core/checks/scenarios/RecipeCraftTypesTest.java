@@ -227,7 +227,7 @@ class RecipeCraftTypesTest {
         Findings findings = run();
 
         Assertions.assertEquals(0, findings.count(), () -> findings.lines().toString());
-        Assertions.assertTrue(summary().contains("0 problem(s);") && summary().contains(" 2 outside Slimefun's machine classes,") && summary().endsWith("; types outside Slimefun's machine classes: slimefun:fermenter, slimefun:masher"), summary());
+        Assertions.assertTrue(summary().contains("0 problem(s);") && summary().contains(" 2 outside Slimefun's machine classes,") && summary().endsWith("; types outside Slimefun's machine classes: slimefun:fermenter, slimefun:masher; multiblocks not crafted by this check: none"), summary());
     }
 
     @Test
@@ -236,7 +236,7 @@ class RecipeCraftTypesTest {
 
         run();
 
-        Assertions.assertEquals("Recipes crafted through their real type: 0 crafted, 0 problem(s); 1 items: 1 obtained in the world, 0 crafted by a vanilla recipe, 0 crafted at the ancient altar, 0 of a type no machine crafts, 0 naming an unregistered machine, 0 naming a disabled machine, 0 crafted in a multiblock, 0 crafted in a machine, 0 crafted in a menu, 0 outside Slimefun's machine classes, 0 cannot be made on this version; types outside Slimefun's machine classes: none", summary());
+        Assertions.assertEquals("Recipes crafted through their real type: 0 crafted, 0 problem(s); 1 items: 1 obtained in the world, 0 crafted by a vanilla recipe, 0 crafted at the ancient altar, 0 of a type no machine crafts, 0 naming an unregistered machine, 0 naming a disabled machine, 0 crafted in a multiblock, 0 crafted in a machine, 0 crafted in a menu, 0 outside Slimefun's machine classes, 0 cannot be made on this version; types outside Slimefun's machine classes: none; multiblocks not crafted by this check: none", summary());
     }
 
     @Test

@@ -128,6 +128,7 @@ class CraftSitesTest {
         Assertions.assertEquals("SITE_CORE", BlockStorage.checkID(coreCell));
         Location near = site.center().getLocation().add(1.5, 1, 0.5);
         Item dropped = sandbox.world().world().spawn(near, Item.class);
+        sandbox.world().world().dropItem(near, new ItemStack(Material.COBBLESTONE));
         Location owned = MultiBlockOwnership.ownershipKey(site.center());
         Assertions.assertEquals(site.dispenser().getLocation(), owned);
         Slimefun.getMultiBlockOwnership().setOwnerIfAbsent(owned, UUID.randomUUID());
@@ -136,7 +137,7 @@ class CraftSitesTest {
 
         assertNothingStands(machine, site.center());
         Assertions.assertTrue(dropped.isDead());
-        Assertions.assertTrue(sandbox.world().world().getNearbyEntities(near, 3, 3, 3).stream().noneMatch(Item.class::isInstance));
+        Assertions.assertEquals(Collections.emptyList(), sandbox.world().drops());
         Assertions.assertNull(Slimefun.getMultiBlockOwnership().getOwner(owned));
     }
 
@@ -148,12 +149,13 @@ class CraftSitesTest {
             CraftSites.CraftSite site = sites.build(machine, 0, builder);
             Assertions.assertEquals(Material.AIR, site.center().getType(), "placement is queued on a server");
             Slimefun.getMultiBlockOwnership().setOwnerIfAbsent(owned, UUID.randomUUID());
+            sandbox.world().world().dropItem(site.center().getLocation(), new ItemStack(Material.COBBLESTONE));
 
             Assertions.assertThrows(IllegalStateException.class, crashingStep()::run);
 
             for (int tick = 0; tick <= CraftSites.BUILD_TICKS; tick++) {
                 assertNothingStands(machine, site.center());
-                Assertions.assertTrue(sandbox.world().world().getNearbyEntities(site.center().getLocation(), 3, 3, 3).stream().noneMatch(Item.class::isInstance));
+                Assertions.assertEquals(Collections.emptyList(), sandbox.world().drops());
                 Assertions.assertNull(Slimefun.getMultiBlockOwnership().getOwner(owned));
                 server.getScheduler().performOneTick();
             }

@@ -49,13 +49,13 @@ final class MultiBlockCrafts {
 
     static final int POLL_TICKS = 20;
     static final int CRAFT_TICKS = 600;
-    private static final double ITEM_REACH = 3;
 
     private final Sandbox sandbox;
     private final CraftFindings findings;
     private final StepQueue steps;
     private final CraftSites sites;
     private final List<ResearchedPlayer> crafters = new ArrayList<>();
+    private final List<String> notCrafted = new ArrayList<>();
     private int crafted;
 
     MultiBlockCrafts(@Nonnull Sandbox sandbox, @Nonnull CraftFindings findings, @Nonnull StepQueue steps) {
@@ -77,9 +77,21 @@ final class MultiBlockCrafts {
         }
     }
 
-    /** How many recipes crafted their declared output and nothing else. */
+    /** How many recipes consumed their inputs and added their declared output. */
     int crafted() {
         return crafted;
+    }
+
+    /**
+     * The enabled machines that show recipes but hold none this check can craft.
+     *
+     * @implNote The Table Saw and the Automated Panning Machine show recipes through their own
+     *           {@code getDisplayRecipes()}, which {@code MultiBlockMachine.load()} never reads, so their
+     *           {@code getRecipes()} stays empty.
+     */
+    @Nonnull
+    List<String> notCrafted() {
+        return notCrafted;
     }
 
     /**
@@ -95,6 +107,7 @@ final class MultiBlockCrafts {
             reportMissing(machine, type.getKey(), type.getValue());
         }
         List<MultiBlockMachine> machines = machinesWithRecipes();
+        notCrafted.addAll(machinesOnlyShowingRecipes());
         if (machines.isEmpty()) {
             return Collections.emptyList();
         }
@@ -142,6 +155,19 @@ final class MultiBlockCrafts {
             }
         }
         return machines;
+    }
+
+    private static List<String> machinesOnlyShowingRecipes() {
+        List<String> ids = new ArrayList<>();
+        for (SlimefunItem item : Slimefun.getRegistry().getEnabledSlimefunItems()) {
+            if (item instanceof MultiBlockMachine) {
+                MultiBlockMachine machine = (MultiBlockMachine) item;
+                if (machine.getRecipes().isEmpty() && !machine.getDisplayRecipes().isEmpty()) {
+                    ids.add(machine.getId());
+                }
+            }
+        }
+        return ids;
     }
 
     private static int largestRecipeCount(List<MultiBlockMachine> machines) {
@@ -218,6 +244,7 @@ final class MultiBlockCrafts {
         }
 
         private int build() {
+            findings.describe(machine.getId() + ": building");
             Bukkit.getPluginManager().registerEvents(record, Slimefun.instance());
             for (int index = 0; index < pairs.size(); index++) {
                 SandboxPlayer player = crafters.get(index).player();
@@ -232,6 +259,7 @@ final class MultiBlockCrafts {
         }
 
         private int click() {
+            findings.describe(machine.getId() + ": clicking");
             crafts.removeIf(craft -> !sites.stands(craft.site));
             for (Craft craft : crafts) {
                 craft.load();
@@ -243,6 +271,7 @@ final class MultiBlockCrafts {
         }
 
         private int awaitOutputs() {
+            findings.describe(machine.getId() + ": awaiting outputs");
             if (waited < CRAFT_TICKS && !everySiteShowsAnOutput()) {
                 waited += POLL_TICKS;
                 return POLL_TICKS;
@@ -264,13 +293,21 @@ final class MultiBlockCrafts {
             return true;
         }
 
+        /**
+         * Reports what the site's craft got wrong, or counts it crafted.
+         *
+         * @implNote A site passes when its inputs are consumed and its declared output was added in its declared
+         *           amount; anything else it added is not judged, because machines add more by design: the Ore
+         *           Washer adds a stone chunk to every sifted ore it washes, and a crafting table leaves the empty
+         *           bucket or bottle of a bucket or potion it consumed.
+         */
         private void judge(Craft craft) {
             String subject = itemName(craft.pair.output) + " via " + typeKey;
             List<String> problems = new ArrayList<>();
             Map<ItemStack, Long> produced = craft.produced();
             if (produced.isEmpty()) {
                 problems.add(machine.getId() + " crafted nothing from its declared inputs, telling the player " + told(craft.player));
-            } else if (!isExpectedOutput(craft.pair, produced)) {
+            } else if (!madeExpectedOutput(craft.pair, produced)) {
                 problems.add(wrongOutput(craft.pair, produced));
             } else {
                 problems.addAll(craft.inputProblems());
@@ -288,10 +325,10 @@ final class MultiBlockCrafts {
             }
         }
 
-        /** Whether the machine made the pair's output, or the output of a recipe with the very same inputs. */
-        private boolean isExpectedOutput(Pair pair, Map<ItemStack, Long> produced) {
+        /** Whether the machine added the pair's output, or the output of a recipe with the very same inputs. */
+        private boolean madeExpectedOutput(Pair pair, Map<ItemStack, Long> produced) {
             for (Pair candidate : pairs) {
-                if ((candidate == pair || sameInputs(candidate.inputs, pair.inputs)) && isOnly(produced, candidate.output)) {
+                if ((candidate == pair || sameInputs(candidate.inputs, pair.inputs)) && hasMade(produced, candidate.output)) {
                     return true;
                 }
             }
@@ -304,11 +341,11 @@ final class MultiBlockCrafts {
             return winner == null ? problem : problem + ": the same inputs match " + itemName(winner.output) + " first";
         }
 
-        /** Another recipe of this machine that made what was produced and whose inputs the pair's inputs hold. */
+        /** Another recipe of this machine whose output was added and whose inputs the pair's inputs hold. */
         @Nullable
         private Pair recipeThatWon(Pair pair, Map<ItemStack, Long> produced) {
             for (Pair candidate : pairs) {
-                if (candidate != pair && isOnly(produced, candidate.output) && holdsEveryKind(pair.inputs, candidate.inputs)) {
+                if (candidate != pair && hasMade(produced, candidate.output) && holdsEveryKind(pair.inputs, candidate.inputs)) {
                     return candidate;
                 }
             }
@@ -393,7 +430,7 @@ final class MultiBlockCrafts {
                 }
             }
             Location middle = site.center().getLocation().add(0.5, 0.5, 0.5);
-            return tally.addAll(sandbox.world().dropsNear(middle, ITEM_REACH));
+            return tally.addAll(sandbox.world().dropsNear(middle, CraftSites.DROP_REACH));
         }
     }
 
@@ -412,12 +449,13 @@ final class MultiBlockCrafts {
         }
     }
 
-    private static boolean isOnly(Map<ItemStack, Long> produced, ItemStack output) {
-        if (produced.size() != 1) {
-            return false;
+    private static boolean hasMade(Map<ItemStack, Long> produced, ItemStack output) {
+        for (Map.Entry<ItemStack, Long> made : produced.entrySet()) {
+            if (made.getValue() == output.getAmount() && SlimefunUtils.isItemSimilar(made.getKey(), output, true, false)) {
+                return true;
+            }
         }
-        Map.Entry<ItemStack, Long> made = produced.entrySet().iterator().next();
-        return made.getValue() == output.getAmount() && SlimefunUtils.isItemSimilar(made.getKey(), output, true, false);
+        return false;
     }
 
     /** Whether every present stack of {@code other} is of a kind {@code inputs} also holds. */

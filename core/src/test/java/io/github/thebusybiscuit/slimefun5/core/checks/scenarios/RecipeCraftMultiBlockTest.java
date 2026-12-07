@@ -5,7 +5,10 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import java.util.logging.Handler;
 import java.util.logging.LogRecord;
@@ -37,6 +40,7 @@ import io.github.thebusybiscuit.slimefun5.core.checks.CheckStep;
 import io.github.thebusybiscuit.slimefun5.core.checks.Findings;
 import io.github.thebusybiscuit.slimefun5.core.checks.Stage;
 import io.github.thebusybiscuit.slimefun5.core.checks.sandbox.Sandbox;
+import io.github.thebusybiscuit.slimefun5.core.checks.sandbox.SandboxWorld;
 import io.github.thebusybiscuit.slimefun5.core.multiblocks.MultiBlockMachine;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.implementation.listeners.BlockListener;
@@ -52,6 +56,7 @@ import io.github.thebusybiscuit.slimefun5.utils.compatibility.HandCompat;
 class RecipeCraftMultiBlockTest {
 
     private ServerMock server;
+    private CheckContext running;
     private ItemGroup itemGroup;
     private final List<String> logged = new ArrayList<>();
     private final Handler logCapture = new Handler() {
@@ -75,7 +80,7 @@ class RecipeCraftMultiBlockTest {
         void interact(TestMachine machine, Player player, Block clicked);
     }
 
-    private final class TestMachine extends MultiBlockMachine {
+    private class TestMachine extends MultiBlockMachine {
 
         private final Behaviour behaviour;
 
@@ -171,8 +176,8 @@ class RecipeCraftMultiBlockTest {
         });
         loadedItem("TAKEN_TWICE", machineType("twice_table", machine), ironAndGold());
 
-        Findings findings = run(ticks -> {
-            if (ticks == CraftSites.BUILD_TICKS) {
+        Findings findings = runSeeing(activity -> {
+            if (activity.endsWith("TWICE_TABLE: clicking")) {
                 Sandbox.onlinePlayer("crafter_0").getInventory().addItem(new ItemStack(Material.IRON_INGOT));
             }
         });
@@ -188,6 +193,79 @@ class RecipeCraftMultiBlockTest {
         Findings findings = run();
 
         Assertions.assertEquals(Collections.singletonList("[check:recipe-craft] NEVER_MADE via slimefun:idle_table: IDLE_TABLE crafted nothing from its declared inputs, telling the player [The table is resting]"), findings.lines());
+    }
+
+    @Test
+    void theEmptyBucketOfAConsumedBucketIsNotJudged() {
+        TestMachine machine = machine("BUCKET_TABLE", (self, player, clicked) -> {
+            craftFirstMatch(self, player, clicked);
+            dispenserUnder(clicked).addItem(new ItemStack(Material.BUCKET));
+        });
+        loadedItem("WETTED", machineType("bucket_table", machine), recipe(new ItemStack(Material.WATER_BUCKET), new ItemStack(Material.IRON_INGOT)));
+
+        Findings findings = run();
+
+        Assertions.assertEquals(0, findings.count(), () -> findings.lines().toString());
+        Assertions.assertTrue(summary().startsWith("Recipes crafted through their real type: 1 crafted,"), summary());
+    }
+
+    @Test
+    void anItemAddedBesideTheOutputIsNotJudged() {
+        TestMachine machine = machine("CHUNK_TABLE", (self, player, clicked) -> {
+            craftFirstMatch(self, player, clicked);
+            dispenserUnder(clicked).addItem(new ItemStack(Material.COBBLESTONE));
+        });
+        loadedItem("WASHED", machineType("chunk_table", machine), recipe(new ItemStack(Material.GRAVEL)));
+
+        Findings findings = run();
+
+        Assertions.assertEquals(0, findings.count(), () -> findings.lines().toString());
+        Assertions.assertTrue(summary().startsWith("Recipes crafted through their real type: 1 crafted,"), summary());
+    }
+
+    @Test
+    void aMachineThatOnlyShowsRecipesIsNamedInTheSummary() {
+        new TestMachine("SHOWING_SAW", tableOver(Material.STONE), (self, player, clicked) -> {}) {
+
+            @Override
+            public List<ItemStack> getDisplayRecipes() {
+                return Arrays.asList(new ItemStack(Material.OAK_LOG), new ItemStack(Material.OAK_PLANKS, 8));
+            }
+        }.register(Slimefun.instance());
+
+        Findings findings = run();
+
+        Assertions.assertEquals(0, findings.count(), () -> findings.lines().toString());
+        Assertions.assertTrue(summary().endsWith("; multiblocks not crafted by this check: SHOWING_SAW"), summary());
+    }
+
+    @Test
+    void aCrashWhileClickingLeavesNoRecorderAndNoSite() {
+        assertACrashLeavesNothing("CLICK_CRASH_TABLE", "clicking");
+    }
+
+    @Test
+    void aCrashWhileAwaitingOutputsLeavesNoRecorderAndNoSite() {
+        assertACrashLeavesNothing("AWAIT_CRASH_TABLE", "awaiting outputs");
+    }
+
+    private void assertACrashLeavesNothing(String id, String crashingStep) {
+        TestMachine machine = machine(id, RecipeCraftMultiBlockTest::craftFirstMatch);
+        loadedItem("NEVER_JUDGED", machineType(id.toLowerCase(Locale.ROOT), machine), ironAndGold());
+        AtomicReference<SandboxWorld> world = new AtomicReference<>();
+
+        Findings findings = runSeeing(activity -> {
+            if (activity.endsWith(id + ": building")) {
+                world.set(running.sandbox().world());
+            } else if (activity.endsWith(id + ": " + crashingStep)) {
+                throw new IllegalStateException("crashed while " + crashingStep);
+            }
+        });
+
+        Assertions.assertTrue(findings.lines().stream().anyMatch(line -> line.contains("the check itself crashed") && line.contains("crashed while " + crashingStep)), () -> findings.lines().toString());
+        Assertions.assertTrue(Arrays.stream(MultiBlockCraftEvent.getHandlerList().getRegisteredListeners()).noneMatch(listener -> listener.getListener() instanceof MultiBlockCrafts.CraftRecord));
+        Assertions.assertEquals(Material.AIR, world.get().blockAt(0, 65, 256).getType());
+        Assertions.assertEquals(Material.AIR, world.get().blockAt(0, 64, 256).getType());
     }
 
     @Test
@@ -320,9 +398,22 @@ class RecipeCraftMultiBlockTest {
         return run(ticks -> {});
     }
 
+    private Findings runSeeing(Consumer<String> activity) {
+        return run(ticks -> {}, activity);
+    }
+
     private Findings run(IntConsumer afterTicks) {
+        return run(afterTicks, activity -> {});
+    }
+
+    private Findings run(IntConsumer afterTicks, Consumer<String> activity) {
         Findings findings = new Findings(line -> {});
-        CheckContext context = new CheckContext(findings, Stage.MAX, true);
+        CheckContext context = new CheckContext(findings, Stage.MAX, true, what -> {
+            if (what != null) {
+                activity.accept(what);
+            }
+        });
+        running = context;
         new CheckRunner(Collections.singletonList(liveSafe(new RecipeCraftCheck()))).runBlocking(Stage.MAX, context, ticks -> {
             server.getScheduler().performTicks(ticks);
             afterTicks.accept(ticks);

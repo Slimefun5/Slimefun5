@@ -44,6 +44,9 @@ final class CraftSites {
      */
     static final int BUILD_TICKS = 2 * 9 + 1;
 
+    /** How far from a site's centre a drop still belongs to it: further lies nearer the next site, four blocks over. */
+    static final double DROP_REACH = 2;
+
     private static final int Y = 65;
     private static final int MULTIBLOCK_Z = 256;
     private static final int MACHINE_ROW_SPACING = 8;
@@ -158,7 +161,7 @@ final class CraftSites {
 
     /**
      * Stops the site's build if it is still queued, then removes its blocks, their block data, the items dropped
-     * around it and its ownership.
+     * around it, as entities or as the sandbox world's drops, and its ownership.
      *
      * @implNote Block data is deleted at once, as the ticker deletes it, rather than queued for the ticker with
      *           {@link BlockStorage#clearBlockInfo}: a queued delete would leave the data after this returns and
@@ -233,6 +236,7 @@ final class CraftSites {
 
     private void removeItemsAround(Block center) {
         Location middle = center.getLocation().add(0.5, 0.5, 0.5);
+        sandbox.world().removeDropsNear(middle, DROP_REACH);
         for (Entity entity : center.getWorld().getNearbyEntities(middle, ITEM_REACH, ITEM_REACH, ITEM_REACH)) {
             if (entity instanceof Item) {
                 entity.remove();

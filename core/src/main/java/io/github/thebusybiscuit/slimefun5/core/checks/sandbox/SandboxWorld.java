@@ -125,6 +125,11 @@ public final class SandboxWorld {
         return near;
     }
 
+    /** Takes the stacks {@link #dropsNear} would return out of {@link #drops()}. */
+    public void removeDropsNear(@Nonnull Location center, double reach) {
+        drops.removeAll(dropsNear(center, reach));
+    }
+
     /**
      * A player who is online in this world from now on.
      *

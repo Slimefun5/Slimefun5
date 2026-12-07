@@ -27,6 +27,11 @@ final class CraftFindings {
         }
     }
 
+    /** Names the step being run, so whatever it logs or throws can be traced to it. */
+    void describe(@Nonnull String what) {
+        context.describe(RecipeCraftCheck.NAME + " " + what);
+    }
+
     /** Reports, for each group past the limit, how many problems were not reported one by one. */
     void finish() {
         for (Map.Entry<String, Integer> group : problemsPerGroup.entrySet()) {
