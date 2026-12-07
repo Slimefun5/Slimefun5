@@ -251,4 +251,18 @@ class FacadeTest {
         Assertions.assertSame(world.blockAt(1, 2, 3), world.world().getBlockAt(1, 2, 3));
         Assertions.assertTrue(gaps.recorded().isEmpty(), () -> "gaps: " + gaps.recorded());
     }
+
+    @Test
+    void playerFacadeKeepsComponentMessages() {
+        CheckGap gaps = new CheckGap();
+        SandboxWorld world = SandboxWorld.create("sandbox_components", gaps);
+        SandboxPlayer sandboxPlayer = world.join("advancer", "en_us");
+
+        sandboxPlayer.player().spigot().sendMessage(new net.md_5.bungee.api.chat.TextComponent("unlocked"));
+        sandboxPlayer.player().spigot().sendMessage(net.md_5.bungee.api.ChatMessageType.CHAT, new net.md_5.bungee.api.chat.TextComponent("again"));
+
+        Assertions.assertEquals(java.util.Arrays.asList("unlocked", "again"),
+            sandboxPlayer.messages().stream().map(org.bukkit.ChatColor::stripColor).collect(java.util.stream.Collectors.toList()));
+        Assertions.assertTrue(gaps.recorded().isEmpty(), () -> "gaps: " + gaps.recorded());
+    }
 }

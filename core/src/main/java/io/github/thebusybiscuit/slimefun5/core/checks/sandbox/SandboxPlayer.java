@@ -39,6 +39,10 @@ import org.bukkit.metadata.MetadataValue;
 import org.bukkit.permissions.Permission;
 import org.bukkit.plugin.Plugin;
 
+import net.md_5.bungee.api.ChatMessageType;
+import net.md_5.bungee.api.chat.BaseComponent;
+import net.md_5.bungee.api.chat.TextComponent;
+
 /**
  * A player who is online without a client: a name, a client locale, an op flag, a real inventory, a cursor
  * and the window it has open. Messages it is sent are kept in {@link #messages()}.
@@ -59,6 +63,7 @@ public final class SandboxPlayer {
     private final PlayerInventory inventory;
     private final EntityEquipment equipment;
     private final InventoryView craftingView;
+    private final Player.Spigot spigot = new ComponentMessages();
     private InventoryView openView;
     private ItemStack cursor;
     private GameMode gameMode = GameMode.SURVIVAL;
@@ -242,6 +247,41 @@ public final class SandboxPlayer {
         }
     }
 
+    /**
+     * Keeps the component messages a player is sent, as legacy text beside its plain ones.
+     *
+     * @implNote The overloads naming {@code ChatMessageType} carry no {@code @Override} because core compiles
+     *           against an API without them; on the versions that declare them they override all the same.
+     */
+    private final class ComponentMessages extends Player.Spigot {
+
+        @Override
+        public void sendMessage(BaseComponent component) {
+            messages.add(TextComponent.toLegacyText(component));
+        }
+
+        @Override
+        public void sendMessage(BaseComponent... components) {
+            messages.add(TextComponent.toLegacyText(components));
+        }
+
+        public void sendMessage(ChatMessageType position, BaseComponent component) {
+            sendMessage(component);
+        }
+
+        public void sendMessage(ChatMessageType position, BaseComponent... components) {
+            sendMessage(components);
+        }
+
+        public void sendMessage(ChatMessageType position, UUID sender, BaseComponent component) {
+            sendMessage(component);
+        }
+
+        public void sendMessage(ChatMessageType position, UUID sender, BaseComponent... components) {
+            sendMessage(components);
+        }
+    }
+
     final class Backing {
 
         String getName() {
@@ -329,6 +369,10 @@ public final class SandboxPlayer {
 
         void sendRawMessage(String message) {
             messages.add(message);
+        }
+
+        Player.Spigot spigot() {
+            return spigot;
         }
 
         World getWorld() {
