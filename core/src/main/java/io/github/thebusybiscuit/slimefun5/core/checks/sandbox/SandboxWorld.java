@@ -4,6 +4,7 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -46,6 +47,7 @@ public final class SandboxWorld {
     private final Map<BlockPosition, Block> blocks = new ConcurrentHashMap<>();
     private final Map<Long, Chunk> chunks = new ConcurrentHashMap<>();
     private final List<ItemStack> drops = new ArrayList<>();
+    private final Map<ItemStack, Location> dropLocations = new IdentityHashMap<>();
     private final List<Entity> entities = new ArrayList<>();
     private final List<SandboxPlayer> players = new CopyOnWriteArrayList<>();
     private final Map<Object, Object> gameRules = new HashMap<>();
@@ -108,6 +110,19 @@ public final class SandboxWorld {
     @Nonnull
     public List<ItemStack> drops() {
         return drops;
+    }
+
+    /** The stacks in {@link #drops()} that were dropped no more than {@code reach} blocks from {@code center} on any axis. */
+    @Nonnull
+    public List<ItemStack> dropsNear(@Nonnull Location center, double reach) {
+        List<ItemStack> near = new ArrayList<>();
+        for (ItemStack drop : drops) {
+            Location dropped = dropLocations.get(drop);
+            if (dropped != null && Math.abs(dropped.getX() - center.getX()) <= reach && Math.abs(dropped.getY() - center.getY()) <= reach && Math.abs(dropped.getZ() - center.getZ()) <= reach) {
+                near.add(drop);
+            }
+        }
+        return near;
     }
 
     /**
@@ -397,11 +412,11 @@ public final class SandboxWorld {
         }
 
         Item dropItem(Location location, ItemStack item) {
-            return drop(item);
+            return drop(location, item);
         }
 
         Item dropItemNaturally(Location location, ItemStack item) {
-            return drop(item);
+            return drop(location, item);
         }
 
         int getHighestBlockYAt(int x, int z) {
@@ -414,9 +429,11 @@ public final class SandboxWorld {
         }
 
         /** No item entity exists to return; callers that need one show up as their own gap. */
-        private Item drop(ItemStack item) {
+        private Item drop(Location location, ItemStack item) {
             if (item != null && item.getType() != Material.AIR) {
-                drops.add(item.clone());
+                ItemStack dropped = item.clone();
+                drops.add(dropped);
+                dropLocations.put(dropped, location.clone());
             }
             return null;
         }

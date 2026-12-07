@@ -1,6 +1,7 @@
 package io.github.thebusybiscuit.slimefun5.core.checks.sandbox;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -76,7 +77,12 @@ public final class ItemTally {
         return changes;
     }
 
-    private long countOf(ItemStack kind) {
+    /** One stack of each distinct item counted, each of amount 1. */
+    public List<ItemStack> kinds() {
+        return Collections.unmodifiableList(kinds);
+    }
+
+    public long countOf(ItemStack kind) {
         for (int i = 0; i < kinds.size(); i++) {
             if (kinds.get(i).isSimilar(kind)) {
                 return counts.get(i);

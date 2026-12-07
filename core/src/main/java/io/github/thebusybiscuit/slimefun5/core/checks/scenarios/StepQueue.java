@@ -56,6 +56,22 @@ final class StepQueue implements Iterator<CheckStep> {
         });
     }
 
+    /** {@code step}, run again after each wait it asks for until it asks for none, holding back every step after it. */
+    @Nonnull
+    CheckStep repeating(@Nonnull CheckStep step) {
+        return new CheckStep() {
+
+            @Override
+            public int run() throws Exception {
+                int wait = step.run();
+                if (wait > 0) {
+                    pending.addFirst(this);
+                }
+                return wait;
+            }
+        };
+    }
+
     @Override
     public boolean hasNext() {
         return !pending.isEmpty();

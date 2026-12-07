@@ -70,13 +70,15 @@ final class CraftSites {
         private final MultiBlockMachine machine;
         private final Block center;
         private final Block dispenser;
+        private final List<Block> cells;
         private final List<Block> blocks;
         private final List<BukkitTask> placements;
 
-        private CraftSite(MultiBlockMachine machine, Block center, Block dispenser, List<Block> blocks, List<BukkitTask> placements) {
+        private CraftSite(MultiBlockMachine machine, Block center, Block dispenser, List<Block> cells, List<Block> blocks, List<BukkitTask> placements) {
             this.machine = machine;
             this.center = center;
             this.dispenser = dispenser;
+            this.cells = Collections.unmodifiableList(cells);
             this.blocks = Collections.unmodifiableList(blocks);
             this.placements = placements;
         }
@@ -108,6 +110,12 @@ final class CraftSites {
             return dispenser;
         }
 
+        /** Every cell of the structure, whether building placed it or it stood there already. */
+        @Nonnull
+        List<Block> cells() {
+            return cells;
+        }
+
         /** The blocks building this site placed. */
         @Nonnull
         List<Block> blocks() {
@@ -134,7 +142,7 @@ final class CraftSites {
             reportUnbuildable(machine, toldBuilder(builder.messages().subList(messagesBefore, builder.messages().size())));
             return null;
         }
-        CraftSite site = new CraftSite(machine, center, dispenserOf(layout, cells), placed, placements);
+        CraftSite site = new CraftSite(machine, center, dispenserOf(layout, cells), structureCells(layout, cells), placed, placements);
         standing.add(site);
         return site;
     }
@@ -230,6 +238,16 @@ final class CraftSites {
                 entity.remove();
             }
         }
+    }
+
+    private static List<Block> structureCells(Material[] layout, Block[] cells) {
+        List<Block> structure = new ArrayList<>();
+        for (int index = 0; index < layout.length; index++) {
+            if (layout[index] != null) {
+                structure.add(cells[index]);
+            }
+        }
+        return structure;
     }
 
     /** The cells of {@code layout} that are empty now, which are the ones building it places. */
