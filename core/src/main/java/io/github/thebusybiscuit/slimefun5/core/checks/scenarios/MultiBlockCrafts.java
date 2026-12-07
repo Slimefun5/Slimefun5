@@ -272,7 +272,7 @@ final class MultiBlockCrafts {
 
         private int awaitOutputs() {
             findings.describe(machine.getId() + ": awaiting outputs");
-            if (waited < CRAFT_TICKS && !everySiteShowsAnOutput()) {
+            if (waited < CRAFT_TICKS && !everySiteMadeItsOutput()) {
                 waited += POLL_TICKS;
                 return POLL_TICKS;
             }
@@ -284,9 +284,15 @@ final class MultiBlockCrafts {
             return 0;
         }
 
-        private boolean everySiteShowsAnOutput() {
+        /**
+         * Whether every site added the output the judge accepts.
+         *
+         * @implNote Not merely anything added: a machine that consumes at the click and delivers later, as the Magic
+         *           Workbench and the Armor Forge do, leaves the empty bucket of a bucket input at once.
+         */
+        private boolean everySiteMadeItsOutput() {
             for (Craft craft : crafts) {
-                if (craft.produced().isEmpty()) {
+                if (!madeExpectedOutput(craft.pair, craft.produced())) {
                     return false;
                 }
             }

@@ -210,6 +210,28 @@ class RecipeCraftMultiBlockTest {
     }
 
     @Test
+    void anOutputDeliveredAfterAnEmptyBucketIsAwaited() {
+        TestMachine machine = machine("LATE_BUCKET_TABLE", (self, player, clicked) -> {
+            Inventory dispenser = dispenserUnder(clicked);
+            ItemStack[] input = self.getRecipes().get(0);
+            ItemStack output = self.getRecipes().get(1)[0].clone();
+            for (ItemStack stack : input) {
+                if (stack != null) {
+                    dispenser.removeItem(stack.clone());
+                }
+            }
+            dispenser.addItem(new ItemStack(Material.BUCKET));
+            Bukkit.getScheduler().runTaskLater(Slimefun.instance(), () -> dispenser.addItem(output), 60);
+        });
+        loadedItem("LATE_WETTED", machineType("late_bucket_table", machine), recipe(new ItemStack(Material.WATER_BUCKET), new ItemStack(Material.IRON_INGOT)));
+
+        Findings findings = run();
+
+        Assertions.assertEquals(0, findings.count(), () -> findings.lines().toString());
+        Assertions.assertTrue(summary().startsWith("Recipes crafted through their real type: 1 crafted,"), summary());
+    }
+
+    @Test
     void anItemAddedBesideTheOutputIsNotJudged() {
         TestMachine machine = machine("CHUNK_TABLE", (self, player, clicked) -> {
             craftFirstMatch(self, player, clicked);
