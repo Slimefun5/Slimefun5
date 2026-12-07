@@ -83,6 +83,11 @@ final class VanillaRecipes {
         return planned;
     }
 
+    /**
+     * @implNote On legacy versions {@code RecipeType(MinecraftRecipe)} turns a missing blasting, smoking, campfire or
+     *           stonecutting constant into {@code minecraft:crafting}, so such an item is checked as a crafting
+     *           recipe. Only SensibleToolbox uses {@code MinecraftRecipe} today, with shaped, shapeless and furnace.
+     */
     private void check(RecipeType type, List<SlimefunItem> items) {
         String typeKey = type.getKey().toString();
         findings.describe(typeKey + ": matching the server's recipes");
@@ -204,14 +209,14 @@ final class VanillaRecipes {
 
     /**
      * Whether {@code declared} fits a recipe slot holding {@code ingredient}: the same material and, below 1.13, the
-     * same durability, unless the recipe's is the wildcard.
+     * same durability, unless either side is the wildcard.
      */
     @SuppressWarnings("deprecation")
     static boolean isSameIngredient(@Nonnull ItemStack declared, @Nonnull ItemStack ingredient, boolean legacy) {
         if (declared.getType() != ingredient.getType()) {
             return false;
         }
-        return !legacy || isWildcard(ingredient) || declared.getDurability() == ingredient.getDurability();
+        return !legacy || isWildcard(declared) || isWildcard(ingredient) || declared.getDurability() == ingredient.getDurability();
     }
 
     /** 1.8's recipes mark "any durability" with 32767, some later legacy versions with -1. */

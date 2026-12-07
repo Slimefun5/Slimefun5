@@ -157,6 +157,7 @@ class RecipeCraftVanillaTest {
 
         Assertions.assertTrue(VanillaRecipes.isSameIngredient(wornSword, swordOf(32767), true));
         Assertions.assertTrue(VanillaRecipes.isSameIngredient(wornSword, swordOf(-1), true));
+        Assertions.assertTrue(VanillaRecipes.isSameIngredient(swordOf(32767), wornSword, true));
         Assertions.assertTrue(VanillaRecipes.isSameIngredient(wornSword, swordOf(1), true));
         Assertions.assertFalse(VanillaRecipes.isSameIngredient(wornSword, swordOf(2), true));
         Assertions.assertTrue(VanillaRecipes.isSameIngredient(wornSword, swordOf(2), false));
