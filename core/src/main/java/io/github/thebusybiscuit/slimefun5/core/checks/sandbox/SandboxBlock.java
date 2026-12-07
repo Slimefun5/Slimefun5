@@ -13,6 +13,7 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.material.MaterialData;
 import org.bukkit.metadata.MetadataValue;
 import org.bukkit.plugin.Plugin;
 
@@ -172,7 +173,7 @@ final class SandboxBlock {
         BlockState getState() {
             Class<? extends BlockState> container = ContainerStates.stateType(type);
             Class<? extends BlockState> api = container == null ? BlockState.class : container;
-            StateBacking backing = new StateBacking(type);
+            StateBacking backing = new StateBacking(type, data);
             BlockState state = ProxyFacade.create(api, backing, world.gaps());
             backing.state = state;
             return state;
@@ -235,10 +236,12 @@ final class SandboxBlock {
     final class StateBacking {
 
         private final Material snapshotType;
+        private final byte snapshotData;
         private BlockState state;
 
-        StateBacking(Material snapshotType) {
+        StateBacking(Material snapshotType, byte snapshotData) {
             this.snapshotType = snapshotType;
+            this.snapshotData = snapshotData;
         }
 
         Block getBlock() {
@@ -271,6 +274,20 @@ final class SandboxBlock {
 
         Object getBlockData() {
             return blockData();
+        }
+
+        /**
+         * Below 1.13 this is the block's material data, such as a dispenser's facing.
+         *
+         * @implNote From 1.13 a modern material refuses {@code getNewData}, so the data only wraps the type.
+         */
+        @SuppressWarnings("deprecation")
+        MaterialData getData() {
+            try {
+                return snapshotType.getNewData(snapshotData);
+            } catch (IllegalArgumentException modernMaterial) {
+                return new MaterialData(snapshotType, snapshotData);
+            }
         }
 
         boolean isPlaced() {

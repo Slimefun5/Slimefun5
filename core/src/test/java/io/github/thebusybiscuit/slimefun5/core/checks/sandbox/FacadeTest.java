@@ -253,6 +253,19 @@ class FacadeTest {
     }
 
     @Test
+    void blockStateAnswersItsMaterialData() {
+        CheckGap gaps = new CheckGap();
+        SandboxWorld world = SandboxWorld.create("sandbox_material_data", gaps);
+        org.bukkit.block.Block dispenser = world.blockAt(4, 5, 6);
+        dispenser.setType(org.bukkit.Material.DISPENSER);
+
+        org.bukkit.material.MaterialData data = dispenser.getState().getData();
+
+        Assertions.assertEquals(org.bukkit.Material.DISPENSER, data.getItemType());
+        Assertions.assertTrue(gaps.recorded().isEmpty(), () -> "gaps: " + gaps.recorded());
+    }
+
+    @Test
     void playerFacadeKeepsComponentMessages() {
         CheckGap gaps = new CheckGap();
         SandboxWorld world = SandboxWorld.create("sandbox_components", gaps);
