@@ -37,7 +37,8 @@ import me.mrCookieSlime.Slimefun.Objects.SlimefunItem.abstractItems.MachineRecip
  * items no route crafts: a type nothing crafts that is not marked obtained in the world, a type crafted in a menu
  * with no crafting contract, a type naming a missing or disabled machine, and an {@link AContainer} type whose item
  * is not among its machine's recipes. Every multiblock recipe is crafted through a right-click
- * ({@link MultiBlockCrafts}) and every Ancient Altar recipe through its ritual ({@link AltarRituals}).
+ * ({@link MultiBlockCrafts}), every Ancient Altar recipe through its ritual ({@link AltarRituals}) and every
+ * {@code minecraft:} type against the server's own recipes ({@link VanillaRecipes}).
  *
  * @implNote Harness only, like {@code machine-clock}, which runs the {@link AContainer} recipes this check proves
  *           the types lead to.
@@ -74,6 +75,7 @@ public final class RecipeCraftCheck implements Check {
         StepQueue steps = new StepQueue();
         MultiBlockCrafts multiBlocks = new MultiBlockCrafts(context.sandbox(), findings, steps);
         AltarRituals altars = new AltarRituals(context.sandbox(), findings, steps);
+        VanillaRecipes vanilla = new VanillaRecipes(context.sandbox(), findings);
         steps.then(() -> {
             routes.putAll(route(Slimefun.getRegistry().getEnabledSlimefunItems()));
             reportTypes(routes, findings);
@@ -91,9 +93,10 @@ public final class RecipeCraftCheck implements Check {
         });
         steps.thenPlanned(() -> multiBlocks.plan(typesOf(routes, RecipeTypeRoute.MULTIBLOCK)));
         steps.thenPlanned(() -> altars.plan(typesOf(routes, RecipeTypeRoute.ALTAR)));
+        steps.thenPlanned(() -> vanilla.plan(typesOf(routes, RecipeTypeRoute.VANILLA)));
         steps.then(() -> {
             findings.finish();
-            Slimefun.logger().info(summary(routes, crafted.get() + multiBlocks.crafted() + altars.crafted(), findings.problems(), multiBlocks.notCrafted()));
+            Slimefun.logger().info(summary(routes, crafted.get() + multiBlocks.crafted() + altars.crafted() + vanilla.crafted(), findings.problems(), multiBlocks.notCrafted()));
             return 0;
         });
         return steps;
@@ -210,7 +213,7 @@ public final class RecipeCraftCheck implements Check {
         return present.toArray(new ItemStack[0]);
     }
 
-    private static String subject(SlimefunItem item, RecipeType type) {
+    static String subject(SlimefunItem item, RecipeType type) {
         return item.getId() + " via " + type.getKey();
     }
 
