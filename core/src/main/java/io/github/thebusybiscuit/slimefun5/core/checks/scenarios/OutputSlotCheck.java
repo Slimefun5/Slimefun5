@@ -185,7 +185,7 @@ public final class OutputSlotCheck implements Check {
 
         private void reset(Player player, Attempt attempt) {
             player.closeInventory();
-            sandbox.world().drops().clear();
+            sandbox.world().clearDrops();
             PlayerInventory inventory = player.getInventory();
             inventory.clear();
             clearStorage();

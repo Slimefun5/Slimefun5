@@ -5,12 +5,14 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 import javax.annotation.Nonnull;
@@ -46,8 +48,7 @@ public final class SandboxWorld {
     private final World world;
     private final Map<BlockPosition, Block> blocks = new ConcurrentHashMap<>();
     private final Map<Long, Chunk> chunks = new ConcurrentHashMap<>();
-    private final List<ItemStack> drops = new ArrayList<>();
-    private final Map<ItemStack, Location> dropLocations = new IdentityHashMap<>();
+    private final List<Drop> drops = new ArrayList<>();
     private final List<Entity> entities = new ArrayList<>();
     private final Map<Entity, Entity> vehicles = new IdentityHashMap<>();
     private final List<SandboxPlayer> players = new CopyOnWriteArrayList<>();
@@ -107,28 +108,64 @@ public final class SandboxWorld {
         return blocks.computeIfAbsent(new BlockPosition(x, y, z), position -> SandboxBlock.create(this, x, y, z));
     }
 
-    /** Every stack dropped into this world, in order. */
+    /** One stack dropped into this world: where it fell and the item entity lying there. */
+    private static final class Drop {
+
+        private final ItemStack stack;
+        private final Location location;
+        private final Entity entity;
+
+        Drop(ItemStack stack, Location location, Entity entity) {
+            this.stack = stack;
+            this.location = location;
+            this.entity = entity;
+        }
+
+        boolean isNear(Location center, double reach) {
+            return Math.abs(location.getX() - center.getX()) <= reach && Math.abs(location.getY() - center.getY()) <= reach && Math.abs(location.getZ() - center.getZ()) <= reach;
+        }
+    }
+
+    /** Every stack dropped into this world and not cleared since, in order. */
     @Nonnull
     public List<ItemStack> drops() {
-        return drops;
+        List<ItemStack> stacks = new ArrayList<>();
+        for (Drop drop : drops) {
+            stacks.add(drop.stack);
+        }
+        return stacks;
     }
 
     /** The stacks in {@link #drops()} that were dropped no more than {@code reach} blocks from {@code center} on any axis. */
     @Nonnull
     public List<ItemStack> dropsNear(@Nonnull Location center, double reach) {
         List<ItemStack> near = new ArrayList<>();
-        for (ItemStack drop : drops) {
-            Location dropped = dropLocations.get(drop);
-            if (dropped != null && Math.abs(dropped.getX() - center.getX()) <= reach && Math.abs(dropped.getY() - center.getY()) <= reach && Math.abs(dropped.getZ() - center.getZ()) <= reach) {
-                near.add(drop);
+        for (Drop drop : drops) {
+            if (drop.isNear(center, reach)) {
+                near.add(drop.stack);
             }
         }
         return near;
     }
 
-    /** Takes the stacks {@link #dropsNear} would return out of {@link #drops()}. */
+    /** Takes the stacks {@link #dropsNear} would return out of {@link #drops()}, and their item entities out of the world. */
     public void removeDropsNear(@Nonnull Location center, double reach) {
-        drops.removeAll(dropsNear(center, reach));
+        removeDrops(drop -> drop.isNear(center, reach));
+    }
+
+    /** Takes every stack out of {@link #drops()}, and their item entities out of the world. */
+    public void clearDrops() {
+        removeDrops(drop -> true);
+    }
+
+    private void removeDrops(Predicate<Drop> which) {
+        for (Iterator<Drop> iterator = drops.iterator(); iterator.hasNext();) {
+            Drop drop = iterator.next();
+            if (which.test(drop)) {
+                drop.entity.remove();
+                iterator.remove();
+            }
+        }
     }
 
     /**
@@ -448,7 +485,7 @@ public final class SandboxWorld {
 
         /** The 1.11+ overload that lets the caller set the entity up before it is added, as a real world does. */
         @SuppressWarnings({ "unchecked", "rawtypes" })
-        Entity spawn(Location location, Class<?> entityClass, java.util.function.Consumer setup) {
+        Entity spawn(Location location, Class<?> entityClass, Consumer setup) {
             Entity entity = spawn(location, entityClass);
             setup.accept(entity);
             return entity;
@@ -485,10 +522,9 @@ public final class SandboxWorld {
                 return null;
             }
             ItemStack dropped = item.clone();
-            drops.add(dropped);
-            dropLocations.put(dropped, location.clone());
             Item entity = (Item) spawnEntity(location, itemEntityType());
             entity.setItemStack(dropped.clone());
+            drops.add(new Drop(dropped, location.clone(), entity));
             return entity;
         }
 

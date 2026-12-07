@@ -181,7 +181,7 @@ public final class MenuClickCheck implements Check {
 
         private void reset(Player player, boolean storageFull) {
             player.closeInventory();
-            sandbox.world().drops().clear();
+            sandbox.world().clearDrops();
             PlayerInventory inventory = player.getInventory();
             inventory.clear();
             inventory.setItem(HOTBAR_BUTTON, new ItemStack(Material.COBBLESTONE, 8));

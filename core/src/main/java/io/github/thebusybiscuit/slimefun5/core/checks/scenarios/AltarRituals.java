@@ -16,6 +16,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
@@ -43,6 +44,8 @@ final class AltarRituals {
     static final double ALTAR_REACH = 4;
     private static final int RITUAL_STEPS = 36;
     private static final int MARGIN_TICKS = 20;
+    private static final int HOTBAR_SIZE = 9;
+    private static final int STORAGE_SIZE = 36;
 
     private final Sandbox sandbox;
     private final CraftFindings findings;
@@ -231,8 +234,28 @@ final class AltarRituals {
             player.rightClick(altarBlock, BlockFace.UP);
         }
 
+        /**
+         * Puts {@code item} in the main hand, moving whatever the hand still holds into the inventory first, so a
+         * pedestal or altar that left the player's stack is tallied as leaving it.
+         */
         private void hold(@Nullable ItemStack item) {
-            HandCompat.setMainHand(player.player().getInventory(), isPresent(item) ? item.clone() : null);
+            PlayerInventory inventory = player.player().getInventory();
+            ItemStack left = HandCompat.getMainHand(inventory);
+            if (isPresent(left)) {
+                stash(inventory, left.clone());
+            }
+            HandCompat.setMainHand(inventory, isPresent(item) ? item.clone() : null);
+        }
+
+        /** Puts {@code item} in the first empty slot above the hotbar, which the hand never holds. */
+        private void stash(PlayerInventory inventory, ItemStack item) {
+            for (int slot = HOTBAR_SIZE; slot < STORAGE_SIZE; slot++) {
+                if (!isPresent(inventory.getItem(slot))) {
+                    inventory.setItem(slot, item);
+                    return;
+                }
+            }
+            throw new IllegalStateException(player.player().getName() + "'s inventory has no room for " + item);
         }
 
         /**

@@ -8,6 +8,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.logging.Handler;
 import java.util.logging.LogRecord;
+import java.util.stream.Collectors;
 
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -128,7 +129,7 @@ class RecipeCraftAltarTest {
     }
 
     @Test
-    void aRitualThatLeavesAnInputIsReported() {
+    void aRitualThatKeepsItsInputsReportsThemLeft() {
         ritualItem("CREATIVE_OUTPUT", Material.NETHER_STAR);
 
         Findings findings = runSeeing(activity -> {
@@ -137,7 +138,13 @@ class RecipeCraftAltarTest {
             }
         });
 
-        Assertions.assertEquals(Collections.singletonList("[check:recipe-craft] CREATIVE_OUTPUT via slimefun:ancient_altar: left 1 NETHER_STAR of its inputs"), findings.lines());
+        List<String> expected = new ArrayList<>();
+        for (Material input : new Material[] {Material.IRON_INGOT, Material.GOLD_INGOT, Material.COAL, Material.EMERALD, Material.FEATHER}) {
+            expected.add("[check:recipe-craft] CREATIVE_OUTPUT via slimefun:ancient_altar: left 1 " + input + " of its inputs");
+        }
+        expected.add("[check:recipe-craft] ANCIENT_ALTAR: 4 more recipe(s) with problems like the ones above");
+        Assertions.assertEquals(expected, findings.lines());
+        Assertions.assertTrue(summary().contains(" 9 problem(s);"), summary());
     }
 
     @Test
@@ -171,7 +178,7 @@ class RecipeCraftAltarTest {
             Assertions.assertFalse(BlockStorage.hasBlockInfo(cell), cell::toString);
         }
         Location middle = altar.getLocation().add(0.5, 0.5, 0.5);
-        Assertions.assertEquals(Collections.emptyList(), new ArrayList<>(world.get().world().getNearbyEntities(middle, 4, 4, 4)).stream().filter(entity -> !(entity instanceof Player)).collect(java.util.stream.Collectors.toList()));
+        Assertions.assertEquals(Collections.emptyList(), new ArrayList<>(world.get().world().getNearbyEntities(middle, 4, 4, 4)).stream().filter(entity -> !(entity instanceof Player)).collect(Collectors.toList()));
         Assertions.assertEquals(Collections.emptyList(), world.get().dropsNear(middle, 4));
     }
 
