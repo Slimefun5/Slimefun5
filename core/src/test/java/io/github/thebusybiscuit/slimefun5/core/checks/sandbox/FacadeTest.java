@@ -266,6 +266,23 @@ class FacadeTest {
     }
 
     @Test
+    void furnaceStateAnswersItsFurnaceInventory() {
+        CheckGap gaps = new CheckGap();
+        SandboxWorld world = SandboxWorld.create("sandbox_furnace", gaps);
+        org.bukkit.block.Block block = world.blockAt(7, 8, 9);
+        block.setType(org.bukkit.Material.FURNACE);
+
+        org.bukkit.inventory.FurnaceInventory inventory = ((org.bukkit.block.Furnace) block.getState()).getInventory();
+        inventory.setResult(new org.bukkit.inventory.ItemStack(org.bukkit.Material.BREAD, 2));
+
+        Assertions.assertEquals(2, inventory.getResult().getAmount());
+        Assertions.assertNull(inventory.getSmelting());
+        Assertions.assertEquals(org.bukkit.Material.BREAD, ((org.bukkit.block.Furnace) block.getState()).getInventory().getItem(2).getType());
+        Assertions.assertTrue(inventory.getHolder() instanceof org.bukkit.block.Furnace);
+        Assertions.assertTrue(gaps.recorded().isEmpty(), () -> "gaps: " + gaps.recorded());
+    }
+
+    @Test
     void playerFacadeKeepsComponentMessages() {
         CheckGap gaps = new CheckGap();
         SandboxWorld world = SandboxWorld.create("sandbox_components", gaps);

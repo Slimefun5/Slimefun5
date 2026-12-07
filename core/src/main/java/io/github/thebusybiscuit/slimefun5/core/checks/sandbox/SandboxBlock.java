@@ -308,7 +308,8 @@ final class SandboxBlock {
 
         Inventory getInventory() {
             if (containerInventory == null) {
-                containerInventory = Bukkit.createInventory((InventoryHolder) state, ContainerStates.inventoryType(snapshotType));
+                Inventory slots = Bukkit.createInventory((InventoryHolder) state, ContainerStates.inventoryType(snapshotType));
+                containerInventory = ContainerInventories.typed(slots, world.gaps());
             }
             return containerInventory;
         }
