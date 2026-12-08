@@ -139,7 +139,7 @@ public class GrindStone extends MultiBlockMachine {
 
                         if (outputInv != null) {
                             ItemStack removing = current.clone();
-                            removing.setAmount(1);
+                            removing.setAmount(convert.getAmount());
                             inv.removeItem(removing);
                             outputInv.addItem(event.getOutput());
                             SoundEffect.GRIND_STONE_INTERACT_SOUND.playAt(b);
