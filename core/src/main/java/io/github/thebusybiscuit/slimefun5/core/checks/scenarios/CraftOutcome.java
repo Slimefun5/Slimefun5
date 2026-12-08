@@ -42,10 +42,16 @@ final class CraftOutcome {
         return produced;
     }
 
-    /** Whether {@code output} was added in its declared amount, whatever else was added beside it. */
+    /**
+     * Whether {@code output} was added in its declared amount, whatever else was added beside it.
+     *
+     * @implNote A {@link io.github.thebusybiscuit.slimefun5.core.attributes.DistinctiveItem} such as a backpack is
+     *           given its own identity when crafted, so it never stacks with the item it is declared as and is
+     *           compared without that distinction.
+     */
     boolean hasMade(@Nonnull ItemStack output) {
         for (Map.Entry<ItemStack, Long> made : produced().entrySet()) {
-            if (made.getValue() == output.getAmount() && SlimefunUtils.isItemSimilar(made.getKey(), output, true, false)) {
+            if (made.getValue() == output.getAmount() && SlimefunUtils.isItemSimilar(made.getKey(), output, true, false, false)) {
                 return true;
             }
         }

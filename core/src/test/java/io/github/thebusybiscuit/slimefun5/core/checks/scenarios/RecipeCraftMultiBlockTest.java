@@ -21,6 +21,7 @@ import org.bukkit.block.Dispenser;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,6 +34,7 @@ import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
 import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
+import io.github.thebusybiscuit.slimefun5.core.attributes.DistinctiveItem;
 import io.github.thebusybiscuit.slimefun5.core.checks.Check;
 import io.github.thebusybiscuit.slimefun5.core.checks.CheckContext;
 import io.github.thebusybiscuit.slimefun5.core.checks.CheckRunner;
@@ -95,6 +97,19 @@ class RecipeCraftMultiBlockTest {
         }
     }
 
+    /** An item no two of which stack unless their metas are equal. */
+    private class IdentifiedItem extends SlimefunItem implements DistinctiveItem {
+
+        IdentifiedItem(String id, RecipeType type, ItemStack[] recipe) {
+            super(itemGroup, new SlimefunItemStack(id, Material.PAPER), type, recipe);
+        }
+
+        @Override
+        public boolean canStack(ItemMeta first, ItemMeta second) {
+            return first.equals(second);
+        }
+    }
+
     @BeforeEach
     void setUp() {
         server = MockBukkit.mock();
@@ -137,6 +152,34 @@ class RecipeCraftMultiBlockTest {
         Findings findings = run();
 
         Assertions.assertEquals(Collections.singletonList("[check:recipe-craft] WANTED_OUTPUT via slimefun:dirt_table: crafted 1 DIRT instead of 1 WANTED_OUTPUT"), findings.lines());
+    }
+
+    /** As a backpack is given its own identity when crafted, so it no longer stacks with the item it is declared as. */
+    @Test
+    void anOutputGivenItsOwnIdentityOnCraftPasses() {
+        TestMachine machine = machine("BAG_TABLE", (self, player, clicked) -> {
+            Inventory dispenser = dispenserUnder(clicked);
+            ItemStack[] input = self.getRecipes().get(0);
+            ItemStack output = self.getRecipes().get(1)[0].clone();
+            ItemMeta meta = output.getItemMeta();
+            meta.setDisplayName("Bag #1");
+            output.setItemMeta(meta);
+            Bukkit.getPluginManager().callEvent(new MultiBlockCraftEvent(player, self, input, output));
+            for (ItemStack stack : input) {
+                if (stack != null) {
+                    dispenser.removeItem(stack.clone());
+                }
+            }
+            dispenser.addItem(output);
+        });
+        SlimefunItem bag = new IdentifiedItem("NUMBERED_BAG", machineType("bag_table", machine), ironAndGold());
+        bag.register(Slimefun.instance());
+        bag.load();
+
+        Findings findings = run();
+
+        Assertions.assertEquals(0, findings.count(), () -> findings.lines().toString());
+        Assertions.assertTrue(summary().startsWith("Recipes crafted through their real type: 1 crafted, 0 problem(s);"), summary());
     }
 
     @Test
