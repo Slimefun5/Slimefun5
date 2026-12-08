@@ -54,7 +54,7 @@ abstract class AbstractSmeltery extends MultiBlockMachine {
 
                     Bukkit.getPluginManager().callEvent(event);
                     if (!event.isCancelled() && SlimefunUtils.canPlayerUseItem(p, output, true)) {
-                        Inventory outputInv = findOutputInventory(output, possibleDispenser, inv);
+                        Inventory outputInv = findOutputInventory(output, possibleDispenser, inv, afterTaking(inv, inputs.get(i)));
 
                         if (outputInv != null) {
                             craft(p, b, inv, inputs.get(i), event.getOutput(), outputInv);
@@ -87,12 +87,29 @@ abstract class AbstractSmeltery extends MultiBlockMachine {
         return true;
     }
 
-    protected void craft(Player p, Block b, Inventory inv, ItemStack[] recipe, ItemStack output, Inventory outputInv) {
+    /** A copy of {@code inv} with the inputs of {@code recipe} taken, so the output may use the room they leave. */
+    private static Inventory afterTaking(Inventory inv, ItemStack[] recipe) {
+        Inventory copy = Bukkit.createInventory(null, inv.getSize());
+
+        for (int slot = 0; slot < inv.getSize(); slot++) {
+            ItemStack stack = inv.getItem(slot);
+            copy.setItem(slot, stack == null ? null : stack.clone());
+        }
+
+        takeInputs(copy, recipe);
+        return copy;
+    }
+
+    private static void takeInputs(Inventory inv, ItemStack[] recipe) {
         for (ItemStack removing : recipe) {
             if (removing != null) {
                 InventoryCompat.removeItem(inv, removing.getAmount(), true, stack -> SlimefunUtils.isItemSimilar(stack, removing, true));
             }
         }
+    }
+
+    protected void craft(Player p, Block b, Inventory inv, ItemStack[] recipe, ItemStack output, Inventory outputInv) {
+        takeInputs(inv, recipe);
 
         outputInv.addItem(output);
         SoundEffect.SMELTERY_CRAFT_SOUND.playAt(b);
