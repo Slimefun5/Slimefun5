@@ -1,5 +1,8 @@
 package io.github.thebusybiscuit.slimefun5.utils.compatibility;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
 
 import javax.annotation.Nonnull;
@@ -93,6 +96,28 @@ public final class InventoryCompat {
         } else {
             HandCompat.setMainHand(inventory, result);
         }
+    }
+
+    /**
+     * Adds {@code item} in stacks no larger than the item stacks to.
+     *
+     * @implNote 1.20.5 and 1.20.6 put a whole stack into one empty slot and then cut it to the item's own stack size,
+     *           so four potions added at once arrive as one.
+     *
+     * @return what found no slot
+     */
+    @Nonnull
+    public static Map<Integer, ItemStack> addItem(@Nonnull Inventory inventory, @Nonnull ItemStack item) {
+        int stackSize = Math.max(1, item.getMaxStackSize());
+        List<ItemStack> stacks = new ArrayList<>();
+
+        for (int left = item.getAmount(); left > 0; left -= stackSize) {
+            ItemStack stack = item.clone();
+            stack.setAmount(Math.min(left, stackSize));
+            stacks.add(stack);
+        }
+
+        return inventory.addItem(stacks.toArray(new ItemStack[0]));
     }
 
     /** Whether a stack was fully consumed (empty type or non-positive amount) and should clear its slot. */

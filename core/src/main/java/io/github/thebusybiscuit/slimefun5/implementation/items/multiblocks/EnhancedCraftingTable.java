@@ -84,7 +84,9 @@ public class EnhancedCraftingTable extends AbstractCraftingTable {
             if (io.github.thebusybiscuit.slimefun5.core.guide.options.SlimefunGuideSettings.hasManualCraftSound(p)) {
                 SoundEffect.ENHANCED_CRAFTING_TABLE_CRAFT_SOUND.playAt(b);
             }
-            outputInv.addItem(output);
+            for (ItemStack rest : InventoryCompat.addItem(outputInv, output).values()) {
+                ejectOutput(dispenser, rest);
+            }
 
         } else {
             // Output has nowhere to go (dispenser full): craft anyway and eject it out of the dispenser,

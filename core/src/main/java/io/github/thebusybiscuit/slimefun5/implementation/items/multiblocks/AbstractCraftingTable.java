@@ -278,7 +278,9 @@ public abstract class AbstractCraftingTable extends MultiBlockMachine {
         Optional<Inventory> chest = OutputChest.findOutputChestFor(dispenser, output);
 
         if (chest.isPresent()) {
-            chest.get().addItem(output);
+            for (ItemStack rest : InventoryCompat.addItem(chest.get(), output).values()) {
+                ejectOutput(dispenser, rest);
+            }
         } else {
             ejectOutput(dispenser, output);
         }

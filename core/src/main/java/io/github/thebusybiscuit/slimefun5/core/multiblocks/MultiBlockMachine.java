@@ -277,15 +277,8 @@ public abstract class MultiBlockMachine extends SlimefunItem implements NotPlace
     protected void handleCraftedItem(ItemStack outputItem, Block block, Inventory blockInv) {
         Inventory outputInv = findOutputInventory(outputItem, block, blockInv);
 
-        if (outputInv != null) {
-            outputInv.addItem(outputItem);
-        } else {
-            ItemStack rest = blockInv.addItem(outputItem).get(0);
-
-            // fallback: drop item
-            if (rest != null) {
-                SlimefunUtils.spawnItem(block.getLocation(), rest, ItemSpawnReason.MULTIBLOCK_MACHINE_OVERFLOW, true);
-            }
+        for (ItemStack rest : InventoryCompat.addItem(outputInv != null ? outputInv : blockInv, outputItem).values()) {
+            SlimefunUtils.spawnItem(block.getLocation(), rest, ItemSpawnReason.MULTIBLOCK_MACHINE_OVERFLOW, true);
         }
     }
 
