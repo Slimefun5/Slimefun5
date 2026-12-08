@@ -83,7 +83,7 @@ public class OreWasher extends MultiBlockMachine {
         recipes.add(SlimefunItems.SIFTED_ORE.item());
         recipes.add(SlimefunItems.GOLD_DUST.item());
 
-        recipes.add(new ItemStack(Material.SAND));
+        recipes.add(new ItemStack(Material.SAND, 2));
         recipes.add(SlimefunItems.SALT.item());
     }
 

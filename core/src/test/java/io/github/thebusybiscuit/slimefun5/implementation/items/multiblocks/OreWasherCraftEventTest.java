@@ -24,6 +24,7 @@ import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.implementation.SlimefunItems;
 import io.github.thebusybiscuit.slimefun5.libraries.keys.NamespacedKey;
+import io.github.thebusybiscuit.slimefun5.utils.SlimefunUtils;
 
 class OreWasherCraftEventTest {
 
@@ -75,6 +76,24 @@ class OreWasherCraftEventTest {
 
         Assertions.assertEquals(1, raised.size());
         Assertions.assertTrue(dispenser.containsAtLeast(new ItemStack(Material.SAND), 2));
+    }
+
+    @Test
+    void theListedSaltRecipeIsWhatTheWasherWashes() {
+        washer.load();
+        ItemStack[] saltInput = null;
+        for (int index = 0; index + 1 < washer.getRecipes().size(); index += 2) {
+            if (SlimefunUtils.isItemSimilar(washer.getRecipes().get(index + 1)[0], SlimefunItems.SALT.item(), true)) {
+                saltInput = washer.getRecipes().get(index);
+            }
+        }
+        Assertions.assertNotNull(saltInput);
+        dispenser.addItem(saltInput[0].clone());
+
+        washer.onInteract(player, fence);
+
+        Assertions.assertEquals(1, raised.size());
+        Assertions.assertTrue(SlimefunUtils.isItemSimilar(raised.get(0).getOutput(), SlimefunItems.SALT.item(), true));
     }
 
     @Test
