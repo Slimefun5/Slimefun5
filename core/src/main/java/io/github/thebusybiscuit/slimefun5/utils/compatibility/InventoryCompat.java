@@ -1,5 +1,7 @@
 package io.github.thebusybiscuit.slimefun5.utils.compatibility;
 
+import java.util.function.Predicate;
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -44,6 +46,26 @@ public final class InventoryCompat {
         ItemStack clone = item.clone();
         ItemUtils.consumeItem(clone, amount, replaceConsumables);
         inventory.setItem(slot, isEmptied(clone) ? null : clone);
+    }
+
+    /**
+     * Consumes {@code amount} of the stacks {@code predicate} accepts, slot by slot through
+     * {@link #consumeSlot(Inventory, int, int, boolean)}, in place of dough's {@code InvUtils#removeItem}, which
+     * empties live mirrors with {@code setAmount(0)} and so takes nothing on 1.8 to 1.10.
+     *
+     * @return whether the whole amount was taken; with too few items, what there was is taken anyway
+     */
+    public static boolean removeItem(@Nonnull Inventory inventory, int amount, boolean replaceConsumables, @Nonnull Predicate<ItemStack> predicate) {
+        int removed = 0;
+        for (int slot = 0; slot < inventory.getSize() && removed < amount; slot++) {
+            ItemStack item = inventory.getItem(slot);
+            if (item != null && item.getAmount() > 0 && predicate.test(item)) {
+                int taken = Math.min(item.getAmount(), amount - removed);
+                consumeSlot(inventory, slot, taken, replaceConsumables);
+                removed += taken;
+            }
+        }
+        return removed >= amount;
     }
 
     /**
