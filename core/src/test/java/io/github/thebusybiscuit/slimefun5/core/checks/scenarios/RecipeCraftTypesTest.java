@@ -270,6 +270,18 @@ class RecipeCraftTypesTest {
     }
 
     @Test
+    void anOutputBesideWhichTheMachineGivesItsEmptyContainerIsAmongItsRecipes() {
+        AContainer machine = (AContainer) container("OBSIDIAN_MAKER");
+        machine.registerRecipe(1, new ItemStack[] {new ItemStack(Material.LAVA_BUCKET)}, new ItemStack[] {new ItemStack(Material.OBSIDIAN), new ItemStack(Material.BUCKET)});
+        item("POURED", machineType("pouring_type", machine), new ItemStack[] {new ItemStack(Material.LAVA_BUCKET), null, null, null, null, null, null, null, null}, new ItemStack(Material.OBSIDIAN));
+
+        Findings findings = run();
+
+        Assertions.assertEquals(0, findings.count(), () -> findings.lines().toString());
+        Assertions.assertTrue(summary().startsWith("Recipes crafted through their real type: 1 crafted,"), summary());
+    }
+
+    @Test
     void findingsPerMachineStopAtFiveAndCount() {
         RecipeType type = machineType("ghost_many", "GHOST_MACHINE");
         for (int index = 1; index <= 7; index++) {

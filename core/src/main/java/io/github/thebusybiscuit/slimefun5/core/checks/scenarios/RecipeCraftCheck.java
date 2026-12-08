@@ -168,7 +168,7 @@ public final class RecipeCraftCheck implements Check {
 
     private static boolean isAmongRecipes(ItemStack[] inputs, ItemStack[] outputs, List<MachineRecipe> recipes) {
         for (MachineRecipe recipe : recipes) {
-            if (sameStacks(inputs, recipe.getInput()) && sameStacks(outputs, recipe.getOutput())) {
+            if (sameStacks(inputs, recipe.getInput()) && holdsAll(recipe.getOutput(), outputs)) {
                 return true;
             }
         }
@@ -184,6 +184,23 @@ public final class RecipeCraftCheck implements Check {
         if (unmatched.size() != declared.length) {
             return false;
         }
+        for (ItemStack stack : declared) {
+            if (!removeEqual(unmatched, stack)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Whether {@code machine} holds every one of the {@code declared} stacks, whatever else it holds beside them.
+     *
+     * @implNote An item declares one output, while its machine may give back more, such as the empty bucket of a
+     *           consumed bucket.
+     */
+    private static boolean holdsAll(ItemStack[] machine, ItemStack[] declared) {
+        List<ItemStack> unmatched = new ArrayList<>();
+        Collections.addAll(unmatched, presentCopies(machine));
         for (ItemStack stack : declared) {
             if (!removeEqual(unmatched, stack)) {
                 return false;
