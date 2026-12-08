@@ -1,6 +1,5 @@
 package io.github.thebusybiscuit.slimefun5.implementation.items.tools;
 
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -27,7 +26,7 @@ import io.github.thebusybiscuit.slimefun5.utils.compatibility.MaterialCompat;
  */
 public class NetherGoldPan extends GoldPan {
 
-    private final Set<Material> inputMaterials = new HashSet<>(Arrays.asList(Material.SOUL_SAND, XMaterial.SOUL_SOIL.parseMaterial()));
+    private final Set<Material> inputMaterials = MaterialCompat.present(Material.SOUL_SAND, XMaterial.SOUL_SOIL.parseMaterial());
 
     @ParametersAreNonnullByDefault
     public NetherGoldPan(ItemGroup itemGroup, SlimefunItemStack item, RecipeType recipeType, ItemStack[] recipe) {

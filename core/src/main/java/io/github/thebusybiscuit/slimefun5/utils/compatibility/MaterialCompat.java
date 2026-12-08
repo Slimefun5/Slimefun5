@@ -2,7 +2,9 @@ package io.github.thebusybiscuit.slimefun5.utils.compatibility;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Predicate;
 
 import javax.annotation.Nonnull;
@@ -76,6 +78,21 @@ public final class MaterialCompat {
     }
 
     private MaterialCompat() {}
+
+    /**
+     * The given materials this version has, as a mutable set: a {@code null} from {@link XMaterial#parseMaterial()}
+     * is left out.
+     */
+    @Nonnull
+    public static Set<Material> present(@Nullable Material... materials) {
+        Set<Material> present = new HashSet<>();
+        for (Material material : materials) {
+            if (material != null) {
+                present.add(material);
+            }
+        }
+        return present;
+    }
 
     /**
      * Builds an {@link ItemStack} from an {@link XMaterial}, substituting {@link #FALLBACK} when the
