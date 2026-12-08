@@ -53,20 +53,18 @@ public class MagicWorkbench extends AbstractCraftingTable {
             Slimefun.getMultiBlockOwnership().setOwnerIfAbsent(possibleDispener.getLocation(), p.getUniqueId());
 
             Dispenser dispenser = (Dispenser) state;            Inventory inv = dispenser.getInventory();
-            List<ItemStack[]> inputs = RecipeType.getRecipeInputList(this);
+            ItemStack[] input = findRecipe(inv);
 
-            for (ItemStack[] input : inputs) {
-                if (isCraftable(inv, input)) {
-                    ItemStack output = RecipeType.getRecipeOutputList(this, input).clone();
-                    MultiBlockCraftEvent event = new MultiBlockCraftEvent(p, this, input, output);
+            if (input != null) {
+                ItemStack output = RecipeType.getRecipeOutputList(this, input).clone();
+                MultiBlockCraftEvent event = new MultiBlockCraftEvent(p, this, input, output);
 
-                    Bukkit.getPluginManager().callEvent(event);
-                    if (!event.isCancelled() && SlimefunUtils.canPlayerUseItem(p, output, true)) {
-                        craft(inv, possibleDispener, p, b, event.getOutput(), input);
-                    }
-
-                    return;
+                Bukkit.getPluginManager().callEvent(event);
+                if (!event.isCancelled() && SlimefunUtils.canPlayerUseItem(p, output, true)) {
+                    craft(inv, possibleDispener, p, b, event.getOutput(), input);
                 }
+
+                return;
             }
 
             if (InventoryCompat.isEmpty(inv)) {
@@ -163,11 +161,11 @@ public class MagicWorkbench extends AbstractCraftingTable {
     }
 
     @Override
-    protected boolean isCraftable(Inventory inv, ItemStack[] recipe) {
+    protected boolean isCraftable(Inventory inv, ItemStack[] recipe, boolean anyWood) {
         for (int j = 0; j < inv.getContents().length; j++) {
             ItemStack slot = ignoreLock(inv.getContents()[j]);
 
-            if (!SlimefunUtils.isItemSimilar(slot, recipe[j], true, true, false) && !sameWoodMatch(slot, recipe[j])) {
+            if (!SlimefunUtils.isItemSimilar(slot, recipe[j], true, true, false) && !(anyWood && sameWoodMatch(slot, recipe[j]))) {
                 if (SlimefunItem.getByItem(recipe[j]) instanceof SlimefunBackpack) {
                     if (!SlimefunUtils.isItemSimilar(slot, recipe[j], false, true, false)) {
                         return false;

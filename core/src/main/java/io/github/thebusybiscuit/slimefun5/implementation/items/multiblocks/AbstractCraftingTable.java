@@ -67,8 +67,36 @@ public abstract class AbstractCraftingTable extends MultiBlockMachine {
      * Whether the dispenser inventory matches the given recipe. Each crafting table implements this
      * with its own matching rules (lore/backpack handling); the headless {@link #autoCraft(Block)}
      * reuses it.
+     *
+     * @param anyWood
+     *            whether plain wood of another variant fills a cell written for one wood
      */
-    protected abstract boolean isCraftable(Inventory inv, ItemStack[] recipe);
+    protected abstract boolean isCraftable(Inventory inv, ItemStack[] recipe, boolean anyWood);
+
+    /**
+     * The inputs of the recipe the dispenser holds, or {@code null} when it holds none.
+     *
+     * @implNote Every recipe is tried with its exact wood before any is tried with another wood, so recipes that
+     *           differ only in their wood each craft their own output instead of the first one registered.
+     */
+    @Nullable
+    protected ItemStack[] findRecipe(@Nonnull Inventory inv) {
+        List<ItemStack[]> inputs = RecipeType.getRecipeInputList(this);
+
+        for (ItemStack[] input : inputs) {
+            if (isCraftable(inv, input, false)) {
+                return input;
+            }
+        }
+
+        for (ItemStack[] input : inputs) {
+            if (isCraftable(inv, input, true)) {
+                return input;
+            }
+        }
+
+        return null;
+    }
 
     /**
      * A {@link SlimefunItems#SLOT_LOCK} placed in a dispenser slot locks it, vanilla-Crafter style:
@@ -181,52 +209,51 @@ public abstract class AbstractCraftingTable extends MultiBlockMachine {
         }
 
         Inventory inv = ((Dispenser) state).getInventory();
+        ItemStack[] input = findRecipe(inv);
 
-        for (ItemStack[] input : RecipeType.getRecipeInputList(this)) {
-            if (isCraftable(inv, input)) {
-                ItemStack output = RecipeType.getRecipeOutputList(this, input).clone();
-
-                SlimefunItem outputItem = SlimefunItem.getByItem(output);
-                String outputId = outputItem != null ? outputItem.getId() : String.valueOf(output.getType());
-
-                // Backpacks need a player profile to assign an id, so they cannot be auto-crafted.
-                if (outputItem instanceof SlimefunBackpack) {
-                    Slimefun.logger().info("[autocraft] " + getId() + ": recipe matched (" + outputId + ") but backpacks cannot be auto-crafted (need a player).");
-                    return false;
-                }
-
-                // Gate on the owner's research/permission: only auto-craft what the owner could craft by hand.
-                if (!isUnlockedForOwner(output, owner)) {
-                    Slimefun.logger().info("[autocraft] " + getId() + ": recipe matched (" + outputId + ") but the owner is not allowed to use it (research not unlocked / no permission).");
-                    return false;
-                }
-
-                consumeInputs(inv, input);
-
-                // Play the machine's craft sound sequence (mirroring its manual animation) from the start of
-                // the craft, to each nearby player who opted to hear redstone auto-craft sounds.
-                playAutoCraftSounds(dispenser);
-
-                int delay = getAutoCraftDelayTicks();
-
-                if (delay <= 0) {
-                    depositAutoCraftOutput(dispenser, output);
-                    return true;
-                }
-
-                // Timed machine (Armor Forge / Magic Workbench): the craft takes time. Mark the dispenser
-                // busy now, deposit when the craft finishes, then free it so redstone can power it again.
-                AUTO_CRAFTING.add(loc);
-                ItemStack finalOutput = output;
-                Slimefun.runSync(() -> {
-                    depositAutoCraftOutput(dispenser, finalOutput);
-                    AUTO_CRAFTING.remove(loc);
-                }, delay);
-                return true;
-            }
+        if (input == null) {
+            return false;
         }
 
-        return false;
+        ItemStack output = RecipeType.getRecipeOutputList(this, input).clone();
+
+        SlimefunItem outputItem = SlimefunItem.getByItem(output);
+        String outputId = outputItem != null ? outputItem.getId() : String.valueOf(output.getType());
+
+        // Backpacks need a player profile to assign an id, so they cannot be auto-crafted.
+        if (outputItem instanceof SlimefunBackpack) {
+            Slimefun.logger().info("[autocraft] " + getId() + ": recipe matched (" + outputId + ") but backpacks cannot be auto-crafted (need a player).");
+            return false;
+        }
+
+        // Gate on the owner's research/permission: only auto-craft what the owner could craft by hand.
+        if (!isUnlockedForOwner(output, owner)) {
+            Slimefun.logger().info("[autocraft] " + getId() + ": recipe matched (" + outputId + ") but the owner is not allowed to use it (research not unlocked / no permission).");
+            return false;
+        }
+
+        consumeInputs(inv, input);
+
+        // Play the machine's craft sound sequence (mirroring its manual animation) from the start of
+        // the craft, to each nearby player who opted to hear redstone auto-craft sounds.
+        playAutoCraftSounds(dispenser);
+
+        int delay = getAutoCraftDelayTicks();
+
+        if (delay <= 0) {
+            depositAutoCraftOutput(dispenser, output);
+            return true;
+        }
+
+        // Timed machine (Armor Forge / Magic Workbench): the craft takes time. Mark the dispenser
+        // busy now, deposit when the craft finishes, then free it so redstone can power it again.
+        AUTO_CRAFTING.add(loc);
+        ItemStack finalOutput = output;
+        Slimefun.runSync(() -> {
+            depositAutoCraftOutput(dispenser, finalOutput);
+            AUTO_CRAFTING.remove(loc);
+        }, delay);
+        return true;
     }
 
     /** Dispenser locations with a redstone auto-craft currently in progress; blocks re-triggering. */
