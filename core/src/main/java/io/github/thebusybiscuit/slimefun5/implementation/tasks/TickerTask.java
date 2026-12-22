@@ -149,7 +149,7 @@ public class TickerTask implements Runnable {
         Config data = BlockStorage.getLocationInfo(l);
         SlimefunItem item = SlimefunItem.getById(data.getString("id"));
 
-        if (item != null && item.getBlockTicker() != null && !mismatchedItems.contains(item)) {
+        if (item != null && item.getBlockTicker() != null && !mismatchedItems.contains(item, l)) {
             BlockTicker ticker = item.getBlockTicker();
 
             // True once we have incremented the profiler's queued-sample count but nothing else will
@@ -200,7 +200,7 @@ public class TickerTask implements Runnable {
     @ParametersAreNonnullByDefault
     private void tickBlock(Location l, Block b, SlimefunItem item, Config data, long timestamp) {
         try {
-            if (!mismatchedItems.contains(item)) {
+            if (!mismatchedItems.contains(item, l)) {
                 item.getBlockTicker().tick(b, item, data);
             }
         } catch (Exception | LinkageError x) {
@@ -213,7 +213,7 @@ public class TickerTask implements Runnable {
     @ParametersAreNonnullByDefault
     private void handleFailure(Location l, SlimefunItem item, Throwable x) {
         if (x instanceof LinkageError) {
-            mismatchedItems.add(item, (LinkageError) x);
+            mismatchedItems.add(item, l, (LinkageError) x);
         } else {
             reportErrors(l, item, x);
         }
@@ -444,6 +444,7 @@ public class TickerTask implements Runnable {
      */
     public void disableTicker(@Nonnull Location l) {
         Validate.notNull(l, "Location cannot be null!");
+        mismatchedItems.forget(l);
 
         ChunkPosition chunk = new ChunkPosition(l.getWorld(), l.getBlockX() >> 4, l.getBlockZ() >> 4);
         Set<Location> locations = tickingLocations.get(chunk);

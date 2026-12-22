@@ -112,17 +112,43 @@ class TickerMismatchTest {
     }
 
     @Test
+    void anItemOfSlimefunItselfStopsOnlyWhereItFailed() {
+        addon = Slimefun.instance();
+        Block failing = placeMachine("CORE_ITEM", 0, false, () -> ticks == 1 ? new NoSuchMethodError("Addon.something") : null);
+        placeBlock("CORE_ITEM", 1);
+
+        tick(3);
+
+        assertKept(failing, "CORE_ITEM");
+        Assertions.assertEquals(4, ticks);
+    }
+
+    @Test
+    void aReplacedBlockOfSlimefunItselfTicksAgain() {
+        addon = Slimefun.instance();
+        Block failing = placeMachine("CORE_ITEM", 0, false, () -> ticks == 1 ? new NoSuchMethodError("Addon.something") : null);
+        tick(2);
+
+        BlockStorage.deleteLocationInfoUnsafely(failing.getLocation(), true);
+        placeBlock("CORE_ITEM", 0);
+        tick(2);
+
+        Assertions.assertEquals(3, ticks);
+    }
+
+    @Test
     void theAddonIsNamedOnceForAllItsMachines() {
         placeMachine("TOO_NEW", 0, false, () -> new NoSuchMethodError("InventoryFit.fitAll"));
         placeMachine("TOO_NEW_AS_WELL", 1, false, () -> new NoSuchFieldError("X"));
 
         tick(6);
 
-        List<LogRecord> errors = logged.stream().filter(entry -> entry.getLevel() == Level.SEVERE).collect(Collectors.toList());
-        Assertions.assertEquals(1, errors.size(), () -> errors.stream().map(LogRecord::getMessage).collect(Collectors.joining("\n")));
-        String message = errors.get(0).getMessage();
+        List<String> errors = logged.stream().filter(entry -> entry.getLevel() == Level.SEVERE).map(LogRecord::getMessage).collect(Collectors.toList());
+        Assertions.assertEquals(2, errors.size(), errors::toString);
+        String message = errors.stream().filter(line -> line.contains("Update")).collect(Collectors.joining());
         Assertions.assertTrue(message.contains("NewAddon v9.9"), message);
         Assertions.assertTrue(message.contains("Update Slimefun and NewAddon"), message);
+        Assertions.assertTrue(errors.stream().anyMatch(line -> line.startsWith("TOO_NEW") && line.contains("stopped")), errors::toString);
     }
 
     @Test
