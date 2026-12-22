@@ -19,10 +19,10 @@ import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
 import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
 import io.github.thebusybiscuit.slimefun5.core.multiblocks.MultiBlockMachine;
+import io.github.thebusybiscuit.slimefun5.core.multiblocks.RecipeInputs;
 import io.github.thebusybiscuit.slimefun5.core.services.sounds.SoundEffect;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.utils.SlimefunUtils;
-import io.github.thebusybiscuit.slimefun5.utils.compatibility.InventoryCompat;
 import io.papermc.lib.PaperLib;
 
 /**
@@ -48,13 +48,13 @@ abstract class AbstractSmeltery extends MultiBlockMachine {
             List<ItemStack[]> inputs = RecipeType.getRecipeInputList(this);
 
             for (int i = 0; i < inputs.size(); i++) {
-                if (canCraft(inv, inputs, i)) {
+                if (RecipeInputs.isHeldBy(inv, inputs.get(i))) {
                     ItemStack output = RecipeType.getRecipeOutputList(this, inputs.get(i)).clone();
                     MultiBlockCraftEvent event = new MultiBlockCraftEvent(p, this, inputs.get(i), output);
 
                     Bukkit.getPluginManager().callEvent(event);
                     if (!event.isCancelled() && SlimefunUtils.canPlayerUseItem(p, output, true)) {
-                        Inventory outputInv = findOutputInventory(output, possibleDispenser, inv, afterTaking(inv, inputs.get(i)));
+                        Inventory outputInv = findOutputInventory(event.getOutput(), possibleDispenser, inv, RecipeInputs.contentsAfterTaking(inv, inputs.get(i)));
 
                         if (outputInv != null) {
                             craft(p, b, inv, inputs.get(i), event.getOutput(), outputInv);
@@ -71,47 +71,9 @@ abstract class AbstractSmeltery extends MultiBlockMachine {
         }
     }
 
-    private boolean canCraft(Inventory inv, List<ItemStack[]> inputs, int i) {
-        for (ItemStack expectedInput : inputs.get(i)) {
-            if (expectedInput != null) {
-                for (int j = 0; j < inv.getContents().length; j++) {
-                    if (j == (inv.getContents().length - 1) && !SlimefunUtils.isItemSimilar(inv.getContents()[j], expectedInput, true)) {
-                        return false;
-                    } else if (SlimefunUtils.isItemSimilar(inv.getContents()[j], expectedInput, true)) {
-                        break;
-                    }
-                }
-            }
-        }
-
-        return true;
-    }
-
-    /** A copy of {@code inv} with the inputs of {@code recipe} taken, so the output may use the room they leave. */
-    private static Inventory afterTaking(Inventory inv, ItemStack[] recipe) {
-        Inventory copy = Bukkit.createInventory(null, inv.getSize());
-
-        for (int slot = 0; slot < inv.getSize(); slot++) {
-            ItemStack stack = inv.getItem(slot);
-            copy.setItem(slot, stack == null ? null : stack.clone());
-        }
-
-        takeInputs(copy, recipe);
-        return copy;
-    }
-
-    private static void takeInputs(Inventory inv, ItemStack[] recipe) {
-        for (ItemStack removing : recipe) {
-            if (removing != null) {
-                InventoryCompat.removeItem(inv, removing.getAmount(), true, stack -> SlimefunUtils.isItemSimilar(stack, removing, true));
-            }
-        }
-    }
-
     protected void craft(Player p, Block b, Inventory inv, ItemStack[] recipe, ItemStack output, Inventory outputInv) {
-        takeInputs(inv, recipe);
-
-        outputInv.addItem(output);
+        RecipeInputs.take(inv, recipe);
+        deposit(output, outputInv, b.getRelative(BlockFace.DOWN));
         SoundEffect.SMELTERY_CRAFT_SOUND.playAt(b);
         p.getWorld().playEffect(b.getLocation(), Effect.MOBSPAWNER_FLAMES, 1);
     }

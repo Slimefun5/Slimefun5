@@ -96,7 +96,7 @@ public class ArmorForge extends AbstractCraftingTable {
 
     @ParametersAreNonnullByDefault
     private void craft(Player p, ItemStack output, Inventory inv, Block dispenser, ItemStack[] recipe) {
-        Inventory fakeInv = createVirtualInventory(inv);
+        Inventory fakeInv = createVirtualInventory(inv, recipe);
         Inventory outputInv = findOutputInventory(output, dispenser, inv, fakeInv);
 
         // Whether THIS crafting player wants to hear the craft sounds (guide toggle); the craft itself and
@@ -126,7 +126,7 @@ public class ArmorForge extends AbstractCraftingTable {
         } else {
             // Output has nowhere to go (dispenser full): craft anyway and eject it out of the dispenser,
             // the same way the redstone auto-craft does, so it lands in open space instead of being lost.
-            consumeInputs(inv);
+            consumeInputs(inv, recipe);
             ejectOutput(dispenser, output);
 
             if (manualSounds) {

@@ -6,29 +6,20 @@ import java.util.stream.Collectors;
 import javax.annotation.Nonnull;
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import org.bukkit.Bukkit;
 import org.bukkit.Effect;
 import org.bukkit.Material;
 import com.cryptomorin.xseries.XMaterial;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
-import org.bukkit.block.BlockState;
-import org.bukkit.block.Dispenser;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
 import io.github.bakedlibs.dough.items.CustomItemStack;
-import io.github.thebusybiscuit.slimefun5.api.events.MultiBlockCraftEvent;
 import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
-import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
 import io.github.thebusybiscuit.slimefun5.core.multiblocks.MultiBlockMachine;
 import io.github.thebusybiscuit.slimefun5.core.services.sounds.SoundEffect;
-import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.implementation.items.food.Juice;
-import io.github.thebusybiscuit.slimefun5.utils.SlimefunUtils;
-import io.papermc.lib.PaperLib;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.MaterialCompat;
 
 /**
@@ -41,7 +32,7 @@ import io.github.thebusybiscuit.slimefun5.utils.compatibility.MaterialCompat;
  * @see Juice
  *
  */
-public class Juicer extends MultiBlockMachine {
+public class Juicer extends DispenserMachine {
 
     @ParametersAreNonnullByDefault
     public Juicer(ItemGroup itemGroup, SlimefunItemStack item) {
@@ -54,45 +45,12 @@ public class Juicer extends MultiBlockMachine {
     }
 
     @Override
-    public void onInteract(Player p, Block b) {
-        Block possibleDispenser = b.getRelative(BlockFace.DOWN);
-        BlockState state = PaperLib.getBlockState(possibleDispenser, false).getState();
+    protected void finishCraft(Player player, Block clicked, Block dispenser, ItemStack output) {
+        handleCraftedItem(output, dispenser);
 
-        if (state instanceof Dispenser) {
-            Dispenser dispenser = (Dispenser) state;            Inventory inv = dispenser.getInventory();
-
-            for (ItemStack current : inv.getContents()) {
-                for (ItemStack convert : RecipeType.getRecipeInputs(this)) {
-                    if (convert != null && SlimefunUtils.isItemSimilar(current, convert, true)) {
-                        ItemStack adding = RecipeType.getRecipeOutput(this, convert);
-                        Inventory outputInv = findOutputInventory(adding, possibleDispenser, inv);
-                        MultiBlockCraftEvent event = new MultiBlockCraftEvent(p, this, current, adding);
-
-                        Bukkit.getPluginManager().callEvent(event);
-                        if (event.isCancelled()) {
-                            return;
-                        }
-
-                        if (outputInv != null) {
-                            ItemStack removing = current.clone();
-                            removing.setAmount(1);
-                            inv.removeItem(removing);
-                            outputInv.addItem(event.getOutput());
-
-                            SoundEffect.JUICER_USE_SOUND.playAt(b);
-                            // Not changed since this is supposed to be a natural sound.
-                            p.getWorld().playEffect(b.getLocation(), Effect.STEP_SOUND, Material.HAY_BLOCK);
-                        } else {
-                            Slimefun.getLocalization().sendMessage(p, "machines.full-inventory", true);
-                        }
-
-                        return;
-                    }
-                }
-            }
-
-            Slimefun.getLocalization().sendMessage(p, "machines.unknown-material", true);
-        }
+        SoundEffect.JUICER_USE_SOUND.playAt(clicked);
+        // Not changed since this is supposed to be a natural sound.
+        player.getWorld().playEffect(clicked.getLocation(), Effect.STEP_SOUND, Material.HAY_BLOCK);
     }
 }
 

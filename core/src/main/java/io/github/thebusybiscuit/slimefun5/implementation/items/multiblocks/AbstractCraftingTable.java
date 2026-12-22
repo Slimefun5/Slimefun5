@@ -19,12 +19,9 @@ import org.bukkit.block.Dispenser;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.util.Vector;
 
-import io.github.bakedlibs.dough.common.ChatColors;
 import io.github.bakedlibs.dough.common.CommonPatterns;
-import io.github.bakedlibs.dough.items.ItemUtils;
 import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
@@ -139,17 +136,6 @@ public abstract class AbstractCraftingTable extends MultiBlockMachine {
             return false;
         }
         return sameWoodForm(slot.getType(), recipe.getType()) && slot.getAmount() >= recipe.getAmount();
-    }
-
-    /** Consumes one of each non-lock input, mirroring a successful craft. */
-    protected void consumeInputs(@Nonnull Inventory inv) {
-        for (int j = 0; j < 9; j++) {
-            ItemStack item = inv.getContents()[j];
-
-            if (item != null && item.getType() != Material.AIR && !isSlotLock(item)) {
-                InventoryCompat.consumeSlot(inv, j, 1, true);
-            }
-        }
     }
 
     /**
@@ -430,26 +416,16 @@ public abstract class AbstractCraftingTable extends MultiBlockMachine {
         return facing instanceof BlockFace ? (BlockFace) facing : BlockFace.UP;
     }
 
-    protected @Nonnull Inventory createVirtualInventory(@Nonnull Inventory inv) {
+    /** A copy of {@code inv} after the craft took its inputs, empty buckets and bottles included (see #2103). */
+    protected @Nonnull Inventory createVirtualInventory(@Nonnull Inventory inv, @Nonnull ItemStack[] recipe) {
         Inventory fakeInv = Bukkit.createInventory(null, 9, "Fake Inventory");
 
         for (int j = 0; j < inv.getContents().length; j++) {
             ItemStack stack = inv.getContents()[j];
-
-            /*
-             * Fixes #2103 - Properly simulating the consumption
-             * (which may leave behind empty buckets or glass bottles).
-             * Slot locks are never consumed, so they must keep occupying the slot in the simulation too -
-             * otherwise the output falsely "fits" and gets added to a still-full dispenser and lost.
-             */
-            if (stack != null && !isSlotLock(stack)) {
-                stack = stack.clone();
-                ItemUtils.consumeItem(stack, true);
-            }
-
-            fakeInv.setItem(j, stack);
+            fakeInv.setItem(j, stack == null ? null : stack.clone());
         }
 
+        consumeInputs(fakeInv, recipe);
         return fakeInv;
     }
 

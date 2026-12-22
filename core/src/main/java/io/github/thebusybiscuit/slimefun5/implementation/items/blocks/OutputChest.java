@@ -21,6 +21,7 @@ import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
 import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
 import io.github.thebusybiscuit.slimefun5.core.multiblocks.MultiBlockMachine;
 import io.github.thebusybiscuit.slimefun5.implementation.handlers.VanillaInventoryDropHandler;
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.InventoryCompat;
 import io.papermc.lib.PaperLib;
 
 import me.mrCookieSlime.Slimefun.api.BlockStorage;
@@ -68,8 +69,15 @@ public class OutputChest extends SlimefunItem {
      */
     @Nonnull
     public static Optional<Inventory> findOutputChestFor(@Nonnull Block b, @Nonnull ItemStack item) {
-        Validate.notNull(b, "The target block must not be null!");
         Validate.notNull(item, "The ItemStack should not be null!");
+
+        return findOutputChestForAll(b, InventoryCompat.stacksOf(item));
+    }
+
+    /** As {@link #findOutputChestFor(Block, ItemStack)}, for an {@link OutputChest} with room for all of {@code items} at once. */
+    @Nonnull
+    public static Optional<Inventory> findOutputChestForAll(@Nonnull Block b, @Nonnull ItemStack... items) {
+        Validate.notNull(b, "The target block must not be null!");
 
         for (BlockFace face : possibleFaces) {
             Block potentialOutput = b.getRelative(face);
@@ -86,8 +94,7 @@ public class OutputChest extends SlimefunItem {
                     if (state instanceof Chest) {
                         Chest chest = (Chest) state;                        Inventory inv = chest.getInventory();
 
-                        // Check if the Item fits into that inventory.
-                        if (InventoryFit.fits(inv, item)) {
+                        if (InventoryFit.fitAll(inv, items)) {
                             return Optional.of(inv);
                         }
                     }

@@ -7,31 +7,24 @@ import java.util.stream.Collectors;
 import javax.annotation.Nonnull;
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import org.bukkit.Bukkit;
 import org.bukkit.Effect;
 import org.bukkit.Material;
 import com.cryptomorin.xseries.XMaterial;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
-import org.bukkit.block.BlockState;
-import org.bukkit.block.Dispenser;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
 import io.github.bakedlibs.dough.items.CustomItemStack;
-import io.github.thebusybiscuit.slimefun5.api.events.MultiBlockCraftEvent;
 import io.github.thebusybiscuit.slimefun5.api.MinecraftVersion;
 import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
 import io.github.thebusybiscuit.slimefun5.api.items.ItemSetting;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
-import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
 import io.github.thebusybiscuit.slimefun5.core.multiblocks.MultiBlockMachine;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.implementation.SlimefunItems;
 import io.github.thebusybiscuit.slimefun5.utils.SlimefunUtils;
-import io.papermc.lib.PaperLib;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.MaterialCompat;
 
 /**
@@ -41,7 +34,7 @@ import io.github.thebusybiscuit.slimefun5.utils.compatibility.MaterialCompat;
  * @author TheBusyBiscuit
  *
  */
-public class OreCrusher extends MultiBlockMachine {
+public class OreCrusher extends DispenserMachine {
 
     private final DoubleOreSetting doubleOres = new DoubleOreSetting(this);
 
@@ -183,40 +176,14 @@ public class OreCrusher extends MultiBlockMachine {
     }
 
     @Override
-    public void onInteract(Player p, Block b) {
-        Block possibleDispenser = b.getRelative(BlockFace.DOWN);
-        BlockState state = PaperLib.getBlockState(possibleDispenser, false).getState();
+    protected boolean mayCraft(Player player, ItemStack output) {
+        return SlimefunUtils.canPlayerUseItem(player, output, true);
+    }
 
-        if (state instanceof Dispenser) {
-            Dispenser dispenser = (Dispenser) state;            Inventory inv = dispenser.getInventory();
-
-            for (ItemStack current : inv.getContents()) {
-                for (ItemStack convert : RecipeType.getRecipeInputs(this)) {
-                    if (convert != null && SlimefunUtils.isItemSimilar(current, convert, true)) {
-                        ItemStack adding = RecipeType.getRecipeOutput(this, convert);
-                        Inventory outputInv = findOutputInventory(adding, possibleDispenser, inv);
-                        MultiBlockCraftEvent event = new MultiBlockCraftEvent(p, this, current, adding);
-
-                        Bukkit.getPluginManager().callEvent(event);
-                        if (!event.isCancelled() && SlimefunUtils.canPlayerUseItem(p, adding, true)) {
-                            if (outputInv != null) {
-                                ItemStack removing = current.clone();
-                                removing.setAmount(convert.getAmount());
-                                inv.removeItem(removing);
-                                outputInv.addItem(event.getOutput());
-                                p.getWorld().playEffect(b.getLocation(), Effect.STEP_SOUND, 1);
-                            } else {
-                                Slimefun.getLocalization().sendMessage(p, "machines.full-inventory", true);
-                            }
-                        }
-
-                        return;
-                    }
-                }
-            }
-
-            Slimefun.getLocalization().sendMessage(p, "machines.unknown-material", true);
-        }
+    @Override
+    protected void finishCraft(Player player, Block clicked, Block dispenser, ItemStack output) {
+        handleCraftedItem(output, dispenser);
+        player.getWorld().playEffect(clicked.getLocation(), Effect.STEP_SOUND, 1);
     }
 
     private class DoubleOreSetting extends ItemSetting<Boolean> {

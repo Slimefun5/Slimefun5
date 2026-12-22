@@ -1,0 +1,115 @@
+package io.github.thebusybiscuit.slimefun5.core.multiblocks;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+
+import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
+import io.github.thebusybiscuit.slimefun5.utils.SlimefunUtils;
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.InventoryCompat;
+
+/**
+ * Finds and takes the inputs of a recipe whose cells may lie anywhere in the dispenser. An item two cells name is
+ * needed twice.
+ */
+public final class RecipeInputs {
+
+    private RecipeInputs() {}
+
+    /**
+     * The inputs of the first recipe the dispenser can feed, or {@code null} when it feeds none.
+     *
+     * @implNote The dispenser's first stack decides before the recipe list does, so a player picks between two
+     *           recipes by the order of the stacks.
+     */
+    @Nullable
+    public static ItemStack[] find(@Nonnull MultiBlockMachine machine, @Nonnull Inventory dispenser) {
+        List<ItemStack[]> recipes = RecipeType.getRecipeInputList(machine);
+
+        for (ItemStack stack : dispenser.getContents()) {
+            for (ItemStack[] recipe : recipes) {
+                if (stack != null && startsWith(recipe, stack) && isHeldBy(dispenser, recipe)) {
+                    return recipe;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static boolean startsWith(ItemStack[] recipe, ItemStack stack) {
+        for (ItemStack input : recipe) {
+            if (input != null) {
+                return SlimefunUtils.isItemSimilar(stack, input, true);
+            }
+        }
+
+        return false;
+    }
+
+    /** Whether the dispenser holds every input of the recipe at once. */
+    public static boolean isHeldBy(@Nonnull Inventory dispenser, @Nonnull ItemStack[] recipe) {
+        List<ItemStack> left = copyOfContents(dispenser);
+
+        for (ItemStack input : recipe) {
+            if (input != null && !deduct(left, input)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static List<ItemStack> copyOfContents(Inventory dispenser) {
+        List<ItemStack> copies = new ArrayList<>();
+
+        for (ItemStack stack : dispenser.getContents()) {
+            if (stack != null && stack.getType() != Material.AIR) {
+                copies.add(stack.clone());
+            }
+        }
+
+        return copies;
+    }
+
+    private static boolean deduct(List<ItemStack> stacks, ItemStack input) {
+        for (ItemStack stack : stacks) {
+            if (stack.getAmount() > 0 && SlimefunUtils.isItemSimilar(stack, input, true)) {
+                stack.setAmount(stack.getAmount() - input.getAmount());
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Takes every input of a recipe {@link #isHeldBy} accepted, leaving the emptied containers. */
+    public static void take(@Nonnull Inventory dispenser, @Nonnull ItemStack[] recipe) {
+        for (ItemStack input : recipe) {
+            if (input != null) {
+                InventoryCompat.removeItem(dispenser, input.getAmount(), true, stack -> SlimefunUtils.isItemSimilar(stack, input, true));
+            }
+        }
+    }
+
+    /** A copy of the dispenser after {@link #take}, so an output may use the room its inputs leave. */
+    @Nonnull
+    public static Inventory contentsAfterTaking(@Nonnull Inventory dispenser, @Nonnull ItemStack[] recipe) {
+        Inventory copy = Bukkit.createInventory(null, dispenser.getSize());
+
+        for (int slot = 0; slot < dispenser.getSize(); slot++) {
+            ItemStack stack = dispenser.getItem(slot);
+            copy.setItem(slot, stack == null ? null : stack.clone());
+        }
+
+        take(copy, recipe);
+        return copy;
+    }
+}
