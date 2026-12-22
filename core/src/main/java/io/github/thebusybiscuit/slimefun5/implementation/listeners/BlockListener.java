@@ -219,7 +219,8 @@ public class BlockListener implements Listener {
         }
 
         List<ItemStack> drops = new ArrayList<>();
-        LyingItems lyingBefore = LyingItems.in(e.getBlock());
+        Material typeBefore = e.getBlock().getType();
+        LyingItems lyingBefore = mayHaveToStay(e.getBlock(), sfItem) ? LyingItems.in(e.getBlock()) : null;
 
         if (!MaterialCompat.isAir(item.getType())) {
             int fortune = getBonusDropsWithFortune(item, e.getBlock());
@@ -231,8 +232,12 @@ public class BlockListener implements Listener {
             // TODO: merge this with the vanilla sensitive block check (when 1.18- is dropped)
             if (breakSensitiveBlockAbove(e.getPlayer(), e.getBlock(), item) && callBlockHandler(e, item, drops, sfItem)) {
                 dropItems(e, drops);
-            } else {
+            } else if (e.getBlock().getType() == typeBefore) {
                 keepBlock(e, lyingBefore);
+            } else {
+                // The tool took the block itself, so it is gone and what it gave is the player's
+                e.setCancelled(true);
+                dropItems(e, drops);
             }
 
             // Checks for vanilla sensitive blocks everywhere
@@ -260,11 +265,20 @@ public class BlockListener implements Listener {
         }
     }
 
+    /** Only where a handler of ours can fail, which spares every vanilla block a search for items. */
+    private static boolean mayHaveToStay(Block block, @Nullable SlimefunItem sfItem) {
+        return sfItem != null || BlockStorage.check(block.getRelative(BlockFace.UP)) != null || Slimefun.getBlockDataService().isTileEntity(block.getType());
+    }
+
     /** The tool was used before the handler of the block failed, so what it earned with a block that stays goes as well. */
     @ParametersAreNonnullByDefault
-    private void keepBlock(BlockBreakEvent e, LyingItems lyingBefore) {
+    private void keepBlock(BlockBreakEvent e, @Nullable LyingItems lyingBefore) {
         e.setCancelled(true);
-        lyingBefore.removeNew();
+
+        if (lyingBefore != null) {
+            lyingBefore.removeNew();
+        }
+
         Slimefun.getLocalization().sendMessage(e.getPlayer(), "messages.block-stays");
     }
 

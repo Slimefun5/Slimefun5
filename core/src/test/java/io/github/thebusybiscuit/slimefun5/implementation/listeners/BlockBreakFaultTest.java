@@ -2,6 +2,7 @@ package io.github.thebusybiscuit.slimefun5.implementation.listeners;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -14,6 +15,7 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.Chest;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.BlockBreakEvent;
@@ -54,7 +56,7 @@ class BlockBreakFaultTest {
     private static final String ID = "BREAK_FAULT";
 
     private ServerMock server;
-    private WorldMock world;
+    private QuietWorld world;
     private Block machine;
     private ItemGroup itemGroup;
     private Consumer<Block> onBreak;
@@ -182,6 +184,35 @@ class BlockBreakFaultTest {
         Assertions.assertEquals(0, onTheGround(Material.SPAWNER));
         Assertions.assertEquals(1, onTheGround(Material.COBBLESTONE), "it belongs to another block, which is gone");
         assertUntouched();
+    }
+
+    @Test
+    void whatAToolTookItselfStaysWithThePlayer() {
+        Block ore = placeUnderFaultyPlant(Material.IRON_ORE);
+        Player player = holding(tool((event, tool, fortune, drops) -> {
+            event.getBlock().setType(Material.AIR);
+            world.dropItemNaturally(event.getBlock().getLocation(), new ItemStack(Material.IRON_INGOT));
+            drops.add(new ItemStack(Material.COAL));
+        }));
+
+        breakBlock(ore, player);
+
+        Assertions.assertEquals(1, onTheGround(Material.IRON_INGOT));
+        Assertions.assertEquals(1, onTheGround(Material.COAL));
+    }
+
+    @Test
+    void aVanillaBlockIsBrokenWithoutASearchForItems() {
+        Block stone = world.getBlockAt(8, 64, 8);
+        stone.setType(Material.STONE);
+        int before = world.searches;
+
+        breakBlock(stone, server.addPlayer());
+        Assertions.assertEquals(before, world.searches);
+
+        onBreak = block -> {};
+        breakMachine();
+        Assertions.assertTrue(world.searches > before);
     }
 
     @Test
@@ -436,6 +467,8 @@ class BlockBreakFaultTest {
 
     private static final class QuietWorld extends WorldMock {
 
+        private int searches;
+
         private QuietWorld() {
             setName("break-fault");
         }
@@ -445,6 +478,12 @@ class BlockBreakFaultTest {
 
         @Override
         public void playEffect(Location location, Effect effect, int data) {}
+
+        @Override
+        public Collection<Entity> getNearbyEntities(Location location, double x, double y, double z) {
+            searches++;
+            return super.getNearbyEntities(location, x, y, z);
+        }
 
         @Override
         public boolean createExplosion(Location location, float power) {
