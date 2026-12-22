@@ -166,7 +166,7 @@ public class BlockListener implements Listener {
     @ParametersAreNonnullByDefault
     private void discardOrphanedInventory(Block block) {
         if (!BlockStorage.hasBlockInfo(block)) {
-            Slimefun.getBlockStorageBackend().deleteInventory(block.getLocation());
+            BlockStorage.deleteStoredInventory(block.getLocation());
         }
     }
 

@@ -954,13 +954,15 @@ class SandboxIsolationTest {
         }
 
         @Override
-        public void flushBlocks(World world, Map<String, Config> blocksCache) {
+        public Collection<String> flushBlocks(World world, Map<String, Config> blocksCache) {
             record("flushBlocks " + world.getName() + " " + blocksCache.keySet());
+            return Collections.emptySet();
         }
 
         @Override
-        public void deleteBlocks(World world, Collection<Location> locations) {
+        public boolean deleteBlocks(World world, Collection<Location> locations) {
             record("deleteBlocks " + world.getName());
+            return true;
         }
 
         @Override
@@ -976,13 +978,15 @@ class SandboxIsolationTest {
         }
 
         @Override
-        public void flushChunks(Map<String, BlockInfoConfig> chunks) {
+        public boolean flushChunks(Map<String, BlockInfoConfig> chunks) {
             record("flushChunks " + chunks.keySet());
+            return true;
         }
 
         @Override
-        public void deleteInventory(Location l) {
+        public boolean deleteInventory(Location l) {
             record("deleteInventory " + worldOf(l));
+            return true;
         }
     }
 }

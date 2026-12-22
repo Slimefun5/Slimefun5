@@ -217,6 +217,7 @@ tasks {
         include("**/FullOutputTest*")
         include("**/PlayerDataPreservationTest*")
         include("**/MenuPreservationTest*")
+        include("**/FailedSaveTest*")
         include("**/FarmerAndroidHarvestTest*")
         include("**/InventoryCompatConsumeSlotTest*")
         include("**/InventoryCompatAddItemTest*")

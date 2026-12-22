@@ -47,7 +47,7 @@ public class DirtyChestMenu extends ChestMenu {
         return inv != null && !inv.getViewers().isEmpty();
     }
 
-    public void markDirty() {
+    public synchronized void markDirty() {
         changes++;
     }
 
@@ -63,6 +63,16 @@ public class DirtyChestMenu extends ChestMenu {
      */
     public void resetDirty() {
         changes = 0;
+    }
+
+    /**
+     * Marks as saved what had changed when the menu was written.
+     *
+     * @param written
+     *            The {@link #getUnsavedChanges()} before the write, since the menu may have changed during it
+     */
+    public synchronized void markSaved(int written) {
+        changes = Math.max(0, changes - written);
     }
 
     public int getUnsavedChanges() {

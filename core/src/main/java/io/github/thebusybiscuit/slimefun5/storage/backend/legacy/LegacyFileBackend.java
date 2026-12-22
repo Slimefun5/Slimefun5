@@ -3,9 +3,10 @@ package io.github.thebusybiscuit.slimefun5.storage.backend.legacy;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
 
@@ -25,6 +26,8 @@ import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.storage.backend.BlockStorageBackend;
 import io.github.thebusybiscuit.slimefun5.storage.backend.RawYaml;
 import io.github.thebusybiscuit.slimefun5.storage.backend.StoredMenu;
+import io.github.thebusybiscuit.slimefun5.storage.backend.WholeFile;
+import io.github.thebusybiscuit.slimefun5.storage.backend.WriteOutage;
 import io.github.thebusybiscuit.slimefun5.utils.NumberUtils;
 
 import me.mrCookieSlime.CSCoreLibPlugin.Configuration.Config;
@@ -221,31 +224,46 @@ public class LegacyFileBackend implements BlockStorageBackend {
     }
 
     @Override
-    public void flushBlocks(@Nonnull World world, @Nonnull Map<String, Config> blocksCache) {
-        for (Map.Entry<String, Config> entry : blocksCache.entrySet()) {
-            Config cfg = entry.getValue();
+    @Nonnull
+    public Collection<String> flushBlocks(@Nonnull World world, @Nonnull Map<String, Config> blocksCache) {
+        List<String> unwritten = new ArrayList<>();
 
-            if (cfg.getKeys().isEmpty()) {
-                File file = cfg.getFile();
-
-                if (file.exists()) {
-                    try {
-                        Files.delete(file.toPath());
-                    } catch (IOException e) {
-                        Slimefun.logger().log(Level.WARNING, e, () -> "Could not delete file \"" + file.getName() + '"');
-                    }
-                }
-            } else {
-                File tmpFile = new File(cfg.getFile().getParentFile(), cfg.getFile().getName() + ".tmp");
-                cfg.save(tmpFile);
-
-                try {
-                    Files.move(tmpFile.toPath(), cfg.getFile().toPath(), StandardCopyOption.ATOMIC_MOVE);
-                } catch (IOException x) {
-                    Slimefun.logger().log(Level.SEVERE, x, () -> "An Error occurred while copying a temporary File for Slimefun " + Slimefun.getVersion());
-                }
+        blocksCache.forEach((id, blocks) -> {
+            if (!write(blocks.getFile(), () -> replaceOrDelete(blocks))) {
+                unwritten.add(id);
             }
+        });
+
+        return unwritten;
+    }
+
+    private static void replaceOrDelete(Config blocks) throws IOException {
+        if (blocks.getKeys().isEmpty()) {
+            Files.deleteIfExists(blocks.getFile().toPath());
+        } else {
+            WholeFile.replace(blocks.getFile(), blocks.getConfiguration());
         }
+    }
+
+    @Override
+    public boolean replacesWholeIds() {
+        return true;
+    }
+
+    private static boolean write(File file, Write write) {
+        try {
+            write.run();
+            WriteOutage.FILES.worked(file.getPath());
+            return true;
+        } catch (IOException x) {
+            WriteOutage.FILES.failed(file.getPath(), x);
+            return false;
+        }
+    }
+
+    private interface Write {
+
+        void run() throws IOException;
     }
 
     @Override
@@ -263,17 +281,18 @@ public class LegacyFileBackend implements BlockStorageBackend {
     }
 
     @Override
-    public void flushChunks(@Nonnull Map<String, BlockInfoConfig> chunks) {
-        Config cfg = new Config(BlockStorage.PATH_CHUNKS + "chunks.temp");
+    public boolean flushChunks(@Nonnull Map<String, BlockInfoConfig> chunks) {
+        File file = new File(BlockStorage.PATH_CHUNKS + "chunks.sfc");
+        YamlConfiguration yaml = new YamlConfiguration();
 
-        for (Map.Entry<String, BlockInfoConfig> entry : chunks.entrySet()) {
+        chunks.forEach((key, data) -> {
             // Saving empty chunk data is pointless
-            if (!entry.getValue().getKeys().isEmpty()) {
-                cfg.setValue(entry.getKey(), entry.getValue().toJSON());
+            if (!data.getKeys().isEmpty()) {
+                yaml.set(key, data.toJSON());
             }
-        }
+        });
 
-        cfg.save(new File(BlockStorage.PATH_CHUNKS + "chunks.sfc"));
+        return write(file, () -> WholeFile.replace(file, yaml));
     }
 
     /**
@@ -282,20 +301,13 @@ public class LegacyFileBackend implements BlockStorageBackend {
      *           {@link Config}, which the removed location is already absent from.
      */
     @Override
-    public void deleteBlocks(@Nonnull World world, @Nonnull Collection<Location> locations) {
-        // No-op, see @implNote.
+    public boolean deleteBlocks(@Nonnull World world, @Nonnull Collection<Location> locations) {
+        return true;
     }
 
     @Override
-    public void deleteInventory(@Nonnull Location l) {
+    public boolean deleteInventory(@Nonnull Location l) {
         File file = new File(BlockStorage.PATH_INVENTORIES + BlockStorage.serializeLocation(l) + ".sfi");
-
-        if (file.exists()) {
-            try {
-                Files.delete(file.toPath());
-            } catch (IOException e) {
-                Slimefun.logger().log(Level.WARNING, e, () -> "Could not delete file \"" + file.getName() + '"');
-            }
-        }
+        return write(file, () -> Files.deleteIfExists(file.toPath()));
     }
 }

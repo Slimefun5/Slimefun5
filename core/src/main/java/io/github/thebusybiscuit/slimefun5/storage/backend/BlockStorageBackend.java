@@ -42,7 +42,14 @@ public interface BlockStorageBackend {
     @Nullable
     BlockMenu loadInventoryIfPresent(@Nonnull Location l, @Nonnull BlockMenuPreset preset);
 
-    void flushBlocks(@Nonnull World world, @Nonnull Map<String, Config> blocksCache);
+    /** Returns the ids whose changes could not be written, which the caller keeps for the next save. */
+    @Nonnull
+    Collection<String> flushBlocks(@Nonnull World world, @Nonnull Map<String, Config> blocksCache);
+
+    /** Whether a {@link Config} passed to {@link #flushBlocks(World, Map)} replaces all that is stored for its id. */
+    default boolean replacesWholeIds() {
+        return false;
+    }
 
     /**
      * Explicitly deletes the block rows at the given {@link Location}s. The dirty per-id
@@ -55,16 +62,22 @@ public interface BlockStorageBackend {
      *            The {@link World} the locations belong to.
      * @param locations
      *            The {@link Location}s to delete.
+     *
+     * @return Whether they are deleted, or else have to be passed again
      */
-    void deleteBlocks(@Nonnull World world, @Nonnull Collection<Location> locations);
+    boolean deleteBlocks(@Nonnull World world, @Nonnull Collection<Location> locations);
 
+    /** Marks as saved what it wrote. */
     void flushInventories(@Nonnull Map<Location, BlockMenu> dirtyInventories);
 
+    /** Marks as saved what it wrote. */
     void flushUniversalInventories(@Nonnull Map<String, UniversalBlockMenu> universalInventories);
 
-    void flushChunks(@Nonnull Map<String, BlockInfoConfig> chunks);
+    /** Returns whether they are written, or else have to be passed again. */
+    boolean flushChunks(@Nonnull Map<String, BlockInfoConfig> chunks);
 
-    void deleteInventory(@Nonnull Location l);
+    /** Returns whether it is deleted, or else has to be passed again. */
+    boolean deleteInventory(@Nonnull Location l);
 
     default void close() {
         // Flat-file backend needs no teardown; DB backends override this.

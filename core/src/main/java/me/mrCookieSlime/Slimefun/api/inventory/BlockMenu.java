@@ -67,8 +67,10 @@ public class BlockMenu extends DirtyChestMenu {
 
         File file = new File("data-storage/Slimefun/stored-inventories/" + serializeLocation(l) + ".sfi");
 
+        int written = getUnsavedChanges();
+
         if (StoredMenu.save(this, file)) {
-            changes = 0;
+            markSaved(written);
         }
     }
 
@@ -81,7 +83,7 @@ public class BlockMenu extends DirtyChestMenu {
      *           the next flush persists it there.
      */
     public void move(Location l) {
-        Slimefun.getBlockStorageBackend().deleteInventory(this.location);
+        BlockStorage.deleteStoredInventory(this.location);
         this.location = l;
         this.preset.newInstance(this, l);
         this.markDirty();

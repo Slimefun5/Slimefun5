@@ -1,6 +1,7 @@
 package io.github.thebusybiscuit.slimefun5.core.checks.sandbox;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -71,14 +72,17 @@ public final class MemoryBlockStorageBackend implements BlockStorageBackend {
     }
 
     @Override
-    public void flushBlocks(@Nonnull World world, @Nonnull Map<String, Config> blocksCache) {
+    @Nonnull
+    public Collection<String> flushBlocks(@Nonnull World world, @Nonnull Map<String, Config> blocksCache) {
         for (Map.Entry<String, Config> entry : blocksCache.entrySet()) {
             blocks.put(world.getName() + ';' + entry.getKey(), entry.getValue());
         }
+
+        return Collections.emptySet();
     }
 
     @Override
-    public void deleteBlocks(@Nonnull World world, @Nonnull Collection<Location> locations) {
+    public boolean deleteBlocks(@Nonnull World world, @Nonnull Collection<Location> locations) {
         String prefix = world.getName() + ';';
         for (Map.Entry<String, Config> entry : blocks.entrySet()) {
             if (entry.getKey().startsWith(prefix)) {
@@ -87,6 +91,8 @@ public final class MemoryBlockStorageBackend implements BlockStorageBackend {
                 }
             }
         }
+
+        return true;
     }
 
     @Override
@@ -100,12 +106,14 @@ public final class MemoryBlockStorageBackend implements BlockStorageBackend {
     }
 
     @Override
-    public void flushChunks(@Nonnull Map<String, BlockInfoConfig> dirtyChunks) {
+    public boolean flushChunks(@Nonnull Map<String, BlockInfoConfig> dirtyChunks) {
         chunks.putAll(dirtyChunks);
+        return true;
     }
 
     @Override
-    public void deleteInventory(@Nonnull Location location) {
+    public boolean deleteInventory(@Nonnull Location location) {
         inventories.remove(location);
+        return true;
     }
 }

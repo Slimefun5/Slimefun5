@@ -3,11 +3,14 @@ package me.mrCookieSlime.Slimefun.api;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -35,6 +38,7 @@ import io.github.bakedlibs.dough.common.CommonPatterns;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun5.core.checks.sandbox.Sandbox;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
+import io.github.thebusybiscuit.slimefun5.storage.PendingBlocks;
 import io.github.thebusybiscuit.slimefun5.storage.backend.BlockStorageBackend;
 
 import me.mrCookieSlime.CSCoreLibPlugin.Configuration.Config;
@@ -64,17 +68,10 @@ public class BlockStorage {
     private final World world;
     private final Map<Location, Config> storage = new ConcurrentHashMap<>();
     private final Map<Location, BlockMenu> inventories = new ConcurrentHashMap<>();
-    private final Map<String, Config> blocksCache = new ConcurrentHashMap<>();
-    /**
-     * Locations removed since the last flush. The dirty {@link Config} in {@link #blocksCache}
-     * only tracks locations that were written or explicitly deleted; deleting simply drops the
-     * location's key from that delta {@link Config}, which is indistinguishable from "not
-     * touched" for a backend that doesn't load full per-id state (e.g. {@code JdbcBackend}). This
-     * set is the explicit signal passed to {@link BlockStorageBackend#deleteBlocks(World, java.util.Collection)}.
-     */
-    private final java.util.Set<Location> deletedBlocks = ConcurrentHashMap.newKeySet();
+    private final PendingBlocks pendingBlocks = new PendingBlocks(this::openFile);
+    private final Set<Location> undeletedInventories = ConcurrentHashMap.newKeySet();
 
-    private static int chunkChanges = 0;
+    private static final AtomicInteger chunkChanges = new AtomicInteger();
     private static boolean universalInventoriesLoaded = false;
 
     private int changes = 0;
@@ -184,7 +181,7 @@ public class BlockStorage {
     }
 
     public void computeChanges() {
-        changes = blocksCache.size();
+        changes = pendingBlocks.size() + undeletedInventories.size();
 
         Map<Location, BlockMenu> inventories2 = new HashMap<>(inventories);
         for (Map.Entry<Location, BlockMenu> entry : inventories2.entrySet()) {
@@ -201,7 +198,8 @@ public class BlockStorage {
         return changes;
     }
 
-    public void save() {
+    /** Writes what changed. What cannot be written now is kept for the next save. */
+    public synchronized void save() {
         computeChanges();
 
         if (changes == 0) {
@@ -209,26 +207,11 @@ public class BlockStorage {
         }
 
         Slimefun.logger().log(Level.INFO, "Saving block data for world \"{0}\" ({1} change(s) queued)", new Object[] { world.getName(), changes });
-        Map<String, Config> cache = new HashMap<>(blocksCache);
-
-        for (String key : cache.keySet()) {
-            blocksCache.remove(key);
-        }
-
         BlockStorageBackend backend = Slimefun.getBlockStorageBackend();
+        savePendingBlocks(backend);
 
-        if (!deletedBlocks.isEmpty()) {
-            // Delete BEFORE upserting: a break-then-replace of the same spot within one flush
-            // window must keep the new block, so the delete must not run after its upsert.
-            java.util.List<Location> deleted = new ArrayList<>(deletedBlocks);
-            // Remove only what we snapshotted (mirrors the blocksCache drain above): a blanket clear()
-            // would drop a deletion added by another thread between the snapshot and the clear, leaking
-            // its row and resurrecting a ghost block on the next load.
-            deletedBlocks.removeAll(deleted);
-            backend.deleteBlocks(world, deleted);
-        }
-
-        backend.flushBlocks(world, cache);
+        // A menu that is there again is written over the old one
+        undeletedInventories.removeIf(l -> inventories.containsKey(l) || backend.deleteInventory(l));
 
         Map<Location, BlockMenu> unsavedInventories = new HashMap<>(inventories);
         backend.flushInventories(unsavedInventories);
@@ -237,6 +220,38 @@ public class BlockStorage {
         backend.flushUniversalInventories(unsavedUniversalInventories);
 
         changes = 0;
+    }
+
+    /**
+     * @implNote Deletes before it writes, and writes nothing when that fails: a block broken and replaced since the last
+     *           save has to stay, which it would not if the deletion were repeated after it.
+     */
+    private void savePendingBlocks(BlockStorageBackend backend) {
+        PendingBlocks taken = pendingBlocks.take();
+        Collection<String> unwritten = taken.getConfigs().keySet();
+        boolean isDeleted = false;
+
+        try {
+            isDeleted = taken.getDeleted().isEmpty() || backend.deleteBlocks(world, taken.getDeleted());
+
+            if (isDeleted) {
+                unwritten = backend.flushBlocks(world, taken.getConfigs());
+            }
+        } finally {
+            if (!isDeleted) {
+                pendingBlocks.putBackDeletions(taken);
+            }
+
+            pendingBlocks.putBack(taken, unwritten);
+
+            if (backend.replacesWholeIds()) {
+                pendingBlocks.addWrittenMeanwhile(taken);
+            }
+        }
+    }
+
+    private Config openFile(String id) {
+        return new Config(PATH_BLOCKS + world.getName() + '/' + id + ".sfb");
     }
 
     public void saveAndRemove() {
@@ -249,12 +264,15 @@ public class BlockStorage {
         return isMarkedForRemoval.get();
     }
 
-    public static void saveChunks() {
-        if (chunkChanges > 0) {
-            Map<String, BlockInfoConfig> unsavedChunks = new HashMap<>(Slimefun.getRegistry().getChunks());
-            Slimefun.getBlockStorageBackend().flushChunks(unsavedChunks);
+    public static synchronized void saveChunks() {
+        int written = chunkChanges.get();
 
-            chunkChanges = 0;
+        if (written > 0) {
+            Map<String, BlockInfoConfig> unsavedChunks = new HashMap<>(Slimefun.getRegistry().getChunks());
+
+            if (Slimefun.getBlockStorageBackend().flushChunks(unsavedChunks)) {
+                chunkChanges.addAndGet(-written);
+            }
         }
     }
 
@@ -461,7 +479,8 @@ public class BlockStorage {
             if (BlockMenuPreset.isUniversalInventory(id)) {
                 Slimefun.getRegistry().getUniversalInventories().computeIfAbsent(id, key -> new UniversalBlockMenu(preset));
             } else if (!storage.hasInventory(l)) {
-                BlockMenu inventory = Slimefun.getBlockStorageBackend().loadInventoryIfPresent(l, preset);
+                // One that is still to be deleted belongs to a machine that is gone
+                BlockMenu inventory = storage.undeletedInventories.contains(l) ? null : Slimefun.getBlockStorageBackend().loadInventoryIfPresent(l, preset);
 
                 if (inventory != null) {
                     storage.inventories.put(l, inventory);
@@ -540,9 +559,8 @@ public class BlockStorage {
         }
 
         if (hasBlockInfo(l)) {
-            refreshCache(storage, l, getLocationInfo(l).getString("id"), null, destroy);
+            storage.pendingBlocks.delete(getLocationInfo(l).getString("id"), l);
             storage.storage.remove(l);
-            storage.deletedBlocks.add(l);
         }
 
         if (destroy) {
@@ -592,9 +610,8 @@ public class BlockStorage {
             menu.move(to);
         }
 
-        refreshCache(storage, from, previousData.getString("id"), null, true);
+        storage.pendingBlocks.delete(previousData.getString("id"), from);
         storage.storage.remove(from);
-        storage.deletedBlocks.add(from);
 
         Slimefun.getTickerTask().disableTicker(from);
     }
@@ -608,8 +625,7 @@ public class BlockStorage {
             return;
         }
 
-        Config cfg = storage.blocksCache.computeIfAbsent(key, k -> new Config(PATH_BLOCKS + l.getWorld().getName() + '/' + key + ".sfb"));
-        cfg.setValue(serializeLocation(l), value);
+        storage.pendingBlocks.change(key, l, value);
 
         if (updateTicker) {
             SlimefunItem item = SlimefunItem.getById(key);
@@ -709,9 +725,19 @@ public class BlockStorage {
                 Slimefun.runSync(human::closeInventory);
             }
 
-            Slimefun.getBlockStorageBackend().deleteInventory(l);
+            // In this order, or a save in between would take the menu for a new one there
             inventories.remove(l);
+            deleteStoredInventory(l);
             viewedInventories.remove(l);
+        }
+    }
+
+    /** Deletes the menu that is stored for a block, or lets the next save do it when that fails. */
+    public static void deleteStoredInventory(@Nonnull Location l) {
+        BlockStorage storage = getStorage(l.getWorld());
+
+        if (!Slimefun.getBlockStorageBackend().deleteInventory(l) && storage != null) {
+            storage.undeletedInventories.add(l);
         }
     }
 
@@ -870,7 +896,7 @@ public class BlockStorage {
 
         cfg.setValue(key, value);
 
-        chunkChanges++;
+        chunkChanges.incrementAndGet();
     }
 
     public static boolean hasChunkInfo(World world, int x, int z) {

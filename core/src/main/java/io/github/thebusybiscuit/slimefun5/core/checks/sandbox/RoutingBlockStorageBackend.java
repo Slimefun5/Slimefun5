@@ -132,13 +132,19 @@ public final class RoutingBlockStorageBackend implements BlockStorageBackend {
     }
 
     @Override
-    public void flushBlocks(@Nonnull World world, @Nonnull Map<String, Config> blocksCache) {
-        backendFor(world).flushBlocks(world, blocksCache);
+    @Nonnull
+    public Collection<String> flushBlocks(@Nonnull World world, @Nonnull Map<String, Config> blocksCache) {
+        return backendFor(world).flushBlocks(world, blocksCache);
     }
 
     @Override
-    public void deleteBlocks(@Nonnull World world, @Nonnull Collection<Location> locations) {
-        backendFor(world).deleteBlocks(world, locations);
+    public boolean replacesWholeIds() {
+        return real.replacesWholeIds();
+    }
+
+    @Override
+    public boolean deleteBlocks(@Nonnull World world, @Nonnull Collection<Location> locations) {
+        return backendFor(world).deleteBlocks(world, locations);
     }
 
     @Override
@@ -158,10 +164,10 @@ public final class RoutingBlockStorageBackend implements BlockStorageBackend {
      *           every chunk that is not the sandbox's.
      */
     @Override
-    public void flushChunks(@Nonnull Map<String, BlockInfoConfig> chunks) {
+    public boolean flushChunks(@Nonnull Map<String, BlockInfoConfig> chunks) {
         Map<String, BlockInfoConfig> sandboxed = select(chunks, this::isSandboxChunk);
         memory.flushChunks(sandboxed);
-        real.flushChunks(withoutKeys(chunks, sandboxed));
+        return real.flushChunks(withoutKeys(chunks, sandboxed));
     }
 
     private static <K, V> Map<K, V> select(Map<K, V> entries, Predicate<K> isSandboxKey) {
@@ -185,8 +191,8 @@ public final class RoutingBlockStorageBackend implements BlockStorageBackend {
     }
 
     @Override
-    public void deleteInventory(@Nonnull Location location) {
-        backendFor(Sandbox.worldOf(location)).deleteInventory(location);
+    public boolean deleteInventory(@Nonnull Location location) {
+        return backendFor(Sandbox.worldOf(location)).deleteInventory(location);
     }
 
     @Override

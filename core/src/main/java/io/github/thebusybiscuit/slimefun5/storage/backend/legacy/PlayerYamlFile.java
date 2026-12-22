@@ -3,9 +3,7 @@ package io.github.thebusybiscuit.slimefun5.storage.backend.legacy;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
@@ -21,6 +19,7 @@ import org.yaml.snakeyaml.error.YAMLException;
 import io.github.bakedlibs.dough.config.Config;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.storage.backend.RawYaml;
+import io.github.thebusybiscuit.slimefun5.storage.backend.WholeFile;
 
 /** One flat file of a player, which a save replaces as a whole or not at all. */
 final class PlayerYamlFile {
@@ -83,16 +82,8 @@ final class PlayerYamlFile {
     }
 
     void save() {
-        File temporary = new File(file.getParentFile(), file.getName() + ".tmp");
-
         try {
-            config.getConfiguration().save(temporary);
-
-            try {
-                Files.move(temporary.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-            } catch (AtomicMoveNotSupportedException x) {
-                Files.move(temporary.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
-            }
+            WholeFile.replace(file, config.getConfiguration());
         } catch (IOException x) {
             throw new UncheckedIOException("Could not save " + file, x);
         }

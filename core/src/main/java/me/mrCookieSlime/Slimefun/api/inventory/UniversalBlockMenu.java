@@ -44,8 +44,10 @@ public class UniversalBlockMenu extends DirtyChestMenu {
 
         File file = new File("data-storage/Slimefun/universal-inventories/" + preset.getID() + ".sfi");
 
+        int written = getUnsavedChanges();
+
         if (StoredMenu.save(this, file)) {
-            changes = 0;
+            markSaved(written);
         }
     }
 

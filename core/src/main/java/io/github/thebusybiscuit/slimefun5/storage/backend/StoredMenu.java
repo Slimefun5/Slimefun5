@@ -200,10 +200,11 @@ public final class StoredMenu {
             YamlConfiguration stored = file.exists() ? parseWhole(RawYaml.read(file)) : null;
             YamlConfiguration yaml = stored == null ? new YamlConfiguration() : stored;
             write(menu, yaml);
-            yaml.save(file);
+            WholeFile.replace(file, yaml);
+            WriteOutage.FILES.worked(file.getPath());
             return true;
         } catch (IOException x) {
-            Slimefun.logger().log(Level.SEVERE, x, () -> "Could not save the menu " + file);
+            WriteOutage.FILES.failed(file.getPath(), x);
             return false;
         }
     }
