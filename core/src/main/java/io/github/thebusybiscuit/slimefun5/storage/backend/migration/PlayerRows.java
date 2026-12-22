@@ -1,16 +1,20 @@
 package io.github.thebusybiscuit.slimefun5.storage.backend.migration;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.IntConsumer;
 
 import javax.annotation.Nonnull;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import org.bukkit.configuration.file.YamlConfiguration;
 
-import io.github.bakedlibs.dough.common.CommonPatterns;
+import com.google.common.primitives.Ints;
+
 import io.github.thebusybiscuit.slimefun5.storage.backend.RawYaml;
 
 /**
@@ -22,16 +26,14 @@ public final class PlayerRows {
     private final Set<Integer> researches = new HashSet<>();
     private final Map<Integer, Backpack> backpacks = new HashMap<>();
     private final Map<String, Waypoint> waypoints = new HashMap<>();
+    private final List<String> unusable = new ArrayList<>();
 
     @ParametersAreNonnullByDefault
     public PlayerRows(Map<String, Object> playerFile, Map<String, Object> waypointsFile) {
-        RawYaml.asMap(playerFile.get("researches")).keySet().stream().filter(PlayerRows::isNumber).map(Integer::valueOf).forEach(researches::add);
+        RawYaml.asMap(playerFile.get("researches")).keySet().forEach(id -> ifNumber("research", id, researches::add));
 
-        RawYaml.asMap(playerFile.get("backpacks")).forEach((id, value) -> {
-            if (isNumber(id)) {
-                backpacks.put(Integer.valueOf(id), new Backpack(RawYaml.asMap(value)));
-            }
-        });
+        RawYaml.asMap(playerFile.get("backpacks")).forEach((id, value) ->
+            ifNumber("backpack", id, number -> backpacks.put(number, new Backpack(RawYaml.asMap(value)))));
 
         waypointsFile.forEach((id, value) -> {
             Map<String, Object> waypoint = RawYaml.asMap(value);
@@ -42,8 +44,20 @@ public final class PlayerRows {
         });
     }
 
-    private static boolean isNumber(String text) {
-        return CommonPatterns.NUMERIC.matcher(text).matches();
+    private void ifNumber(String kind, String id, IntConsumer action) {
+        Integer number = Ints.tryParse(id);
+
+        if (number == null) {
+            unusable.add(kind + " \"" + id + '"');
+        } else {
+            action.accept(number);
+        }
+    }
+
+    /** The entries left out, since no server ever gave them such a number. */
+    @Nonnull
+    public List<String> getUnusable() {
+        return unusable;
     }
 
     @Nonnull

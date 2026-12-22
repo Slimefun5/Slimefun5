@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.logging.Level;
 
@@ -235,16 +236,25 @@ public class JdbcStorage implements Storage {
     /**
      * Adds what the flat files hold of a player. A row that is already there is newer and stays, which matters when an
      * earlier attempt failed and the player went on without it.
+     *
+     * @return The numbers of the backpacks left out because the database has another one of that number
      */
-    public void importPlayer(@Nonnull UUID uuid, @Nonnull PlayerRows rows) {
+    @Nonnull
+    public Set<Integer> importPlayer(@Nonnull UUID uuid, @Nonnull PlayerRows rows) {
+        Set<Integer> leftOut = new TreeSet<>();
+
         inTransaction(uuid, connection -> {
             insertMissingResearches(connection, uuid, rows.getResearches());
-            Set<Object> backpacks = storedIds(connection, uuid, "player_backpack", "backpack_id");
+            Map<Integer, String> backpacks = storedBackpacks(connection, uuid);
             Set<Object> waypoints = storedIds(connection, uuid, "player_waypoint", "waypoint_id");
 
             for (Map.Entry<Integer, PlayerRows.Backpack> backpack : rows.getBackpacks().entrySet()) {
-                if (!backpacks.contains(backpack.getKey())) {
+                String stored = backpacks.get(backpack.getKey());
+
+                if (stored == null) {
                     insertBackpack(connection, uuid, backpack.getKey(), backpack.getValue().size, backpack.getValue().contents);
+                } else if (!stored.equals(backpack.getValue().contents)) {
+                    leftOut.add(backpack.getKey());
                 }
             }
 
@@ -255,6 +265,25 @@ public class JdbcStorage implements Storage {
                 }
             }
         });
+
+        return leftOut;
+    }
+
+    @Nonnull
+    private Map<Integer, String> storedBackpacks(Connection connection, UUID uuid) throws SQLException {
+        Map<Integer, String> contents = new HashMap<>();
+
+        try (PreparedStatement st = connection.prepareStatement("SELECT backpack_id, contents FROM player_backpack WHERE uuid = ?")) {
+            st.setString(1, uuid.toString());
+
+            try (ResultSet rs = st.executeQuery()) {
+                while (rs.next()) {
+                    contents.put(rs.getInt(1), rs.getString(2));
+                }
+            }
+        }
+
+        return contents;
     }
 
     /** Runs the action as a whole or not at all, and throws in the latter case. */

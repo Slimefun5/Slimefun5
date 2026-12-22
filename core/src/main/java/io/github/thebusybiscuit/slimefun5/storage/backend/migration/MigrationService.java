@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.sql.SQLException;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -13,6 +14,7 @@ import java.util.UUID;
 import java.util.logging.Level;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -165,11 +167,12 @@ public class MigrationService {
             int migrated = 0;
 
             for (UUID uuid : players) {
-                playerStore.importPlayer(uuid, new PlayerRows(readPlayerFile(playersDir, uuid), readPlayerFile(waypointsDir, uuid)));
-                migrated++;
+                if (migratePlayer(playerStore, uuid, playersDir, waypointsDir)) {
+                    migrated++;
+                }
             }
 
-            // Only after every player imported: mark migrated, then back up both flat directories.
+            // Only after every player was tried: mark migrated, then back up both flat directories.
             jdbc.setMeta("migrated.players", VERSION);
             renameToBackup(playersDir, backupSiblingOf("data-storage/Slimefun/Players"));
             renameToBackup(waypointsDir, backupSiblingOf("data-storage/Slimefun/waypoints"));
@@ -182,6 +185,50 @@ public class MigrationService {
             Slimefun.logger().log(Level.SEVERE, x, () -> "[storage] Player-data migration FAILED - flat files kept intact, will retry next boot");
             // Do NOT set the flag, do NOT rename anything - retried next boot, no data loss.
         }
+    }
+
+    /**
+     * Imports one player. One whose files hold what the database refuses is named and stays in the backup alone, since it
+     * would fail alike at every start and keep all others from their data.
+     *
+     * @throws RuntimeException
+     *             When the database itself does not work, which the next start may find mended
+     */
+    private boolean migratePlayer(@Nonnull JdbcStorage playerStore, @Nonnull UUID uuid, @Nonnull File playersDir, @Nonnull File waypointsDir) {
+        String backup = new File(backupSiblingOf(playersDir.getPath()), uuid + ".yml").getPath();
+        PlayerRows rows;
+
+        try {
+            rows = new PlayerRows(readPlayerFile(playersDir, uuid), readPlayerFile(waypointsDir, uuid));
+        } catch (RuntimeException x) {
+            Slimefun.logger().log(Level.SEVERE, x, () -> "[storage] The data of player " + uuid + " was not migrated, it cannot be read. It is kept in " + backup);
+            return false;
+        }
+
+        if (!rows.getUnusable().isEmpty()) {
+            Slimefun.logger().log(Level.WARNING, "[storage] Not migrated for player {0}, since no server uses such a number: {1}. The old file is kept as {2}", new Object[] { uuid, rows.getUnusable(), backup });
+        }
+
+        try {
+            for (int number : playerStore.importPlayer(uuid, rows)) {
+                Slimefun.logger().log(Level.WARNING, "[storage] Backpack #{0} of player {1} was not migrated: the database already has one of that number with other contents. The old one is kept in {2}", new Object[] { number, uuid, backup });
+            }
+
+            return true;
+        } catch (IllegalStateException x) {
+            if (!isRefusedData(x.getCause())) {
+                throw x;
+            }
+
+            Slimefun.logger().log(Level.SEVERE, x, () -> "[storage] The data of player " + uuid + " was not migrated, the database refuses it. It is kept in " + backup + " and in the waypoints backup beside it");
+            return false;
+        }
+    }
+
+    /** @implNote The SQL standard keeps the classes 22 and 23 for a value that does not fit and a key that is taken. */
+    private static boolean isRefusedData(@Nullable Throwable error) {
+        String state = error instanceof SQLException ? ((SQLException) error).getSQLState() : null;
+        return state != null && (state.startsWith("22") || state.startsWith("23"));
     }
 
     /** The players with a file in the directory; a file with another name is none of ours. */
@@ -200,9 +247,9 @@ public class MigrationService {
         return players;
     }
 
-    /** What a player's file holds; one that is no YAML is named and stays in the backup alone. */
+    /** What a player's file holds; one that cannot be read is named and stays in the backup alone. */
     @Nonnull
-    private static Map<String, Object> readPlayerFile(@Nonnull File dir, @Nonnull UUID uuid) throws IOException {
+    private static Map<String, Object> readPlayerFile(@Nonnull File dir, @Nonnull UUID uuid) {
         File file = new File(dir, uuid + ".yml");
 
         if (!file.exists()) {
@@ -211,7 +258,7 @@ public class MigrationService {
 
         try {
             return RawYaml.parse(RawYaml.read(file));
-        } catch (YAMLException x) {
+        } catch (IOException | YAMLException x) {
             Slimefun.logger().log(Level.WARNING, x, () -> "[storage] Not migrated, it cannot be read, look for it in the backup: " + file.getPath());
             return Collections.emptyMap();
         }

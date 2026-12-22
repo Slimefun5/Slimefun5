@@ -4,8 +4,15 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.logging.SimpleFormatter;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -25,11 +32,13 @@ import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 
+import io.github.thebusybiscuit.slimefun5.api.player.PlayerBackpack;
 import io.github.thebusybiscuit.slimefun5.api.researches.Research;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.libraries.keys.NamespacedKey;
 import io.github.thebusybiscuit.slimefun5.storage.backend.jdbc.JdbcBackend;
 import io.github.thebusybiscuit.slimefun5.storage.backend.jdbc.JdbcStorage;
+import io.github.thebusybiscuit.slimefun5.storage.data.PlayerData;
 import io.github.thebusybiscuit.slimefun5.utils.FileUtils;
 
 import me.mrCookieSlime.CSCoreLibPlugin.Configuration.Config;
@@ -40,6 +49,9 @@ import me.mrCookieSlime.Slimefun.api.inventory.BlockMenuPreset;
 import me.mrCookieSlime.Slimefun.api.item_transport.ItemTransportFlow;
 
 class MigrationServiceTest {
+
+    private static final String PLAYERS = "data-storage/Slimefun/Players";
+    private static final String WAYPOINTS = "data-storage/Slimefun/waypoints";
 
     private static ServerMock server;
     private static World world;
@@ -241,6 +253,102 @@ class MigrationServiceTest {
             jdbc.close();
             storage.close();
         }
+    }
+
+    @Test
+    void testOnePlayerTheDatabaseRefusesDoesNotKeepTheOthersFromTheirData() throws Exception {
+        UUID refused = UUID.randomUUID();
+        List<UUID> others = Stream.generate(UUID::randomUUID).limit(8).collect(Collectors.toList());
+
+        for (UUID other : others) {
+            write(playerFile(other), "backpacks:\n  '0': {size: 9}\n");
+        }
+
+        write(playerFile(refused), "backpacks:\n  '0': {size: 9}\n");
+        write(waypointsFile(refused), "BASE: {name: " + String.join("", Collections.nCopies(300, "x")) + ", world: home, x: 1, y: 2, z: 3}\n");
+
+        List<String> log = migratePlayers("refused", 801L, storage -> {
+            others.forEach(other -> Assertions.assertEquals(1, storage.loadPlayerData(other).getBackpacks().size()));
+            Assertions.assertTrue(storage.loadPlayerData(refused).getBackpacks().isEmpty(), "all of a player or nothing");
+        });
+
+        Assertions.assertTrue(log.stream().anyMatch(line -> line.contains(refused.toString())), log.toString());
+        Assertions.assertTrue(new File(PLAYERS + ".migrated-backup-801/" + refused + ".yml").exists());
+        Assertions.assertTrue(new File(WAYPOINTS + ".migrated-backup-801/" + refused + ".yml").exists());
+    }
+
+    @Test
+    void testANumberThatIsNoneCostsThePlayerOnlyThatEntry() throws Exception {
+        UUID player = UUID.randomUUID();
+        write(playerFile(player), "researches: {'99999999999': true}\nbackpacks:\n  '0': {size: 9}\n");
+
+        List<String> log = migratePlayers("number", 802L, storage -> Assertions.assertEquals(1, storage.loadPlayerData(player).getBackpacks().size()));
+
+        Assertions.assertTrue(log.stream().anyMatch(line -> line.contains(player.toString()) && line.contains("99999999999")), log.toString());
+    }
+
+    @Test
+    void testABackpackWhoseNumberIsTakenIsNamed() throws Exception {
+        UUID player = UUID.randomUUID();
+        write(playerFile(player), "backpacks:\n  '0':\n    size: 9\n    contents:\n      '2': {'==': org.bukkit.inventory.ItemStack, v: 1, type: DIAMOND, amount: 64}\n  '1': {size: 9}\n");
+        String url = "jdbc:h2:mem:sf_migration_taken;DB_CLOSE_DELAY=-1";
+        JdbcStorage earlier = new JdbcStorage("test", url);
+        PlayerData data = earlier.loadPlayerData(player);
+        data.addBackpack(PlayerBackpack.newBackpack(player, 0, 9));
+        earlier.savePlayerData(player, data);
+
+        List<String> log = migratePlayers("taken", 803L, storage -> Assertions.assertEquals(2, storage.loadPlayerData(player).getBackpacks().size()));
+
+        Assertions.assertEquals(1, log.stream().filter(line -> line.contains("Backpack #0 of player " + player) && line.contains("Players.migrated-backup-803")).count(), log.toString());
+        Assertions.assertTrue(log.stream().noneMatch(line -> line.contains("Backpack #1")), log.toString());
+    }
+
+    @Test
+    void testPlayersAreTriedAgainWhenTheDatabaseDoesNotWork() throws Exception {
+        UUID player = UUID.randomUUID();
+        write(playerFile(player), "backpacks:\n  '0': {size: 9}\n");
+        JdbcBackend jdbc = new JdbcBackend("jdbc:h2:mem:sf_migration_down_meta;DB_CLOSE_DELAY=-1");
+        JdbcStorage closed = new JdbcStorage("test", "jdbc:h2:mem:sf_migration_down;DB_CLOSE_DELAY=-1");
+        closed.close();
+
+        try {
+            new MigrationService(jdbc, 804L).migratePlayerDataIfNeeded(closed);
+
+            Assertions.assertNull(jdbc.getMeta("migrated.players"));
+            Assertions.assertTrue(playerFile(player).exists());
+        } finally {
+            jdbc.close();
+            Files.delete(playerFile(player).toPath());
+        }
+    }
+
+    private static List<String> migratePlayers(String name, long bootTimestamp, Consumer<JdbcStorage> check) {
+        List<String> log = new ArrayList<>();
+        JdbcBackend jdbc = new JdbcBackend("jdbc:h2:mem:sf_migration_" + name + "_meta;DB_CLOSE_DELAY=-1");
+        JdbcStorage storage = new JdbcStorage("test", "jdbc:h2:mem:sf_migration_" + name + ";DB_CLOSE_DELAY=-1");
+        SimpleFormatter formatter = new SimpleFormatter();
+        Slimefun.logger().setFilter(entry -> log.add(formatter.formatMessage(entry)));
+
+        try {
+            new MigrationService(jdbc, bootTimestamp).migratePlayerDataIfNeeded(storage);
+            Assertions.assertNotNull(jdbc.getMeta("migrated.players"));
+            check.accept(storage);
+            return log;
+        } finally {
+            Slimefun.logger().setFilter(null);
+            jdbc.close();
+            storage.close();
+        }
+    }
+
+    private static File playerFile(UUID player) {
+        new File(PLAYERS).mkdirs();
+        return new File(PLAYERS, player + ".yml");
+    }
+
+    private static File waypointsFile(UUID player) {
+        new File(WAYPOINTS).mkdirs();
+        return new File(WAYPOINTS, player + ".yml");
     }
 
     private static void write(File file, String content) throws IOException {
