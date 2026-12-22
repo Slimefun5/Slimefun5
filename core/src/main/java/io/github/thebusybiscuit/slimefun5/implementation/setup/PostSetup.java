@@ -16,6 +16,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -25,6 +26,8 @@ import org.bukkit.inventory.ItemStack;
 import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
 import io.github.thebusybiscuit.slimefun5.core.checks.LiveChecks;
 import io.github.thebusybiscuit.slimefun5.core.machines.UncraftableItems;
+import io.github.thebusybiscuit.slimefun5.core.multiblocks.MultiBlockMachine;
+import io.github.thebusybiscuit.slimefun5.core.multiblocks.RecipeInputs;
 import io.github.thebusybiscuit.slimefun5.core.guide.categories.ItemTypeClassifier;
 
 import com.google.gson.JsonElement;
@@ -269,43 +272,25 @@ public final class PostSetup {
     }
 
     private static void loadOreGrinderRecipes() {
-        List<ItemStack[]> grinderRecipes = new ArrayList<>();
+        registerForOreGrinder((GrindStone) SlimefunItems.GRIND_STONE.getItem());
+        registerForOreGrinder((OreCrusher) SlimefunItems.ORE_CRUSHER.getItem());
+    }
 
-        GrindStone grinder = (GrindStone) SlimefunItems.GRIND_STONE.getItem();
-        if (grinder != null) {
-            ItemStack[] input = null;
-
-            for (ItemStack[] recipe : grinder.getRecipes()) {
-                if (input == null) {
-                    input = recipe;
-                } else {
-                    if (input[0] != null && recipe[0] != null) {
-                        grinderRecipes.add(new ItemStack[] { input[0], recipe[0] });
-                    }
-
-                    input = null;
-                }
-            }
+    private static void registerForOreGrinder(@Nullable MultiBlockMachine machine) {
+        if (machine == null) {
+            return;
         }
 
-        OreCrusher crusher = (OreCrusher) SlimefunItems.ORE_CRUSHER.getItem();
-        if (crusher != null) {
-            ItemStack[] input = null;
+        List<ItemStack[]> recipes = new ArrayList<>(machine.getRecipes());
 
-            for (ItemStack[] recipe : crusher.getRecipes()) {
-                if (input == null) {
-                    input = recipe;
-                } else {
-                    if (input[0] != null && recipe[0] != null) {
-                        grinderRecipes.add(new ItemStack[] { input[0], recipe[0] });
-                    }
+        for (int i = 0; i + 1 < recipes.size(); i += 2) {
+            ItemStack[] input = recipes.get(i);
+            ItemStack[] output = recipes.get(i + 1);
 
-                    input = null;
-                }
+            if (input[0] != null && output[0] != null) {
+                registerMachineRecipe("ELECTRIC_ORE_GRINDER", 4, RecipeInputs.totalsOf(input).toArray(new ItemStack[0]), new ItemStack[] { output[0] });
             }
         }
-
-        grinderRecipes.forEach(recipe -> registerMachineRecipe("ELECTRIC_ORE_GRINDER", 4, new ItemStack[] { recipe[0] }, new ItemStack[] { recipe[1] }));
     }
 
     private static void loadSmelteryRecipes() {

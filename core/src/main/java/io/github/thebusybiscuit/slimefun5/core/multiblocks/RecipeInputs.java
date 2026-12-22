@@ -1,6 +1,7 @@
 package io.github.thebusybiscuit.slimefun5.core.multiblocks;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import javax.annotation.Nonnull;
@@ -111,5 +112,30 @@ public final class RecipeInputs {
 
         take(copy, recipe);
         return copy;
+    }
+
+    /** Each different input once, with the amount all its cells name together. */
+    @Nonnull
+    public static List<ItemStack> totalsOf(@Nonnull ItemStack[] recipe) {
+        List<ItemStack> totals = new ArrayList<>();
+
+        for (ItemStack input : recipe) {
+            if (input != null) {
+                addToTotals(totals, input);
+            }
+        }
+
+        return Collections.unmodifiableList(totals);
+    }
+
+    private static void addToTotals(List<ItemStack> totals, ItemStack input) {
+        for (ItemStack total : totals) {
+            if (SlimefunUtils.isItemSimilar(total, input, true, false)) {
+                total.setAmount(total.getAmount() + input.getAmount());
+                return;
+            }
+        }
+
+        totals.add(input.clone());
     }
 }

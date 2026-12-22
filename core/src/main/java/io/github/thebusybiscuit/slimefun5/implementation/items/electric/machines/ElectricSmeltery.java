@@ -1,6 +1,5 @@
 package io.github.thebusybiscuit.slimefun5.implementation.items.electric.machines;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -25,7 +24,7 @@ import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
 import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
 import io.github.thebusybiscuit.slimefun5.core.attributes.NotHopperable;
-import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
+import io.github.thebusybiscuit.slimefun5.core.multiblocks.RecipeInputs;
 import io.github.thebusybiscuit.slimefun5.integrations.Protections;
 import io.github.thebusybiscuit.slimefun5.implementation.items.multiblocks.Smeltery;
 import io.github.thebusybiscuit.slimefun5.utils.ChestMenuUtils;
@@ -129,7 +128,7 @@ public class ElectricSmeltery extends AContainer implements NotHopperable {
     }
 
     private boolean fitsInputSlots(@Nonnull MachineRecipe recipe) {
-        return totalsOf(recipe.getInput()).size() <= getInputSlots().length;
+        return RecipeInputs.totalsOf(recipe.getInput()).size() <= getInputSlots().length;
     }
 
     /**
@@ -148,30 +147,6 @@ public class ElectricSmeltery extends AContainer implements NotHopperable {
         return totals.ingredients;
     }
 
-    @Nonnull
-    private static List<ItemStack> totalsOf(@Nonnull ItemStack[] inputs) {
-        List<ItemStack> ingredients = new ArrayList<>();
-
-        for (ItemStack input : inputs) {
-            if (input != null) {
-                addToTotals(ingredients, input);
-            }
-        }
-
-        return Collections.unmodifiableList(ingredients);
-    }
-
-    private static void addToTotals(@Nonnull List<ItemStack> ingredients, @Nonnull ItemStack input) {
-        for (ItemStack ingredient : ingredients) {
-            if (SlimefunUtils.isItemSimilar(ingredient, input, true, false)) {
-                ingredient.setAmount(ingredient.getAmount() + input.getAmount());
-                return;
-            }
-        }
-
-        ingredients.add(input.clone());
-    }
-
     private static final class IngredientTotals {
 
         private final ItemStack[] inputs;
@@ -179,7 +154,7 @@ public class ElectricSmeltery extends AContainer implements NotHopperable {
 
         private IngredientTotals(@Nonnull ItemStack[] inputs) {
             this.inputs = inputs.clone();
-            this.ingredients = totalsOf(inputs);
+            this.ingredients = RecipeInputs.totalsOf(inputs);
         }
 
         private boolean isFor(@Nonnull ItemStack[] currentInputs) {
