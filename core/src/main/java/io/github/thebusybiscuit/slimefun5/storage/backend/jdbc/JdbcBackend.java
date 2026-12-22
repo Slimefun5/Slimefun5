@@ -1,6 +1,5 @@
 package io.github.thebusybiscuit.slimefun5.storage.backend.jdbc;
 
-import java.io.File;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -20,20 +19,19 @@ import javax.annotation.Nullable;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.configuration.InvalidConfigurationException;
-import org.bukkit.configuration.file.YamlConfiguration;
 
 import com.google.common.annotations.Beta;
 
 import io.github.bakedlibs.dough.common.CommonPatterns;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.storage.backend.BlockStorageBackend;
+import io.github.thebusybiscuit.slimefun5.storage.backend.StoredMenu;
 
 import me.mrCookieSlime.CSCoreLibPlugin.Configuration.Config;
 import me.mrCookieSlime.Slimefun.api.BlockInfoConfig;
 import me.mrCookieSlime.Slimefun.api.BlockStorage;
 import me.mrCookieSlime.Slimefun.api.inventory.BlockMenu;
 import me.mrCookieSlime.Slimefun.api.inventory.BlockMenuPreset;
-import me.mrCookieSlime.Slimefun.api.inventory.DirtyChestMenu;
 import me.mrCookieSlime.Slimefun.api.inventory.UniversalBlockMenu;
 
 /**
@@ -48,12 +46,6 @@ import me.mrCookieSlime.Slimefun.api.inventory.UniversalBlockMenu;
  */
 @Beta
 public class JdbcBackend implements BlockStorageBackend {
-
-    /**
-     * Never read/written to - Config only touches the filesystem in save(), which we never call.
-     * The in-memory YamlConfiguration passed alongside it is the actual data holder.
-     */
-    private static final File DUMMY_MENU_FILE = new File("");
 
     /** Single embedded connection; all access must go through {@code lock} to keep it thread-safe. */
     private final ConnectionProvider provider;
@@ -111,37 +103,6 @@ public class JdbcBackend implements BlockStorageBackend {
     @Nonnull
     Object lock() {
         return lock;
-    }
-
-    /**
-     * Serializes a {@link DirtyChestMenu} (i.e. {@link BlockMenu} or {@link UniversalBlockMenu}) into the
-     * exact same YAML a {@code .sfi} file holds, by mirroring {@code BlockMenu.save}/{@code UniversalBlockMenu.save}'s
-     * write loop against an in-memory {@link YamlConfiguration} instead of a file-backed one.
-     */
-    @Nonnull
-    private String menuToYaml(@Nonnull DirtyChestMenu menu) {
-        YamlConfiguration yaml = new YamlConfiguration();
-        io.github.bakedlibs.dough.config.Config cfg = new io.github.bakedlibs.dough.config.Config(DUMMY_MENU_FILE, yaml);
-
-        cfg.setValue("preset", menu.getPreset().getID());
-
-        for (int slot : menu.getPreset().getInventorySlots()) {
-            cfg.setValue(String.valueOf(slot), menu.getItemInSlot(slot));
-        }
-
-        return yaml.saveToString();
-    }
-
-    /**
-     * Inverse of {@link #menuToYaml(DirtyChestMenu)}: parses a {@code .sfi}-formatted CLOB back into a
-     * dough {@link io.github.bakedlibs.dough.config.Config} that can be fed verbatim into the existing
-     * {@code BlockMenu}/{@code UniversalBlockMenu} constructors.
-     */
-    @Nonnull
-    private io.github.bakedlibs.dough.config.Config yamlToConfig(@Nonnull String clob) throws InvalidConfigurationException {
-        YamlConfiguration yaml = new YamlConfiguration();
-        yaml.loadFromString(clob);
-        return new io.github.bakedlibs.dough.config.Config(DUMMY_MENU_FILE, yaml);
     }
 
     @Override
@@ -228,15 +189,15 @@ public class JdbcBackend implements BlockStorageBackend {
                             Location location = new Location(world, rs.getInt("x"), rs.getInt("y"), rs.getInt("z"));
 
                             try {
-                                io.github.bakedlibs.dough.config.Config cfg = yamlToConfig(rs.getString("inv"));
-                                BlockMenuPreset preset = BlockMenuPreset.getPreset(cfg.getString("preset"));
+                                StoredMenu stored = StoredMenu.parse(rs.getString("inv"));
+                                BlockMenuPreset preset = BlockMenuPreset.getPreset(stored.getPreset());
 
                                 if (preset == null) {
                                     preset = BlockMenuPreset.getPreset(BlockStorage.checkID(location));
                                 }
 
                                 if (preset != null) {
-                                    result.put(location, new BlockMenu(preset, location, cfg));
+                                    result.put(location, stored.toBlockMenu(preset, location));
                                 }
                             } catch (InvalidConfigurationException e) {
                                 Slimefun.logger().log(Level.SEVERE, e, () -> "Could not parse Block Inventory at " + location);
@@ -268,11 +229,11 @@ public class JdbcBackend implements BlockStorageBackend {
                         String id = rs.getString("id");
 
                         try {
-                            io.github.bakedlibs.dough.config.Config cfg = yamlToConfig(rs.getString("inv"));
-                            BlockMenuPreset preset = BlockMenuPreset.getPreset(cfg.getString("preset"));
+                            StoredMenu stored = StoredMenu.parse(rs.getString("inv"));
+                            BlockMenuPreset preset = BlockMenuPreset.getPreset(stored.getPreset());
 
                             if (preset != null) {
-                                result.put(preset.getID(), new UniversalBlockMenu(preset, cfg));
+                                result.put(preset.getID(), stored.toUniversalMenu(preset));
                             }
                         } catch (InvalidConfigurationException e) {
                             Slimefun.logger().log(Level.SEVERE, e, () -> "Could not parse universal Inventory \"" + id + '"');
@@ -303,7 +264,7 @@ public class JdbcBackend implements BlockStorageBackend {
 
                     try (ResultSet rs = st.executeQuery()) {
                         if (rs.next()) {
-                            return new BlockMenu(preset, l, yamlToConfig(rs.getString("inv")));
+                            return StoredMenu.parse(rs.getString("inv")).toBlockMenu(preset, l);
                         }
                     }
                 }
@@ -478,7 +439,7 @@ public class JdbcBackend implements BlockStorageBackend {
                         upsert.setInt(2, location.getBlockX());
                         upsert.setInt(3, location.getBlockY());
                         upsert.setInt(4, location.getBlockZ());
-                        upsert.setString(5, menuToYaml(menu));
+                        upsert.setString(5, StoredMenu.toYaml(menu));
                         upsert.executeUpdate();
                         flushed.add(menu);
                     }
@@ -578,7 +539,7 @@ public class JdbcBackend implements BlockStorageBackend {
                         }
 
                         upsert.setString(1, entry.getKey());
-                        upsert.setString(2, menuToYaml(menu));
+                        upsert.setString(2, StoredMenu.toYaml(menu));
                         upsert.executeUpdate();
                         flushed.add(menu);
                     }

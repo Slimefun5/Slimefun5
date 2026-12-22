@@ -14,6 +14,7 @@ import javax.annotation.Nullable;
 
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -22,6 +23,8 @@ import com.google.common.annotations.Beta;
 import io.github.bakedlibs.dough.common.CommonPatterns;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.storage.backend.BlockStorageBackend;
+import io.github.thebusybiscuit.slimefun5.storage.backend.RawYaml;
+import io.github.thebusybiscuit.slimefun5.storage.backend.StoredMenu;
 import io.github.thebusybiscuit.slimefun5.utils.NumberUtils;
 
 import me.mrCookieSlime.CSCoreLibPlugin.Configuration.Config;
@@ -159,15 +162,15 @@ public class LegacyFileBackend implements BlockStorageBackend {
                         continue;
                     }
 
-                    io.github.bakedlibs.dough.config.Config cfg = new io.github.bakedlibs.dough.config.Config(file);
-                    BlockMenuPreset preset = BlockMenuPreset.getPreset(cfg.getString("preset"));
+                    StoredMenu stored = StoredMenu.parse(RawYaml.read(file));
+                    BlockMenuPreset preset = BlockMenuPreset.getPreset(stored.getPreset());
 
                     if (preset == null) {
                         preset = BlockMenuPreset.getPreset(BlockStorage.checkID(l));
                     }
 
                     if (preset != null) {
-                        result.put(l, new BlockMenu(preset, l, cfg));
+                        result.put(l, stored.toBlockMenu(preset, l));
                     }
                 } catch (Exception x) {
                     Slimefun.logger().log(Level.SEVERE, x, () -> "An Error occurred while loading this Block Inventory: " + file.getName());
@@ -186,11 +189,11 @@ public class LegacyFileBackend implements BlockStorageBackend {
         for (File file : new File(BlockStorage.PATH_UNIVERSAL_INVENTORIES).listFiles()) {
             if (file.getName().endsWith(".sfi")) {
                 try {
-                    io.github.bakedlibs.dough.config.Config cfg = new io.github.bakedlibs.dough.config.Config(file);
-                    BlockMenuPreset preset = BlockMenuPreset.getPreset(cfg.getString("preset"));
+                    StoredMenu stored = StoredMenu.parse(RawYaml.read(file));
+                    BlockMenuPreset preset = BlockMenuPreset.getPreset(stored.getPreset());
 
                     if (preset != null) {
-                        result.put(preset.getID(), new UniversalBlockMenu(preset, cfg));
+                        result.put(preset.getID(), stored.toUniversalMenu(preset));
                     }
                 } catch (Exception x) {
                     Slimefun.logger().log(Level.SEVERE, x, () -> "An Error occurred while loading this universal Inventory: " + file.getName());
@@ -207,7 +210,11 @@ public class LegacyFileBackend implements BlockStorageBackend {
         File file = new File(BlockStorage.PATH_INVENTORIES + BlockStorage.serializeLocation(l) + ".sfi");
 
         if (file.exists()) {
-            return new BlockMenu(preset, l, new io.github.bakedlibs.dough.config.Config(file));
+            try {
+                return StoredMenu.parse(RawYaml.read(file)).toBlockMenu(preset, l);
+            } catch (IOException | InvalidConfigurationException x) {
+                Slimefun.logger().log(Level.SEVERE, x, () -> "Could not load Block Inventory at " + l);
+            }
         }
 
         return null;

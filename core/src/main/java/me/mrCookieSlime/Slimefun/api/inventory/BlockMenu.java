@@ -16,6 +16,7 @@ import org.bukkit.inventory.ItemStack;
 import io.github.bakedlibs.dough.config.Config;
 import io.github.thebusybiscuit.slimefun5.core.services.localization.PacketTranslationService;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
+import io.github.thebusybiscuit.slimefun5.storage.backend.StoredMenu;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.ReflectionCompat;
 
 import me.mrCookieSlime.Slimefun.api.BlockStorage;
@@ -65,16 +66,10 @@ public class BlockMenu extends DirtyChestMenu {
         this.getContents();
 
         File file = new File("data-storage/Slimefun/stored-inventories/" + serializeLocation(l) + ".sfi");
-        Config cfg = new Config(file);
-        cfg.setValue("preset", preset.getID());
 
-        for (int slot : preset.getInventorySlots()) {
-            cfg.setValue(String.valueOf(slot), getItemInSlot(slot));
+        if (StoredMenu.save(this, file)) {
+            changes = 0;
         }
-
-        cfg.save();
-
-        changes = 0;
     }
 
     /**

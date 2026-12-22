@@ -3,6 +3,7 @@ package me.mrCookieSlime.Slimefun.api.inventory;
 import java.io.File;
 
 import io.github.bakedlibs.dough.config.Config;
+import io.github.thebusybiscuit.slimefun5.storage.backend.StoredMenu;
 
 // This class will be deprecated, relocated and rewritten in a future version.
 public class UniversalBlockMenu extends DirtyChestMenu {
@@ -42,16 +43,10 @@ public class UniversalBlockMenu extends DirtyChestMenu {
         this.getContents();
 
         File file = new File("data-storage/Slimefun/universal-inventories/" + preset.getID() + ".sfi");
-        Config cfg = new Config(file);
-        cfg.setValue("preset", preset.getID());
 
-        for (int slot : preset.getInventorySlots()) {
-            cfg.setValue(String.valueOf(slot), getItemInSlot(slot));
+        if (StoredMenu.save(this, file)) {
+            changes = 0;
         }
-
-        cfg.save();
-
-        changes = 0;
     }
 
 }

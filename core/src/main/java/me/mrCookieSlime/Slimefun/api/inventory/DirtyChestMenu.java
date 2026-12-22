@@ -1,7 +1,9 @@
 package me.mrCookieSlime.Slimefun.api.inventory;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Set;
 
 import javax.annotation.Nonnull;
@@ -27,6 +29,7 @@ public class DirtyChestMenu extends ChestMenu {
 
     protected final BlockMenuPreset preset;
     protected int changes = 1;
+    private final Map<Integer, Object> unreadableItems = new HashMap<>();
 
     public DirtyChestMenu(@Nonnull BlockMenuPreset preset) {
         super(preset.getTitle());
@@ -64,6 +67,12 @@ public class DirtyChestMenu extends ChestMenu {
 
     public int getUnsavedChanges() {
         return changes;
+    }
+
+    /** The stored form of the items this server cannot read, by the slot each was in. They are saved with the menu. */
+    @Nonnull
+    public Map<Integer, Object> getUnreadableItems() {
+        return unreadableItems;
     }
 
     @Nonnull
