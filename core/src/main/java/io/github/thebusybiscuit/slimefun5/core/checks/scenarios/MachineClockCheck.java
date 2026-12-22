@@ -12,6 +12,8 @@ import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.inventory.ItemStack;
 
+import io.github.thebusybiscuit.slimefun5.api.geo.GEOResource;
+import io.github.thebusybiscuit.slimefun5.api.geo.ResourceManager;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun5.core.checks.Check;
 import io.github.thebusybiscuit.slimefun5.core.checks.CheckContext;
@@ -160,6 +162,7 @@ public final class MachineClockCheck implements Check {
                 if (machine.getCapacity() < machine.getEnergyConsumption()) {
                     return "holds " + machine.getCapacity() + " J, less than the " + machine.getEnergyConsumption() + " J one tick uses";
                 }
+                supplyChunkResources();
                 if (!fill(recipe.getInput())) {
                     return "its inputs do not fit its input slots";
                 }
@@ -248,6 +251,14 @@ public final class MachineClockCheck implements Check {
         private void report(String problem) {
             if (problems++ < REPORTS_PER_MACHINE) {
                 context.findings().report(NAME, item.getId(), problem);
+            }
+        }
+
+        /** Leaves one of every chunk resource, as a machine such as the oil pump takes one for each recipe it runs. */
+        private void supplyChunkResources() {
+            ResourceManager resources = Slimefun.getGPSNetwork().getResourceManager();
+            for (GEOResource resource : Slimefun.getRegistry().getGEOResources().values()) {
+                resources.setSupplies(resource, block.getWorld(), block.getX() >> 4, block.getZ() >> 4, 1);
             }
         }
 

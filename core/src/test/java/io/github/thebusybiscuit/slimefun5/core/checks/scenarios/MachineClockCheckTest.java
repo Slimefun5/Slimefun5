@@ -5,6 +5,7 @@ import java.util.Iterator;
 import java.util.Locale;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -15,7 +16,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
+import org.mockito.Mockito;
 
+import io.github.thebusybiscuit.slimefun5.api.geo.GEOResource;
 import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
 import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
@@ -31,6 +34,8 @@ import io.github.thebusybiscuit.slimefun5.implementation.listeners.BlockListener
 import io.github.thebusybiscuit.slimefun5.libraries.keys.NamespacedKey;
 
 import me.mrCookieSlime.Slimefun.Objects.SlimefunItem.abstractItems.AContainer;
+import me.mrCookieSlime.Slimefun.Objects.SlimefunItem.abstractItems.MachineRecipe;
+import me.mrCookieSlime.Slimefun.api.inventory.BlockMenu;
 
 /**
  * @implNote A unit test server starts Slimefun without its listeners and with tickers off, and placing a
@@ -75,6 +80,25 @@ class MachineClockCheckTest {
         Assertions.assertTrue(findings.lines().get(0).contains("used 18 J instead of 9"), () -> findings.lines().toString());
     }
 
+    @Test
+    void aMachineThatNeedsAChunkResourceIsGivenIt() {
+        GEOResource resource = chunkResource();
+        Slimefun.getRegistry().getGEOResources().put(resource.getKey(), resource);
+        machine("CLOCK_PUMP", false, resource);
+
+        Findings findings = run();
+        Sandbox.closeOpen();
+
+        Assertions.assertEquals(0, findings.count(), () -> findings.lines().toString());
+        Assertions.assertTrue(Slimefun.getRegistry().getChunks().isEmpty(), () -> "left behind: " + Slimefun.getRegistry().getChunks().keySet());
+    }
+
+    private static GEOResource chunkResource() {
+        GEOResource resource = Mockito.mock(GEOResource.class);
+        Mockito.when(resource.getKey()).thenReturn(new NamespacedKey(Slimefun.instance(), "clock_resource"));
+        return resource;
+    }
+
     private Findings run() {
         Findings findings = new Findings(line -> {});
         CheckContext context = new CheckContext(findings, Stage.HIGH, true);
@@ -102,8 +126,12 @@ class MachineClockCheckTest {
         };
     }
 
-    /** A one-recipe machine: cobblestone to stone in one second (two ticks) at {@link #CONSUMPTION} J a tick. */
     private static void machine(String id, boolean takesDouble) {
+        machine(id, takesDouble, null);
+    }
+
+    /** A one-recipe machine: cobblestone to stone in one second (two ticks) at {@link #CONSUMPTION} J a tick. */
+    private static void machine(String id, boolean takesDouble, @Nullable GEOResource needed) {
         Slimefun plugin = Slimefun.instance();
         ItemGroup itemGroup = new ItemGroup(new NamespacedKey(plugin, id.toLowerCase(Locale.ROOT)), new ItemStack(Material.IRON_BLOCK));
         AContainer machine = new AContainer(itemGroup, new SlimefunItemStack(id, Material.IRON_BLOCK), RecipeType.NULL, new ItemStack[9]) {
@@ -131,9 +159,18 @@ class MachineClockCheckTest {
                 setCharge(location, Math.max(0, getCharge(location) - 2 * getEnergyConsumption()));
                 return true;
             }
+
+            @Override
+            protected MachineRecipe findNextRecipe(BlockMenu menu) {
+                return needed == null || isSupplied(needed, menu.getLocation()) ? super.findNextRecipe(menu) : null;
+            }
         };
         machine.setCapacity(100).setEnergyConsumption(CONSUMPTION).setProcessingSpeed(1);
         machine.register(plugin);
         machine.load();
+    }
+
+    private static boolean isSupplied(GEOResource resource, Location location) {
+        return Slimefun.getGPSNetwork().getResourceManager().getSupplies(resource, location.getWorld(), location.getBlockX() >> 4, location.getBlockZ() >> 4).orElse(0) > 0;
     }
 }
