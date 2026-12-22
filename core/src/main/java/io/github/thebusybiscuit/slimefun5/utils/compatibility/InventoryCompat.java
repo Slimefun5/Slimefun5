@@ -52,6 +52,20 @@ public final class InventoryCompat {
     }
 
     /**
+     * The plain containers that using up all of {@code item} leaves, one for each, such as a bucket of a lava bucket.
+     *
+     * @return the containers, or {@code null} when the item leaves none
+     */
+    @Nullable
+    public static ItemStack emptyContainerOf(@Nonnull ItemStack item) {
+        ItemStack container = item.clone();
+        container.setAmount(1);
+        ItemUtils.consumeItem(container, 1, true);
+
+        return isEmptied(container) ? null : new ItemStack(container.getType(), item.getAmount());
+    }
+
+    /**
      * Consumes {@code amount} of the stacks {@code predicate} accepts, slot by slot through
      * {@link #consumeSlot(Inventory, int, int, boolean)}, in place of dough's {@code InvUtils#removeItem}, which
      * empties live mirrors with {@code setAmount(0)} and so takes nothing on 1.8 to 1.10.

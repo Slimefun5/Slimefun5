@@ -1,6 +1,7 @@
 package io.github.thebusybiscuit.slimefun5.core.checks.scenarios;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Iterator;
@@ -44,6 +45,7 @@ import io.github.thebusybiscuit.slimefun5.libraries.keys.NamespacedKey;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.StandIns;
 
 import me.mrCookieSlime.Slimefun.Objects.SlimefunItem.abstractItems.AContainer;
+import me.mrCookieSlime.Slimefun.Objects.SlimefunItem.abstractItems.MachineRecipe;
 import me.mrCookieSlime.Slimefun.api.inventory.BlockMenuPreset;
 import me.mrCookieSlime.Slimefun.api.item_transport.ItemTransportFlow;
 
@@ -279,6 +281,29 @@ class RecipeCraftTypesTest {
 
         Assertions.assertEquals(0, findings.count(), () -> findings.lines().toString());
         Assertions.assertTrue(summary().startsWith("Recipes crafted through their real type: 1 crafted,"), summary());
+    }
+
+    @Test
+    void anOutputTheMachineGivesTwiceIsNotAmongItsRecipes() {
+        assertNotAmongRecipes(new ItemStack(Material.OBSIDIAN), new ItemStack(Material.OBSIDIAN));
+    }
+
+    @Test
+    void anEmptyContainerTooManyIsNotAmongTheRecipes() {
+        assertNotAmongRecipes(new ItemStack(Material.OBSIDIAN), new ItemStack(Material.BUCKET, 2));
+        assertNotAmongRecipes(new ItemStack(Material.OBSIDIAN), new ItemStack(Material.BUCKET), new ItemStack(Material.BUCKET));
+    }
+
+    @Test
+    void theEmptyContainerOfAnotherInputIsNotAmongTheRecipes() {
+        assertNotAmongRecipes(new ItemStack(Material.OBSIDIAN), new ItemStack(Material.GLASS_BOTTLE));
+    }
+
+    private static void assertNotAmongRecipes(ItemStack... outputs) {
+        ItemStack[] lava = {new ItemStack(Material.LAVA_BUCKET)};
+        ItemStack[] declared = {new ItemStack(Material.OBSIDIAN)};
+
+        Assertions.assertFalse(RecipeCraftCheck.isAmongRecipes(lava, declared, Collections.singletonList(new MachineRecipe(1, lava, outputs))), () -> Arrays.toString(outputs));
     }
 
     @Test

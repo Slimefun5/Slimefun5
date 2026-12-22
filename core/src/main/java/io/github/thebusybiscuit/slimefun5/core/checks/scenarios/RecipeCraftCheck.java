@@ -13,6 +13,7 @@ import java.util.TreeSet;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -27,7 +28,9 @@ import io.github.thebusybiscuit.slimefun5.core.checks.Stage;
 import io.github.thebusybiscuit.slimefun5.core.machines.UncraftableItems;
 import io.github.thebusybiscuit.slimefun5.core.machines.VersionItemForms;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
+import io.github.thebusybiscuit.slimefun5.implementation.SlimefunItems;
 import io.github.thebusybiscuit.slimefun5.utils.SlimefunUtils;
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.InventoryCompat;
 
 import me.mrCookieSlime.Slimefun.Objects.SlimefunItem.abstractItems.AContainer;
 import me.mrCookieSlime.Slimefun.Objects.SlimefunItem.abstractItems.MachineRecipe;
@@ -166,9 +169,9 @@ public final class RecipeCraftCheck implements Check {
         return found;
     }
 
-    private static boolean isAmongRecipes(ItemStack[] inputs, ItemStack[] outputs, List<MachineRecipe> recipes) {
+    static boolean isAmongRecipes(ItemStack[] inputs, ItemStack[] outputs, List<MachineRecipe> recipes) {
         for (MachineRecipe recipe : recipes) {
-            if (sameStacks(inputs, recipe.getInput()) && holdsAll(recipe.getOutput(), outputs)) {
+            if (sameStacks(inputs, recipe.getInput()) && givesOnly(outputs, recipe)) {
                 return true;
             }
         }
@@ -193,20 +196,34 @@ public final class RecipeCraftCheck implements Check {
     }
 
     /**
-     * Whether {@code machine} holds every one of the {@code declared} stacks, whatever else it holds beside them.
-     *
-     * @implNote An item declares one output, while its machine may give back more, such as the empty bucket of a
-     *           consumed bucket.
+     * Whether the recipe gives every one of the {@code declared} stacks and beside them nothing but the emptied
+     * containers of the inputs it consumes, which an item's single declared output cannot name.
      */
-    private static boolean holdsAll(ItemStack[] machine, ItemStack[] declared) {
+    private static boolean givesOnly(ItemStack[] declared, MachineRecipe recipe) {
         List<ItemStack> unmatched = new ArrayList<>();
-        Collections.addAll(unmatched, presentCopies(machine));
+        Collections.addAll(unmatched, presentCopies(recipe.getOutput()));
         for (ItemStack stack : declared) {
             if (!removeEqual(unmatched, stack)) {
                 return false;
             }
         }
-        return true;
+        for (ItemStack input : presentCopies(recipe.getInput())) {
+            ItemStack container = emptiedContainer(input);
+            if (container != null) {
+                removeEqual(unmatched, container);
+            }
+        }
+        return unmatched.isEmpty();
+    }
+
+    @Nullable
+    private static ItemStack emptiedContainer(ItemStack input) {
+        SlimefunItem item = SlimefunItem.getByItem(input);
+        if (item == null) {
+            return InventoryCompat.emptyContainerOf(input);
+        }
+        boolean isBucket = item.getId().equals(SlimefunItems.OIL_BUCKET.getItemId()) || item.getId().equals(SlimefunItems.FUEL_BUCKET.getItemId());
+        return isBucket ? new ItemStack(Material.BUCKET, input.getAmount()) : null;
     }
 
     private static boolean removeEqual(List<ItemStack> stacks, ItemStack wanted) {
