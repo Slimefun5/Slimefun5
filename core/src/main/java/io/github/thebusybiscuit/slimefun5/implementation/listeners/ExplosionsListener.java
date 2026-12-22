@@ -27,7 +27,7 @@ import org.bukkit.inventory.ItemStack;
 
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun5.core.attributes.WitherProof;
-import io.github.thebusybiscuit.slimefun5.core.handlers.BlockBreakHandler;
+import io.github.thebusybiscuit.slimefun5.core.handlers.BlockBreakAttempt;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 
 import me.mrCookieSlime.Slimefun.api.BlockStorage;
@@ -107,29 +107,32 @@ public class ExplosionsListener implements Listener {
 
     private void removeResistantBlock(@Nonnull Block block, @Nonnull SlimefunItem slimefunItem) {
         // Fixes #3414 - This check removes the ghost block created by withers.
-        if (!(slimefunItem instanceof WitherProof)
-            && !slimefunItem.callItemHandler(BlockBreakHandler.class, handler -> handleExplosion(handler, block))
-        ) {
-            BlockStorage.clearBlockInfo(block);
-            block.setType(Material.AIR);
+        if (!(slimefunItem instanceof WitherProof)) {
+            List<ItemStack> drops = new ArrayList<>();
+            boolean[] allowed = { true };
+            boolean mayGo = BlockBreakAttempt.run(slimefunItem, block, drops, handler -> {
+                allowed[0] = handler.isExplosionAllowed(block);
+
+                if (allowed[0]) {
+                    handler.onExplode(block, drops);
+                }
+            });
+
+            if (mayGo && allowed[0]) {
+                destroy(block, drops);
+            }
         }
     }
 
     @ParametersAreNonnullByDefault
-    private void handleExplosion(BlockBreakHandler handler, Block block) {
-        if (handler.isExplosionAllowed(block)) {
-            BlockStorage.clearBlockInfo(block);
-            block.setType(Material.AIR);
+    private void destroy(Block block, List<ItemStack> drops) {
+        BlockStorage.clearBlockInfo(block);
+        block.setType(Material.AIR);
 
-            List<ItemStack> drops = new ArrayList<>();
-            handler.onExplode(block, drops);
-
-            for (ItemStack drop : drops) {
-                if (drop != null && !MaterialCompat.isAir(drop.getType())) {
-                    block.getWorld().dropItemNaturally(block.getLocation(), drop);
-                }
+        for (ItemStack drop : drops) {
+            if (drop != null && !MaterialCompat.isAir(drop.getType())) {
+                block.getWorld().dropItemNaturally(block.getLocation(), drop);
             }
         }
     }
 }
-

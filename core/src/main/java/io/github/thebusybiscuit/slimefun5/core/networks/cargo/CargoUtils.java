@@ -296,15 +296,18 @@ final class CargoUtils {
                 if (currentAmount < maxStackSize) {
                     int amount = currentAmount + stack.getAmount();
 
-                    itemInSlot.setAmount(Math.min(amount, maxStackSize));
+                    ItemStack merged = itemInSlot.clone();
+                    merged.setAmount(Math.min(amount, maxStackSize));
+
+                    // The menu may refuse this by throwing, so neither stack changes before it did not.
+                    menu.replaceExistingItem(slot, merged);
+
                     if (amount > maxStackSize) {
                         stack.setAmount(amount - maxStackSize);
-                    } else {
-                        stack = null;
+                        return stack;
                     }
 
-                    menu.replaceExistingItem(slot, itemInSlot);
-                    return stack;
+                    return null;
                 } else if (smartFill) {
                     return stack;
                 }

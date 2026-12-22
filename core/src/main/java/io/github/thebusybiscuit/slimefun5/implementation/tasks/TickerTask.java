@@ -248,6 +248,13 @@ public class TickerTask implements Runnable {
         deletionQueue.putAll(locations);
     }
 
+    /** Keeps the data of a block whose deletion was queued but which stays after all. */
+    public void cancelDelete(@Nonnull Location l) {
+        Validate.notNull(l, "Location must not be null!");
+
+        deletionQueue.remove(l);
+    }
+
     /**
      * This method checks if the given {@link Location} has been reserved
      * by this {@link TickerTask}.

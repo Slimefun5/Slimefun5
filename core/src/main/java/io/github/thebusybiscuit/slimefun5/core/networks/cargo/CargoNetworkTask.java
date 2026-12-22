@@ -16,6 +16,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 import org.bukkit.Location;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
@@ -75,7 +76,7 @@ class CargoNetworkTask implements Runnable {
                 Location input = entry.getKey();
                 Optional<Block> attachedBlock = network.getAttachedBlock(input);
 
-                attachedBlock.ifPresent(block -> routeItems(input, block, entry.getValue(), outputs));
+                attachedBlock.ifPresent(block -> serveInput(input, block, entry.getValue()));
 
                 // This will prevent this timings from showing up for the Cargo Manager
                 timestamp += Slimefun.getProfiler().closeEntry(entry.getKey(), inputNode, nodeTimestamp);
@@ -86,6 +87,15 @@ class CargoNetworkTask implements Runnable {
 
         // Submit a timings report
         Slimefun.getProfiler().closeEntry(network.getRegulator(), SlimefunItems.CARGO_MANAGER.getItem(), timestamp);
+    }
+
+    @ParametersAreNonnullByDefault
+    private void serveInput(Location inputNode, Block inputTarget, int frequency) {
+        try {
+            routeItems(inputNode, inputTarget, frequency, outputs);
+        } catch (Exception | LinkageError x) {
+            network.reportFault(inputTarget, x);
+        }
     }
 
     @ParametersAreNonnullByDefault
@@ -105,7 +115,17 @@ class CargoNetworkTask implements Runnable {
         }
 
         if (stack != null) {
+            putBack(inputTarget, previousSlot, stack);
+        }
+    }
+
+    @ParametersAreNonnullByDefault
+    private void putBack(Block inputTarget, int previousSlot, ItemStack stack) {
+        try {
             insertItem(inputTarget, previousSlot, stack);
+        } catch (Exception | LinkageError x) {
+            network.reportFault(inputTarget, x);
+            SlimefunUtils.spawnItem(inputTarget.getRelative(BlockFace.UP).getLocation(), stack, ItemSpawnReason.CARGO_OVERFLOW);
         }
     }
 
@@ -179,7 +199,7 @@ class CargoNetworkTask implements Runnable {
                     wrapper = ItemStackWrapper.wrap(item);
                 }
 
-                item = CargoUtils.insert(network, inventories, output.getBlock(), target.get(), smartFill, item, wrapper);
+                item = insertOrKeep(output, target.get(), smartFill, item, wrapper);
 
                 if (item == null) {
                     if (roundrobin) {
@@ -193,6 +213,18 @@ class CargoNetworkTask implements Runnable {
         }
 
         return item;
+    }
+
+    /** @return what the target did not take, which is everything when it throws */
+    @Nullable
+    @ParametersAreNonnullByDefault
+    private ItemStack insertOrKeep(Location outputNode, Block target, boolean smartFill, ItemStack item, ItemStackWrapper wrapper) {
+        try {
+            return CargoUtils.insert(network, inventories, outputNode.getBlock(), target, smartFill, item, wrapper);
+        } catch (Exception | LinkageError x) {
+            network.reportFault(target, x);
+            return item;
+        }
     }
 
     /**

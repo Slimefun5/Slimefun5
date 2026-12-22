@@ -90,8 +90,7 @@ final class TickerFaults {
         if (reportedAddons.add(addon.getName())) {
             Slimefun.logger().log(Level.SEVERE, error, () -> describe(addon) + " needs something that is missing here, with Slimefun v" + Slimefun.getVersion()
                 + " (" + error + "). Its item " + item.getId() + " stopped working, and others of it may follow. Their blocks and contents are kept, "
-                + "but do not break them until then: breaking one can fail for the same reason and lose its contents. "
-                + "Update Slimefun and " + addon.getName() + ", then restart the server.");
+                + "and one that cannot be broken now can be after the update. Update Slimefun and " + addon.getName() + ", then restart the server.");
         } else {
             Slimefun.logger().log(Level.SEVERE, () -> item.getId() + " of " + addon.getName() + " stopped working too (" + error + ")");
         }

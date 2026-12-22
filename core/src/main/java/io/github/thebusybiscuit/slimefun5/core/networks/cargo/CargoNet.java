@@ -11,12 +11,16 @@ import java.util.logging.Level;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import javax.annotation.ParametersAreNonnullByDefault;
 
 import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.inventory.ItemStack;
 
+import io.github.bakedlibs.dough.blocks.BlockPosition;
 import io.github.bakedlibs.dough.common.CommonPatterns;
+import io.github.thebusybiscuit.slimefun5.api.ErrorReport;
+import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun5.api.network.Network;
 import io.github.thebusybiscuit.slimefun5.api.network.NetworkComponent;
 import io.github.thebusybiscuit.slimefun5.core.attributes.HologramOwner;
@@ -48,6 +52,7 @@ public class CargoNet extends AbstractItemNetwork implements HologramOwner {
     private final Set<Location> outputNodes = new HashSet<>();
 
     protected final Map<Location, Integer> roundRobin = new HashMap<>();
+    private final Set<Location> reportedFaults = new HashSet<>();
     private int tickDelayThreshold = 0;
 
     public static @Nullable CargoNet getNetworkFromLocation(@Nonnull Location l) {
@@ -167,6 +172,20 @@ public class CargoNet extends AbstractItemNetwork implements HologramOwner {
 
             CargoNetworkTask runnable = new CargoNetworkTask(this, inputs, outputs);
             Slimefun.runSync(runnable);
+        }
+    }
+
+    /** Reports a block this network cannot serve, once, since it is asked again on every run. */
+    @ParametersAreNonnullByDefault
+    void reportFault(Block block, Throwable x) {
+        SlimefunItem item = BlockStorage.check(block);
+
+        if (reportedFaults.add(block.getLocation())) {
+            if (item != null) {
+                new ErrorReport<>(x, block.getLocation(), item);
+            } else {
+                Slimefun.logger().log(Level.SEVERE, x, () -> "An Exception was caught while ticking a Cargo network @ " + new BlockPosition(regulator));
+            }
         }
     }
 

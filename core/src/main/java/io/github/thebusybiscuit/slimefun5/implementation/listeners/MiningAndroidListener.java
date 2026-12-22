@@ -1,5 +1,7 @@
 package io.github.thebusybiscuit.slimefun5.implementation.listeners;
 
+import java.util.ArrayList;
+
 import javax.annotation.Nonnull;
 
 import org.bukkit.event.EventHandler;
@@ -7,6 +9,7 @@ import org.bukkit.event.Listener;
 
 import io.github.thebusybiscuit.slimefun5.api.events.AndroidMineEvent;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItem;
+import io.github.thebusybiscuit.slimefun5.core.handlers.BlockBreakAttempt;
 import io.github.thebusybiscuit.slimefun5.core.handlers.BlockBreakHandler;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 
@@ -34,13 +37,17 @@ public class MiningAndroidListener implements Listener {
 
         // Fixes #2839 - Can't believe we forgot a null check here
         if (slimefunItem != null) {
-            slimefunItem.callItemHandler(BlockBreakHandler.class, handler -> {
+            boolean mayGo = BlockBreakAttempt.run(slimefunItem, e.getBlock(), new ArrayList<>(), handler -> {
                 if (handler.isAndroidAllowed(e.getBlock())) {
                     handler.onAndroidBreak(e);
                 } else {
                     e.setCancelled(true);
                 }
             });
+
+            if (!mayGo) {
+                e.setCancelled(true);
+            }
         }
     }
 }

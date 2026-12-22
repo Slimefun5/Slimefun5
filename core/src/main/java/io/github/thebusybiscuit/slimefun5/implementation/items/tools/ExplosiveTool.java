@@ -31,6 +31,7 @@ import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
 import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
 import io.github.thebusybiscuit.slimefun5.core.attributes.DamageableItem;
 import io.github.thebusybiscuit.slimefun5.core.attributes.NotPlaceable;
+import io.github.thebusybiscuit.slimefun5.core.handlers.BlockBreakAttempt;
 import io.github.thebusybiscuit.slimefun5.core.handlers.BlockBreakHandler;
 import io.github.thebusybiscuit.slimefun5.core.handlers.ToolUseHandler;
 import io.github.thebusybiscuit.slimefun5.core.services.sounds.SoundEffect;
@@ -201,10 +202,10 @@ public class ExplosiveTool extends SimpleSlimefunItem<ToolUseHandler> implements
              * Fixes #3036 and handling in general.
              * Call the BlockBreakHandler if the block has one to allow for proper handling.
              */
-            sfItem.callItemHandler(BlockBreakHandler.class, handler -> handler.onPlayerBreak(dummyEvent, item, drops));
+            boolean mayGo = BlockBreakAttempt.run(sfItem, b, drops, handler -> handler.onPlayerBreak(dummyEvent, item, drops));
 
             // Make sure the event wasn't cancelled by the BlockBreakHandler.
-            if (!dummyEvent.isCancelled()) {
+            if (mayGo && !dummyEvent.isCancelled()) {
                 drops.addAll(sfItem.getDrops(p));
                 b.setType(Material.AIR);
                 BlockStorage.clearBlockInfo(b);

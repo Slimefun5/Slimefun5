@@ -46,6 +46,7 @@ import io.github.thebusybiscuit.slimefun5.api.events.SlimefunBlockPlaceEvent;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun5.api.MinecraftVersion;
 import io.github.thebusybiscuit.slimefun5.core.attributes.NotPlaceable;
+import io.github.thebusybiscuit.slimefun5.core.handlers.BlockBreakAttempt;
 import io.github.thebusybiscuit.slimefun5.core.handlers.BlockBreakHandler;
 import io.github.thebusybiscuit.slimefun5.core.handlers.BlockPlaceHandler;
 import io.github.thebusybiscuit.slimefun5.core.handlers.ToolUseHandler;
@@ -226,7 +227,11 @@ public class BlockListener implements Listener {
         if (!e.isCancelled()) {
             // Checks for Slimefun sensitive blocks above, using Slimefun Tags
             // TODO: merge this with the vanilla sensitive block check (when 1.18- is dropped)
-            checkForSensitiveBlockAbove(e.getPlayer(), e.getBlock(), item);
+            if (!breakSensitiveBlockAbove(e.getPlayer(), e.getBlock(), item)) {
+                e.setCancelled(true);
+                dropItems(e, drops);
+                return;
+            }
 
             callBlockHandler(e, item, drops, sfItem);
 
@@ -239,9 +244,7 @@ public class BlockListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onExplosiveToolBlockBreak(ExplosiveToolBreakBlocksEvent e) {
-        for (Block block : e.getAdditionalBlocks()) {
-            checkForSensitiveBlockAbove(e.getPlayer(), block, e.getItemInHand());
-        }
+        e.getAdditionalBlocks().removeIf(block -> !breakSensitiveBlockAbove(e.getPlayer(), block, e.getItemInHand()));
     }
 
     @ParametersAreNonnullByDefault
@@ -268,7 +271,9 @@ public class BlockListener implements Listener {
         }
 
         if (sfItem != null && !sfItem.useVanillaBlockBreaking()) {
-            sfItem.callItemHandler(BlockBreakHandler.class, handler -> handler.onPlayerBreak(e, item, drops));
+            if (!BlockBreakAttempt.run(sfItem, e.getBlock(), drops, handler -> handler.onPlayerBreak(e, item, drops))) {
+                e.setCancelled(true);
+            }
 
             if (e.isCancelled()) {
                 return;
@@ -324,9 +329,11 @@ public class BlockListener implements Listener {
      *            The {@link Block} that was broken
      * @param item
      *            The {@link ItemStack} that was used to break the {@link Block}
+     *
+     * @return Whether the {@link Block} may be broken, which it may not while the one above has to stay
      */
     @ParametersAreNonnullByDefault
-    private void checkForSensitiveBlockAbove(Player player, Block block, ItemStack item) {
+    private boolean breakSensitiveBlockAbove(Player player, Block block, ItemStack item) {
         Block blockAbove = block.getRelative(BlockFace.UP);
 
         if (SlimefunTag.SENSITIVE_MATERIALS.isTagged(blockAbove.getType())) {
@@ -340,7 +347,10 @@ public class BlockListener implements Listener {
                 BlockBreakEvent dummyEvent = new BlockBreakEvent(blockAbove, player);
                 List<ItemStack> drops = new ArrayList<>(sfItem.getDrops(player));
 
-                sfItem.callItemHandler(BlockBreakHandler.class, handler -> handler.onPlayerBreak(dummyEvent, item, drops));
+                if (!BlockBreakAttempt.run(sfItem, blockAbove, drops, handler -> handler.onPlayerBreak(dummyEvent, item, drops))) {
+                    return false;
+                }
+
                 blockAbove.setType(Material.AIR);
 
                 if (!dummyEvent.isCancelled() && !Boolean.FALSE.equals(ReflectionCompat.invoke(dummyEvent, "isDropItems"))) {
@@ -355,6 +365,8 @@ public class BlockListener implements Listener {
                 BlockStorage.clearBlockInfo(blockAbove);
             }
         }
+
+        return true;
     }
 
     /**
