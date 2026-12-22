@@ -26,7 +26,6 @@ import org.bukkit.block.BlockState;
 import org.bukkit.block.Dispenser;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
 
@@ -266,22 +265,22 @@ public abstract class MultiBlockMachine extends SlimefunItem implements NotPlace
     }
 
     /**
-     * Hands out the output of a {@link MultiBlockMachine}: into an {@link OutputChest}, else into the container, and
+     * Hands out the output of a {@link MultiBlockMachine}: into an {@link OutputChest}, else into the dispenser, and
      * onto the ground where neither has room.
      *
-     * @implNote The container is looked up now: it may have been broken while the machine was crafting, and an
+     * @implNote The dispenser is looked up now: it may have been broken while the machine was crafting, and an
      *           inventory held since then would swallow the output.
      *
      * @param outputItem
      *            A crafted {@link ItemStack} from {@link MultiBlockMachine}
      * @param block
-     *            Main {@link Block} of our {@link Container} from {@link MultiBlockMachine}
+     *            The {@link Block} the machine's {@link Dispenser} stands at
      */
     @ParametersAreNonnullByDefault
     protected void handleCraftedItem(ItemStack outputItem, Block block) {
         BlockState state = PaperLib.getBlockState(block, false).getState();
-        Inventory container = state instanceof InventoryHolder ? ((InventoryHolder) state).getInventory() : null;
-        deposit(outputItem, OutputChest.findOutputChestFor(block, outputItem).orElse(container), block);
+        Inventory dispenser = state instanceof Dispenser ? ((Dispenser) state).getInventory() : null;
+        deposit(outputItem, OutputChest.findOutputChestFor(block, outputItem).orElse(dispenser), block);
     }
 
     /** Puts {@code item} into {@code target}, or onto the ground at {@code block} what finds no room there. */

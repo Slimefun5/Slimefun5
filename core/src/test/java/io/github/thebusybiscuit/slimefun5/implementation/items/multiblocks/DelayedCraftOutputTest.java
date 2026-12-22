@@ -36,6 +36,16 @@ class DelayedCraftOutputTest extends DispenserMachineTestSetup {
         Assertions.assertEquals(0, dropped(Material.DIAMOND), this::shown);
     }
 
+    @Test
+    void aDelayedCraftGoesIntoNoOtherContainerNowStandingThere() throws ReflectiveOperationException {
+        startCompressing();
+        dispenserBlock.setType(Material.FURNACE);
+
+        server.getScheduler().performTicks(70);
+
+        Assertions.assertEquals(2, dropped(Material.DIAMOND), this::shown);
+    }
+
     /** @implNote On its unit test version the plugin runs a delayed task at once. */
     private void startCompressing() throws ReflectiveOperationException {
         SimulatedVersion.set(MinecraftVersion.MINECRAFT_1_21);
