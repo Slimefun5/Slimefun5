@@ -1,26 +1,30 @@
 package io.github.thebusybiscuit.slimefun5.storage.backend.legacy;
 
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.logging.Level;
+
+import javax.annotation.Nonnull;
+
+import org.bukkit.Bukkit;
+import org.bukkit.configuration.ConfigurationSection;
+
+import com.google.common.annotations.Beta;
+
 import io.github.bakedlibs.dough.config.Config;
 import io.github.thebusybiscuit.slimefun5.api.gps.Waypoint;
 import io.github.thebusybiscuit.slimefun5.api.player.PlayerBackpack;
 import io.github.thebusybiscuit.slimefun5.api.researches.Research;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.storage.Storage;
+import io.github.thebusybiscuit.slimefun5.storage.backend.BackpackYaml;
+import io.github.thebusybiscuit.slimefun5.storage.backend.RawYaml;
+import io.github.thebusybiscuit.slimefun5.storage.backend.WaypointIds;
 import io.github.thebusybiscuit.slimefun5.storage.data.PlayerData;
-
-import org.bukkit.Bukkit;
-import org.bukkit.Location;
-import org.bukkit.inventory.ItemStack;
-
-import com.google.common.annotations.Beta;
-
-import javax.annotation.Nonnull;
-
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Set;
-import java.util.UUID;
-import java.util.logging.Level;
+import io.github.thebusybiscuit.slimefun5.storage.data.StoredKeys;
 
 @Beta
 public class LegacyStorage implements Storage {
@@ -32,136 +36,160 @@ public class LegacyStorage implements Storage {
      */
     public static final int CURRENT_FORMAT_VERSION = 1;
 
+    private static final String PLAYERS = "data-storage/Slimefun/Players/";
+    private static final String WAYPOINTS = "data-storage/Slimefun/waypoints/";
+    private static final BackpackYaml BACKPACKS = new BackpackYaml("contents");
+
     @Override
     public PlayerData loadPlayerData(@Nonnull UUID uuid) {
         long start = System.nanoTime();
 
-        Config playerFile = new Config("data-storage/Slimefun/Players/" + uuid + ".yml");
+        PlayerYamlFile playerFile = new PlayerYamlFile(PLAYERS + uuid + ".yml");
+        warnAboutNewerFormat(uuid, playerFile.config());
 
+        Map<Integer, Object> unreadableBackpacks = new HashMap<>();
+        PlayerData data = new PlayerData(
+            loadResearches(playerFile.config()),
+            loadBackpacks(uuid, playerFile, unreadableBackpacks),
+            // Not too sure why this is its own file
+            loadWaypoints(uuid, new PlayerYamlFile(WAYPOINTS + uuid + ".yml"))
+        );
+        data.getUnreadableBackpacks().putAll(unreadableBackpacks);
+
+        Slimefun.getAnalyticsService().recordPlayerProfileDataTime("legacy", true, System.nanoTime() - start);
+        return data;
+    }
+
+    private static void warnAboutNewerFormat(UUID uuid, Config playerFile) {
         int formatVersion = playerFile.contains("format_version") ? playerFile.getInt("format_version") : 1;
 
         if (formatVersion > CURRENT_FORMAT_VERSION) {
             // File came from a newer Slimefun than this one - load best-effort rather than corrupt it.
             Slimefun.logger().log(Level.WARNING, "Player data for {0} was written by a newer Slimefun (format v{1} > v{2}); loading best-effort.", new Object[] { uuid, formatVersion, CURRENT_FORMAT_VERSION });
         }
-        // Not too sure why this is its own file
-        Config waypointsFile = new Config("data-storage/Slimefun/waypoints/" + uuid + ".yml");
+    }
 
+    private static Set<Research> loadResearches(Config playerFile) {
         Set<Research> researches = new HashSet<>();
+
         for (Research research : Slimefun.getRegistry().getResearches()) {
             if (playerFile.contains("researches." + research.getID())) {
                 researches.add(research);
             }
         }
 
-        HashMap<Integer, PlayerBackpack> backpacks = new HashMap<>();
-        for (String key : playerFile.getKeys("backpacks")) {
+        return researches;
+    }
+
+    private static Map<Integer, PlayerBackpack> loadBackpacks(UUID uuid, PlayerYamlFile playerFile, Map<Integer, Object> unreadable) {
+        Map<Integer, PlayerBackpack> backpacks = new HashMap<>();
+
+        playerFile.raw("backpacks").forEach((key, raw) -> {
             try {
                 int id = Integer.parseInt(key);
-                int size = playerFile.getInt("backpacks." + key + ".size");
 
-                HashMap<Integer, ItemStack> items = new HashMap<>();
-                for (int i = 0; i < size; i++) {
-                    int slot = i;
-
-                    try {
-                        items.put(slot, playerFile.getItem("backpacks." + key + ".contents." + slot));
-                    } catch (Exception itemError) {
-                        // A single un-deserializable item (e.g. from an upstream addon) must not cost the
-                        // whole backpack - drop just that slot and keep the rest.
-                        Slimefun.logger().log(Level.WARNING, itemError, () -> "Skipped an unreadable item in backpack \"" + key + "\" slot " + slot + " for Player \"" + uuid + '"');
-                    }
+                try {
+                    ConfigurationSection section = playerFile.section("backpacks." + key);
+                    backpacks.put(id, BACKPACKS.read(uuid, id, section.getInt("size"), section, RawYaml.asMap(raw)));
+                } catch (RuntimeException x) {
+                    unreadable.put(id, raw);
+                    Slimefun.logger().log(Level.WARNING, x, () -> "Could not load Backpack \"" + key + "\" for Player \"" + uuid + "\". It stays in the file as it is.");
                 }
-
-                PlayerBackpack backpack = PlayerBackpack.load(uuid, id, size, items);
-
-                backpacks.put(id, backpack);
-            } catch (Exception x) {
+            } catch (NumberFormatException x) {
                 Slimefun.logger().log(Level.WARNING, x, () -> "Could not load Backpack \"" + key + "\" for Player \"" + uuid + '"');
             }
-        }
+        });
 
+        return backpacks;
+    }
+
+    private static Set<Waypoint> loadWaypoints(UUID uuid, PlayerYamlFile waypointsFile) {
+        Config config = waypointsFile.config();
         Set<Waypoint> waypoints = new HashSet<>();
-        for (String key : waypointsFile.getKeys()) {
+
+        for (String key : waypointsFile.keys()) {
             try {
-                if (waypointsFile.contains(key + ".world") && Bukkit.getWorld(waypointsFile.getString(key + ".world")) != null) {
-                    String waypointName = waypointsFile.getString(key + ".name");
-                    Location loc = waypointsFile.getLocation(key);
-                    waypoints.add(new Waypoint(uuid, key, loc, waypointName));
+                if (config.contains(key + ".world") && Bukkit.getWorld(config.getString(key + ".world")) != null) {
+                    waypoints.add(new Waypoint(uuid, key, config.getLocation(key), config.getString(key + ".name")));
                 }
             } catch (Exception x) {
                 Slimefun.logger().log(Level.WARNING, x, () -> "Could not load Waypoint \"" + key + "\" for Player \"" + uuid + '"');
             }
         }
 
-        long end = System.nanoTime();
-        Slimefun.getAnalyticsService().recordPlayerProfileDataTime("legacy", true, end - start);
-
-        return new PlayerData(researches, backpacks, waypoints);
+        return waypoints;
     }
 
     /**
-     * @implNote The current design of saving all at once isn't great, this will be refined.
+     * @implNote Changes what the files hold instead of writing them anew, so all they hold beside this data stays, such as
+     *           the researches of an addon that is off.
      */
     @Override
     public void savePlayerData(@Nonnull UUID uuid, @Nonnull PlayerData data) {
         long start = System.nanoTime();
+        StoredKeys before = data.getStoredKeys();
+        StoredKeys now = StoredKeys.of(data);
 
-        Config playerFile = new Config("data-storage/Slimefun/Players/" + uuid + ".yml");
-        // Not too sure why this is its own file
-        Config waypointsFile = new Config("data-storage/Slimefun/waypoints/" + uuid + ".yml");
-
+        PlayerYamlFile playerFile = new PlayerYamlFile(PLAYERS + uuid + ".yml");
         // Stamp the format version so future builds can migrate this file safely.
-        playerFile.setValue("format_version", CURRENT_FORMAT_VERSION);
+        playerFile.config().setValue("format_version", CURRENT_FORMAT_VERSION);
+        saveResearches(playerFile.config(), before, now);
+        saveBackpacks(playerFile, data, StoredKeys.lost(before.getBackpacks(), now.getBackpacks()));
 
-        playerFile.setValue("rearches", null);
-        for (Research research : Slimefun.getRegistry().getResearches()) {
-            if (data.getResearches().contains(research)) {
-                playerFile.setValue("researches." + research.getID(), true);
-
-            // Remove the research if it's no longer researched
-            // ----
-            // We have a duplicate ID (173) used for both Coal Gen and Bio Reactor
-            // If you researched the Goal Gen we would remove it on save if you didn't also have the Bio Reactor
-            // Due to the fact we would set it as researched (true in the branch above) on Coal Gen
-            // but then go into this branch and remove it if you didn't have Bio Reactor
-            // Sooooo we're gonna hack this for now while we move away from the Legacy Storage
-            // Let's make sure the user doesn't have _any_ research with this ID and _then_ remove it
-            } else if (
-                playerFile.contains("researches." + research.getID())
-                && !data.getResearches().stream().anyMatch((r) -> r.getID() == research.getID())
-            ) {
-                playerFile.setValue("researches." + research.getID(), null);
-            }
-        }
-
-        for (PlayerBackpack backpack : data.getBackpacks().values()) {
-            playerFile.setValue("backpacks." + backpack.getId() + ".size", backpack.getSize());
-
-            for (int i = 0; i < backpack.getSize(); i++) {
-                ItemStack item = backpack.getInventory().getItem(i);
-                if (item != null) {
-                    playerFile.setValue("backpacks." + backpack.getId() + ".contents." + i, item);
-
-                // Remove the item if it's no longer in the inventory
-                } else if (playerFile.contains("backpacks." + backpack.getId() + ".contents." + i)) {
-                    playerFile.setValue("backpacks." + backpack.getId() + ".contents." + i, null);
-                }
-            }
-        }
-
-        waypointsFile.clear();
-        for (Waypoint waypoint : data.getWaypoints()) {
-            // Legacy data uses IDs
-            waypointsFile.setValue(waypoint.getId(), waypoint.getLocation());
-            waypointsFile.setValue(waypoint.getId() + ".name", waypoint.getName());
-        }
+        PlayerYamlFile waypointsFile = new PlayerYamlFile(WAYPOINTS + uuid + ".yml");
+        saveWaypoints(waypointsFile, data, before, now);
 
         playerFile.save();
         waypointsFile.save();
+        data.setStoredKeys(now);
 
-        long end = System.nanoTime();
-        Slimefun.getAnalyticsService().recordPlayerProfileDataTime("legacy", false, end - start);
+        Slimefun.getAnalyticsService().recordPlayerProfileDataTime("legacy", false, System.nanoTime() - start);
+    }
+
+    private static void saveResearches(Config playerFile, StoredKeys before, StoredKeys now) {
+        for (int id : StoredKeys.lost(before.getResearches(), now.getResearches())) {
+            playerFile.setValue("researches." + id, null);
+        }
+
+        for (int id : now.getResearches()) {
+            playerFile.setValue("researches." + id, true);
+        }
+    }
+
+    private static void saveBackpacks(PlayerYamlFile playerFile, PlayerData data, Set<Integer> lost) {
+        for (int id : lost) {
+            playerFile.config().setValue("backpacks." + id, null);
+        }
+
+        for (PlayerBackpack backpack : data.getBackpacks().values()) {
+            ConfigurationSection section = playerFile.section("backpacks." + backpack.getId());
+            section.set("size", backpack.getSize());
+            BACKPACKS.write(backpack, section);
+        }
+
+        data.getUnreadableBackpacks().forEach((id, raw) -> playerFile.config().setValue("backpacks." + id, raw));
+    }
+
+    private static void saveWaypoints(PlayerYamlFile waypointsFile, PlayerData data, StoredKeys before, StoredKeys now) {
+        Config config = waypointsFile.config();
+
+        for (String id : StoredKeys.lost(before.getWaypoints(), now.getWaypoints())) {
+            config.setValue(id, null);
+        }
+
+        for (Waypoint waypoint : data.getWaypoints()) {
+            String id = waypoint.getId();
+
+            if (WaypointIds.worldNameOf(waypoint.getLocation()) != null) {
+                if (!before.getWaypoints().contains(id) && config.contains(id)) {
+                    // One of the same name in a world that is not loaded, which was not known when the new one got its id
+                    config.setValue(WaypointIds.free(id, config::contains), config.getValue(id));
+                }
+
+                config.setValue(id, null);
+                config.setValue(id, waypoint.getLocation());
+                config.setValue(id + ".name", waypoint.getName());
+            }
+        }
     }
 }
-

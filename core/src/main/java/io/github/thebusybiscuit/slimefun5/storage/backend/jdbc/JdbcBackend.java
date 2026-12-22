@@ -510,6 +510,41 @@ public class JdbcBackend implements BlockStorageBackend {
         }
     }
 
+    /** Stores menus in the form the flat files hold them, without needing the machines they belong to. */
+    public void importInventoriesOrThrow(@Nonnull Map<Location, String> inventories) throws SQLException {
+        synchronized (lock) {
+            Connection connection = provider.conn();
+
+            // Each row is written over on a retry, so an import that stops half way needs no rollback.
+            try (PreparedStatement upsert = connection.prepareStatement(dialect.upsertBlockInventory())) {
+                for (Map.Entry<Location, String> entry : inventories.entrySet()) {
+                    Location location = entry.getKey();
+                    upsert.setString(1, location.getWorld().getName());
+                    upsert.setInt(2, location.getBlockX());
+                    upsert.setInt(3, location.getBlockY());
+                    upsert.setInt(4, location.getBlockZ());
+                    upsert.setString(5, entry.getValue());
+                    upsert.executeUpdate();
+                }
+            }
+        }
+    }
+
+    /** As {@link #importInventoriesOrThrow(Map)}, by the id of each universal menu. */
+    public void importUniversalInventoriesOrThrow(@Nonnull Map<String, String> inventories) throws SQLException {
+        synchronized (lock) {
+            Connection connection = provider.conn();
+
+            try (PreparedStatement upsert = connection.prepareStatement(dialect.upsertUniversalInventory())) {
+                for (Map.Entry<String, String> entry : inventories.entrySet()) {
+                    upsert.setString(1, entry.getKey());
+                    upsert.setString(2, entry.getValue());
+                    upsert.executeUpdate();
+                }
+            }
+        }
+    }
+
     @Override
     public void flushUniversalInventories(@Nonnull Map<String, UniversalBlockMenu> universalInventories) {
         try {

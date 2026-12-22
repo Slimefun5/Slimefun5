@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -54,6 +55,7 @@ public class PlayerBackpack {
     private Config cfg;
     private Inventory inventory;
     private int size;
+    private final Map<Integer, Object> unreadableItems = new HashMap<>();
 
     private PlayerBackpack(@Nonnull UUID ownerId, int id, int size) {
         this.ownerId = ownerId;
@@ -159,6 +161,15 @@ public class PlayerBackpack {
 
     public UUID getOwnerId() {
         return this.ownerId;
+    }
+
+    /**
+     * The stored form of the items this server could not read, by the slot each was in. They are not in the
+     * {@link Inventory}, and every save writes them back.
+     */
+    @Nonnull
+    public Map<Integer, Object> getUnreadableItems() {
+        return unreadableItems;
     }
 
     /**

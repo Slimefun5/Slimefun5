@@ -4,7 +4,6 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.UUID;
 
 import org.bukkit.Location;
@@ -32,7 +31,7 @@ import io.github.thebusybiscuit.slimefun5.utils.FileUtils;
 
 /**
  * Round-trip tests for the JDBC (H2) player-data store: backpack item serialization and waypoint
- * columns survive a save/load, and a save fully replaces the previous state.
+ * columns survive a save/load, and a save deletes what the player no longer has.
  */
 class JdbcStorageTest {
 
@@ -93,23 +92,24 @@ class JdbcStorageTest {
     }
 
     @Test
-    void testSaveFullyReplacesPreviousState() {
+    void testSaveDropsWhatThePlayerNoLongerHas() {
         UUID uuid = UUID.randomUUID();
         JdbcStorage storage = new JdbcStorage("test", "jdbc:h2:mem:sf_players_replace;DB_CLOSE_DELAY=-1");
 
         try {
             PlayerBackpack backpack = PlayerBackpack.load(uuid, 1, 9, new HashMap<>());
             Waypoint waypoint = new Waypoint(uuid, "wp1", new Location(world, 1, 64, 2), "Home");
-            storage.savePlayerData(uuid, new PlayerData(Collections.<Research>emptySet(),
-                    Collections.singletonMap(1, backpack), Collections.singleton(waypoint)));
+            PlayerData data = new PlayerData(Collections.<Research>emptySet(),
+                    Collections.singletonMap(1, backpack), Collections.singleton(waypoint));
+            storage.savePlayerData(uuid, data);
 
-            // A subsequent save with empty data must drop the previously-stored backpack and waypoint.
-            storage.savePlayerData(uuid, new PlayerData(new HashSet<>(),
-                    new HashMap<>(), new HashSet<>()));
+            data.removeBackpack(backpack);
+            data.removeWaypoint(waypoint);
+            storage.savePlayerData(uuid, data);
 
             PlayerData loaded = storage.loadPlayerData(uuid);
-            Assertions.assertTrue(loaded.getBackpacks().isEmpty(), "delete-then-insert must clear old backpacks");
-            Assertions.assertTrue(loaded.getWaypoints().isEmpty(), "delete-then-insert must clear old waypoints");
+            Assertions.assertTrue(loaded.getBackpacks().isEmpty(), "a removed backpack must be deleted");
+            Assertions.assertTrue(loaded.getWaypoints().isEmpty(), "a removed waypoint must be deleted");
         } finally {
             storage.close();
         }

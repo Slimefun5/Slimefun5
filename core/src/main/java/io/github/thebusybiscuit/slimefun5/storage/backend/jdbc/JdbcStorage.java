@@ -1,6 +1,5 @@
 package io.github.thebusybiscuit.slimefun5.storage.backend.jdbc;
 
-import java.io.File;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -8,6 +7,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Level;
@@ -18,19 +18,22 @@ import javax.annotation.concurrent.ThreadSafe;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.ItemStack;
 
 import com.google.common.annotations.Beta;
 
-import io.github.bakedlibs.dough.config.Config;
 import io.github.thebusybiscuit.slimefun5.api.gps.Waypoint;
 import io.github.thebusybiscuit.slimefun5.api.player.PlayerBackpack;
 import io.github.thebusybiscuit.slimefun5.api.researches.Research;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.storage.Storage;
+import io.github.thebusybiscuit.slimefun5.storage.backend.BackpackYaml;
+import io.github.thebusybiscuit.slimefun5.storage.backend.PlayerRows;
+import io.github.thebusybiscuit.slimefun5.storage.backend.RawYaml;
+import io.github.thebusybiscuit.slimefun5.storage.backend.WaypointIds;
 import io.github.thebusybiscuit.slimefun5.storage.data.PlayerData;
+import io.github.thebusybiscuit.slimefun5.storage.data.StoredKeys;
 
 /**
  * JDBC (H2 / MySQL) implementation of {@link Storage} for player data - researches, backpacks and
@@ -41,9 +44,9 @@ import io.github.thebusybiscuit.slimefun5.storage.data.PlayerData;
  * database file per JVM.
  *
  * <p>
- * Each {@link #savePlayerData(UUID, PlayerData)} fully replaces that player's rows in a single
- * transaction (delete-then-insert), so removals - a locked research, a deleted backpack or
- * waypoint - are handled without a separate delete path.
+ * Each {@link #savePlayerData(UUID, PlayerData)} is one transaction. It deletes the rows the player lost since the data
+ * was loaded and never one it did not load: the research of an addon that is off, the waypoint in an unloaded world, the
+ * backpack this server cannot read.
  *
  * <p>
  * <b>This API is still experimental, it may change without notice.</b>
@@ -52,11 +55,7 @@ import io.github.thebusybiscuit.slimefun5.storage.data.PlayerData;
 @ThreadSafe
 public class JdbcStorage implements Storage {
 
-    /**
-     * Never touches the filesystem: dough Config only writes in save(), which we never call. The
-     * in-memory YamlConfiguration paired with it is the actual (de)serialization holder for backpacks.
-     */
-    private static final File DUMMY_FILE = new File("");
+    private static final BackpackYaml BACKPACKS = new BackpackYaml(null);
 
     private final String label;
     private final ConnectionProvider provider;
@@ -96,11 +95,14 @@ public class JdbcStorage implements Storage {
 
         synchronized (lock) {
             Set<Research> researches = loadResearches(uuid);
-            HashMap<Integer, PlayerBackpack> backpacks = loadBackpacks(uuid);
+            Map<Integer, Object> unreadableBackpacks = new HashMap<>();
+            Map<Integer, PlayerBackpack> backpacks = loadBackpacks(uuid, unreadableBackpacks);
             Set<Waypoint> waypoints = loadWaypoints(uuid);
 
             Slimefun.getAnalyticsService().recordPlayerProfileDataTime(label, true, System.nanoTime() - start);
-            return new PlayerData(researches, backpacks, waypoints);
+            PlayerData data = new PlayerData(researches, backpacks, waypoints);
+            data.getUnreadableBackpacks().putAll(unreadableBackpacks);
+            return data;
         }
     }
 
@@ -121,7 +123,7 @@ public class JdbcStorage implements Storage {
                 }
             }
         } catch (SQLException e) {
-            Slimefun.logger().log(Level.SEVERE, e, () -> "Could not load researches for Player \"" + uuid + '"');
+            throw new IllegalStateException("Could not load researches for Player \"" + uuid + '"', e);
         }
 
         // Map ids back to the registered Research singletons, mirroring LegacyStorage (which keys by
@@ -138,65 +140,37 @@ public class JdbcStorage implements Storage {
     }
 
     @Nonnull
-    private HashMap<Integer, PlayerBackpack> loadBackpacks(@Nonnull UUID uuid) {
-        HashMap<Integer, PlayerBackpack> backpacks = new HashMap<>();
+    private Map<Integer, PlayerBackpack> loadBackpacks(@Nonnull UUID uuid, @Nonnull Map<Integer, Object> unreadable) {
+        Map<Integer, PlayerBackpack> backpacks = new HashMap<>();
 
-        try {
-            Connection connection = provider.conn();
+        try (PreparedStatement st = provider.conn().prepareStatement("SELECT backpack_id, size, contents FROM player_backpack WHERE uuid = ?")) {
+            st.setString(1, uuid.toString());
 
-            try (PreparedStatement st = connection.prepareStatement("SELECT backpack_id, size, contents FROM player_backpack WHERE uuid = ?")) {
-                st.setString(1, uuid.toString());
+            try (ResultSet rs = st.executeQuery()) {
+                while (rs.next()) {
+                    int id = rs.getInt("backpack_id");
+                    String contents = rs.getString("contents");
 
-                try (ResultSet rs = st.executeQuery()) {
-                    while (rs.next()) {
-                        int id = rs.getInt("backpack_id");
-                        int size = rs.getInt("size");
-
-                        try {
-                            HashMap<Integer, ItemStack> items = deserializeContents(rs.getString("contents"), size, uuid, id);
-                            backpacks.put(id, PlayerBackpack.load(uuid, id, size, items));
-                        } catch (Exception itemError) {
-                            Slimefun.logger().log(Level.WARNING, itemError, () -> "Could not load Backpack \"" + id + "\" for Player \"" + uuid + '"');
-                        }
+                    try {
+                        backpacks.put(id, readBackpack(uuid, id, rs.getInt("size"), contents));
+                    } catch (InvalidConfigurationException | RuntimeException x) {
+                        unreadable.put(id, contents);
+                        Slimefun.logger().log(Level.WARNING, x, () -> "Could not load Backpack \"" + id + "\" for Player \"" + uuid + "\". It stays in the database as it is.");
                     }
                 }
             }
         } catch (SQLException e) {
-            Slimefun.logger().log(Level.SEVERE, e, () -> "Could not load backpacks for Player \"" + uuid + '"');
+            throw new IllegalStateException("Could not load backpacks for Player \"" + uuid + '"', e);
         }
 
         return backpacks;
     }
 
     @Nonnull
-    private HashMap<Integer, ItemStack> deserializeContents(@Nonnull String clob, int size, @Nonnull UUID uuid, int backpackId) {
-        HashMap<Integer, ItemStack> items = new HashMap<>();
+    private PlayerBackpack readBackpack(@Nonnull UUID uuid, int id, int size, @Nonnull String contents) throws InvalidConfigurationException {
         YamlConfiguration yaml = new YamlConfiguration();
-
-        try {
-            yaml.loadFromString(clob);
-        } catch (org.bukkit.configuration.InvalidConfigurationException e) {
-            Slimefun.logger().log(Level.WARNING, e, () -> "Could not parse contents of Backpack \"" + backpackId + "\" for Player \"" + uuid + '"');
-            return items;
-        }
-
-        Config cfg = new Config(DUMMY_FILE, yaml);
-
-        for (int slot = 0; slot < size; slot++) {
-            String key = String.valueOf(slot);
-
-            if (cfg.contains(key)) {
-                try {
-                    items.put(slot, cfg.getItem(key));
-                } catch (Exception itemError) {
-                    // A single un-deserializable item must not cost the whole backpack - drop just that slot.
-                    final int lostSlot = slot;
-                    Slimefun.logger().log(Level.WARNING, itemError, () -> "Skipped an unreadable item in backpack \"" + backpackId + "\" slot " + lostSlot + " for Player \"" + uuid + '"');
-                }
-            }
-        }
-
-        return items;
+        yaml.loadFromString(contents);
+        return BACKPACKS.read(uuid, id, size, yaml, RawYaml.parse(contents));
     }
 
     @Nonnull
@@ -227,7 +201,7 @@ public class JdbcStorage implements Storage {
                 }
             }
         } catch (SQLException e) {
-            Slimefun.logger().log(Level.SEVERE, e, () -> "Could not load waypoints for Player \"" + uuid + '"');
+            throw new IllegalStateException("Could not load waypoints for Player \"" + uuid + '"', e);
         }
 
         return waypoints;
@@ -236,126 +210,179 @@ public class JdbcStorage implements Storage {
     @Override
     public void savePlayerData(@Nonnull UUID uuid, @Nonnull PlayerData data) {
         long start = System.nanoTime();
+        StoredKeys before = data.getStoredKeys();
+        StoredKeys now = StoredKeys.of(data);
 
-        synchronized (lock) {
-            Connection connection;
+        inTransaction(uuid, connection -> {
+            deleteLost(connection, uuid, "player_research", "research_id", StoredKeys.lost(before.getResearches(), now.getResearches()));
+            deleteLost(connection, uuid, "player_backpack", "backpack_id", StoredKeys.lost(before.getBackpacks(), now.getBackpacks()));
+            deleteLost(connection, uuid, "player_waypoint", "waypoint_id", StoredKeys.lost(before.getWaypoints(), now.getWaypoints()));
 
-            try {
-                connection = provider.conn();
-            } catch (SQLException e) {
-                Slimefun.logger().log(Level.SEVERE, e, () -> "Could not save player data for \"" + uuid + '"');
-                return;
+            insertMissingResearches(connection, uuid, now.getResearches());
+            saveBackpacks(connection, uuid, data);
+            saveWaypoints(connection, uuid, data, before.getWaypoints());
+        });
+
+        data.setStoredKeys(now);
+        Slimefun.getAnalyticsService().recordPlayerProfileDataTime(label, false, System.nanoTime() - start);
+    }
+
+    /**
+     * Adds what the flat files hold of a player. A row that is already there is newer and stays, which matters when an
+     * earlier attempt failed and the player went on without it.
+     */
+    public void importPlayer(@Nonnull UUID uuid, @Nonnull PlayerRows rows) {
+        inTransaction(uuid, connection -> {
+            insertMissingResearches(connection, uuid, rows.getResearches());
+            Set<Object> backpacks = storedIds(connection, uuid, "player_backpack", "backpack_id");
+            Set<Object> waypoints = storedIds(connection, uuid, "player_waypoint", "waypoint_id");
+
+            for (Map.Entry<Integer, PlayerRows.Backpack> backpack : rows.getBackpacks().entrySet()) {
+                if (!backpacks.contains(backpack.getKey())) {
+                    insertBackpack(connection, uuid, backpack.getKey(), backpack.getValue().size, backpack.getValue().contents);
+                }
             }
 
-            boolean committed = false;
-
-            try {
-                connection.setAutoCommit(false);
-
-                deleteExisting(connection, uuid);
-                saveResearches(connection, uuid, data);
-                saveBackpacks(connection, uuid, data);
-                saveWaypoints(connection, uuid, data);
-
-                connection.commit();
-                committed = true;
-            } catch (SQLException e) {
-                Slimefun.logger().log(Level.SEVERE, e, () -> "Could not save player data for \"" + uuid + '"');
-            } finally {
-                if (!committed) {
-                    try {
-                        connection.rollback();
-                    } catch (SQLException rollbackException) {
-                        Slimefun.logger().log(Level.SEVERE, rollbackException, () -> "Could not roll back the player-data save for \"" + uuid + '"');
-                    }
+            for (Map.Entry<String, PlayerRows.Waypoint> entry : rows.getWaypoints().entrySet()) {
+                if (!waypoints.contains(entry.getKey())) {
+                    PlayerRows.Waypoint waypoint = entry.getValue();
+                    insertWaypoint(connection, uuid, entry.getKey(), waypoint.name, waypoint.world, waypoint.x, waypoint.y, waypoint.z, waypoint.yaw, waypoint.pitch);
                 }
+            }
+        });
+    }
+
+    /** Runs the action as a whole or not at all, and throws in the latter case. */
+    private void inTransaction(@Nonnull UUID uuid, @Nonnull SqlAction action) {
+        synchronized (lock) {
+            try {
+                Connection connection = provider.conn();
+                connection.setAutoCommit(false);
+                boolean committed = false;
 
                 try {
+                    action.run(connection);
+                    connection.commit();
+                    committed = true;
+                } finally {
+                    if (!committed) {
+                        connection.rollback();
+                    }
+
                     connection.setAutoCommit(true);
-                } catch (SQLException e) {
-                    Slimefun.logger().log(Level.WARNING, e, () -> "Could not restore auto-commit on the player-data connection");
                 }
-            }
-
-            Slimefun.getAnalyticsService().recordPlayerProfileDataTime(label, false, System.nanoTime() - start);
-        }
-    }
-
-    private void deleteExisting(@Nonnull Connection connection, @Nonnull UUID uuid) throws SQLException {
-        for (String table : new String[] { "player_research", "player_backpack", "player_waypoint" }) {
-            try (PreparedStatement st = connection.prepareStatement("DELETE FROM " + table + " WHERE uuid = ?")) {
-                st.setString(1, uuid.toString());
-                st.executeUpdate();
+            } catch (SQLException e) {
+                throw new IllegalStateException("Could not save player data for \"" + uuid + '"', e);
             }
         }
     }
 
-    private void saveResearches(@Nonnull Connection connection, @Nonnull UUID uuid, @Nonnull PlayerData data) throws SQLException {
-        // Distinct ids: a duplicate research id (shared by two Research objects) is stored once.
-        Set<Integer> ids = new HashSet<>();
-
-        for (Research research : data.getResearches()) {
-            ids.add(research.getID());
-        }
-
-        try (PreparedStatement st = connection.prepareStatement("INSERT INTO player_research(uuid, research_id) VALUES(?, ?)")) {
-            for (int id : ids) {
-                st.setString(1, uuid.toString());
-                st.setInt(2, id);
-                st.executeUpdate();
-            }
+    private void deleteLost(Connection connection, UUID uuid, String table, String idColumn, Set<?> ids) throws SQLException {
+        for (Object id : ids) {
+            deleteRow(connection, uuid, table, idColumn, id);
         }
     }
 
-    private void saveBackpacks(@Nonnull Connection connection, @Nonnull UUID uuid, @Nonnull PlayerData data) throws SQLException {
-        try (PreparedStatement st = connection.prepareStatement("INSERT INTO player_backpack(uuid, backpack_id, size, contents) VALUES(?, ?, ?, ?)")) {
-            for (PlayerBackpack backpack : data.getBackpacks().values()) {
-                st.setString(1, uuid.toString());
-                st.setInt(2, backpack.getId());
-                st.setInt(3, backpack.getSize());
-                st.setString(4, serializeContents(backpack));
-                st.executeUpdate();
-            }
+    private void deleteRow(Connection connection, UUID uuid, String table, String idColumn, Object id) throws SQLException {
+        try (PreparedStatement st = connection.prepareStatement("DELETE FROM " + table + " WHERE uuid = ? AND " + idColumn + " = ?")) {
+            st.setString(1, uuid.toString());
+            st.setObject(2, id);
+            st.executeUpdate();
         }
     }
 
     @Nonnull
-    private String serializeContents(@Nonnull PlayerBackpack backpack) {
-        YamlConfiguration yaml = new YamlConfiguration();
-        Config cfg = new Config(DUMMY_FILE, yaml);
-        Inventory inventory = backpack.getInventory();
+    private Set<Object> storedIds(Connection connection, UUID uuid, String table, String idColumn) throws SQLException {
+        Set<Object> ids = new HashSet<>();
 
-        for (int slot = 0; slot < backpack.getSize(); slot++) {
-            ItemStack item = inventory.getItem(slot);
+        try (PreparedStatement st = connection.prepareStatement("SELECT " + idColumn + " FROM " + table + " WHERE uuid = ?")) {
+            st.setString(1, uuid.toString());
 
-            if (item != null) {
-                cfg.setValue(String.valueOf(slot), item);
+            try (ResultSet rs = st.executeQuery()) {
+                while (rs.next()) {
+                    ids.add(rs.getObject(1));
+                }
             }
         }
 
-        return yaml.saveToString();
+        return ids;
     }
 
-    private void saveWaypoints(@Nonnull Connection connection, @Nonnull UUID uuid, @Nonnull PlayerData data) throws SQLException {
-        try (PreparedStatement st = connection.prepareStatement("INSERT INTO player_waypoint(uuid, waypoint_id, name, world, x, y, z, yaw, pitch) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
-            for (Waypoint waypoint : data.getWaypoints()) {
-                Location loc = waypoint.getLocation();
+    private void insertMissingResearches(Connection connection, UUID uuid, Set<Integer> ids) throws SQLException {
+        Set<Object> stored = storedIds(connection, uuid, "player_research", "research_id");
 
-                if (loc == null || loc.getWorld() == null) {
-                    continue;
+        try (PreparedStatement st = connection.prepareStatement("INSERT INTO player_research(uuid, research_id) VALUES(?, ?)")) {
+            for (int id : ids) {
+                if (!stored.contains(id)) {
+                    st.setString(1, uuid.toString());
+                    st.setInt(2, id);
+                    st.executeUpdate();
+                }
+            }
+        }
+    }
+
+    private void saveBackpacks(Connection connection, UUID uuid, PlayerData data) throws SQLException {
+        for (PlayerBackpack backpack : data.getBackpacks().values()) {
+            YamlConfiguration yaml = new YamlConfiguration();
+            BACKPACKS.write(backpack, yaml);
+            deleteRow(connection, uuid, "player_backpack", "backpack_id", backpack.getId());
+            insertBackpack(connection, uuid, backpack.getId(), backpack.getSize(), yaml.saveToString());
+        }
+    }
+
+    private void insertBackpack(Connection connection, UUID uuid, int id, int size, String contents) throws SQLException {
+        try (PreparedStatement st = connection.prepareStatement("INSERT INTO player_backpack(uuid, backpack_id, size, contents) VALUES(?, ?, ?, ?)")) {
+            st.setString(1, uuid.toString());
+            st.setInt(2, id);
+            st.setInt(3, size);
+            st.setString(4, contents);
+            st.executeUpdate();
+        }
+    }
+
+    private void saveWaypoints(Connection connection, UUID uuid, PlayerData data, Set<String> known) throws SQLException {
+        for (Waypoint waypoint : data.getWaypoints()) {
+            Location loc = waypoint.getLocation();
+            String world = WaypointIds.worldNameOf(loc);
+
+            if (world != null) {
+                if (!known.contains(waypoint.getId())) {
+                    renameHiddenWaypoint(connection, uuid, waypoint.getId());
                 }
 
-                st.setString(1, uuid.toString());
-                st.setString(2, waypoint.getId());
-                st.setString(3, waypoint.getName());
-                st.setString(4, loc.getWorld().getName());
-                st.setDouble(5, loc.getX());
-                st.setDouble(6, loc.getY());
-                st.setDouble(7, loc.getZ());
-                st.setFloat(8, loc.getYaw());
-                st.setFloat(9, loc.getPitch());
+                deleteRow(connection, uuid, "player_waypoint", "waypoint_id", waypoint.getId());
+                insertWaypoint(connection, uuid, waypoint.getId(), waypoint.getName(), world, loc.getX(), loc.getY(), loc.getZ(), loc.getYaw(), loc.getPitch());
+            }
+        }
+    }
+
+    /** A waypoint of the same name in a world that is not loaded was not known when the new one got its id. */
+    private void renameHiddenWaypoint(Connection connection, UUID uuid, String id) throws SQLException {
+        Set<Object> stored = storedIds(connection, uuid, "player_waypoint", "waypoint_id");
+
+        if (stored.contains(id)) {
+            try (PreparedStatement st = connection.prepareStatement("UPDATE player_waypoint SET waypoint_id = ? WHERE uuid = ? AND waypoint_id = ?")) {
+                st.setString(1, WaypointIds.free(id, stored::contains));
+                st.setString(2, uuid.toString());
+                st.setString(3, id);
                 st.executeUpdate();
             }
+        }
+    }
+
+    private void insertWaypoint(Connection connection, UUID uuid, String id, String name, String world, double x, double y, double z, float yaw, float pitch) throws SQLException {
+        try (PreparedStatement st = connection.prepareStatement("INSERT INTO player_waypoint(uuid, waypoint_id, name, world, x, y, z, yaw, pitch) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
+            st.setString(1, uuid.toString());
+            st.setString(2, id);
+            st.setString(3, name);
+            st.setString(4, world);
+            st.setDouble(5, x);
+            st.setDouble(6, y);
+            st.setDouble(7, z);
+            st.setFloat(8, yaw);
+            st.setFloat(9, pitch);
+            st.executeUpdate();
         }
     }
 
@@ -364,5 +391,10 @@ public class JdbcStorage implements Storage {
         synchronized (lock) {
             provider.close();
         }
+    }
+
+    private interface SqlAction {
+
+        void run(@Nonnull Connection connection) throws SQLException;
     }
 }

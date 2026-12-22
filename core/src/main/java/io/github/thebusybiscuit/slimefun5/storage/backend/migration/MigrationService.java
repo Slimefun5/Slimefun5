@@ -6,7 +6,9 @@ import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Level;
 
@@ -16,19 +18,19 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.yaml.snakeyaml.error.YAMLException;
 
 import com.google.common.annotations.Beta;
 
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
+import io.github.thebusybiscuit.slimefun5.storage.backend.PlayerRows;
+import io.github.thebusybiscuit.slimefun5.storage.backend.RawYaml;
 import io.github.thebusybiscuit.slimefun5.storage.backend.jdbc.JdbcBackend;
 import io.github.thebusybiscuit.slimefun5.storage.backend.jdbc.JdbcStorage;
 import io.github.thebusybiscuit.slimefun5.storage.backend.legacy.LegacyFileBackend;
-import io.github.thebusybiscuit.slimefun5.storage.backend.legacy.LegacyStorage;
 
 import me.mrCookieSlime.CSCoreLibPlugin.Configuration.Config;
 import me.mrCookieSlime.Slimefun.api.BlockStorage;
-import me.mrCookieSlime.Slimefun.api.inventory.BlockMenu;
-import me.mrCookieSlime.Slimefun.api.inventory.UniversalBlockMenu;
 
 /**
  * One-time, per-world migration of the flat-file ({@code .sfb}/{@code .sfc}/{@code .sfi}) block
@@ -92,10 +94,7 @@ public class MigrationService {
             jdbc.flushBlocksOrThrow(world, flushShape);
             jdbc.flushChunksOrThrow(legacy.loadChunksForWorld(world));
 
-            Map<Location, BlockMenu> inventories = hasWorldInventoryFiles(world)
-                    ? legacy.loadWorldInventories(world)
-                    : Collections.<Location, BlockMenu>emptyMap();
-            jdbc.flushInventoriesOrThrow(inventories);
+            jdbc.importInventoriesOrThrow(readWorldInventories(world));
 
             // Only after every flush succeeded: mark migrated, then back up the flat pieces.
             jdbc.setMeta(flag, VERSION);
@@ -125,8 +124,8 @@ public class MigrationService {
         }
 
         try {
-            Map<String, UniversalBlockMenu> uni = legacy.loadUniversalInventories();
-            jdbc.flushUniversalInventoriesOrThrow(uni);
+            Map<String, String> uni = readUniversalInventories(dir);
+            jdbc.importUniversalInventoriesOrThrow(uni);
 
             jdbc.setMeta("migrated.universal", VERSION);
             renameToBackup(dir, backupSiblingOf(BlockStorage.PATH_UNIVERSAL_INVENTORIES));
@@ -153,31 +152,21 @@ public class MigrationService {
 
         File playersDir = new File("data-storage/Slimefun/Players");
         File waypointsDir = new File("data-storage/Slimefun/waypoints");
+        Set<UUID> players = new HashSet<>();
+        players.addAll(playersIn(playersDir));
+        players.addAll(playersIn(waypointsDir));
 
-        File[] files = playersDir.listFiles((dir, name) -> name.endsWith(".yml"));
-
-        if (files == null || files.length == 0) {
+        if (players.isEmpty()) {
             // Nothing to migrate - mark done so we don't re-scan every boot.
             jdbc.setMeta("migrated.players", VERSION);
             return;
         }
 
         try {
-            LegacyStorage legacyPlayers = new LegacyStorage();
             int migrated = 0;
 
-            for (File file : files) {
-                String base = file.getName().substring(0, file.getName().length() - ".yml".length());
-
-                UUID uuid;
-                try {
-                    uuid = UUID.fromString(base);
-                } catch (IllegalArgumentException notAUuid) {
-                    // A stray non-uuid file in Players/ - skip it, don't abort the whole migration.
-                    continue;
-                }
-
-                playerStore.savePlayerData(uuid, legacyPlayers.loadPlayerData(uuid));
+            for (UUID uuid : players) {
+                playerStore.importPlayer(uuid, new PlayerRows(readPlayerFile(playersDir, uuid), readPlayerFile(waypointsDir, uuid)));
                 migrated++;
             }
 
@@ -194,6 +183,83 @@ public class MigrationService {
             Slimefun.logger().log(Level.SEVERE, x, () -> "[storage] Player-data migration FAILED - flat files kept intact, will retry next boot");
             // Do NOT set the flag, do NOT rename anything - retried next boot, no data loss.
         }
+    }
+
+    /** The players with a file in the directory; a file with another name is none of ours. */
+    @Nonnull
+    private static Set<UUID> playersIn(@Nonnull File dir) {
+        Set<UUID> players = new HashSet<>();
+
+        for (File file : filesOf(dir, ".yml")) {
+            try {
+                players.add(UUID.fromString(nameWithout(file, ".yml")));
+            } catch (IllegalArgumentException notAUuid) {
+                Slimefun.logger().log(Level.WARNING, "[storage] Not migrated, it names no player: {0}", file.getPath());
+            }
+        }
+
+        return players;
+    }
+
+    /** What a player's file holds; one that is no YAML is named and stays in the backup alone. */
+    @Nonnull
+    private static Map<String, Object> readPlayerFile(@Nonnull File dir, @Nonnull UUID uuid) throws IOException {
+        File file = new File(dir, uuid + ".yml");
+
+        if (!file.exists()) {
+            return Collections.emptyMap();
+        }
+
+        try {
+            return RawYaml.parse(RawYaml.read(file));
+        } catch (YAMLException x) {
+            Slimefun.logger().log(Level.WARNING, x, () -> "[storage] Not migrated, it cannot be read, look for it in the backup: " + file.getPath());
+            return Collections.emptyMap();
+        }
+    }
+
+    /**
+     * The menus of a world as they are stored, since the machine of an addon that is missing now cannot be built.
+     */
+    @Nonnull
+    private static Map<Location, String> readWorldInventories(@Nonnull World world) throws IOException {
+        Map<Location, String> inventories = new HashMap<>();
+
+        for (File file : filesOf(new File(BlockStorage.PATH_INVENTORIES), ".sfi")) {
+            if (file.getName().startsWith(world.getName() + ";")) {
+                Location location = BlockStorage.deserializeLocation(nameWithout(file, ".sfi"));
+
+                if (location == null) {
+                    Slimefun.logger().log(Level.WARNING, "[storage] Not migrated, it names no block: {0}", file.getPath());
+                } else {
+                    inventories.put(location, RawYaml.read(file));
+                }
+            }
+        }
+
+        return inventories;
+    }
+
+    @Nonnull
+    private static Map<String, String> readUniversalInventories(@Nonnull File dir) throws IOException {
+        Map<String, String> inventories = new HashMap<>();
+
+        for (File file : filesOf(dir, ".sfi")) {
+            inventories.put(nameWithout(file, ".sfi"), RawYaml.read(file));
+        }
+
+        return inventories;
+    }
+
+    @Nonnull
+    private static File[] filesOf(@Nonnull File dir, @Nonnull String extension) {
+        File[] files = dir.listFiles((parent, name) -> name.endsWith(extension));
+        return files == null ? new File[0] : files;
+    }
+
+    @Nonnull
+    private static String nameWithout(@Nonnull File file, @Nonnull String extension) {
+        return file.getName().substring(0, file.getName().length() - extension.length());
     }
 
     @Nonnull
