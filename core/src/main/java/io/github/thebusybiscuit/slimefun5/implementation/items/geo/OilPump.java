@@ -118,9 +118,13 @@ public class OilPump extends AContainer implements RecipeDisplayItem {
                          * Move the empty bucket to the output slot to prevent this
                          * from immediately starting all over again (to prevent lag)
                          */
-                        ItemStack item = inv.getItemInSlot(slot).clone();
-                        inv.replaceExistingItem(slot, null);
-                        inv.pushItem(item, getOutputSlots());
+                        ItemStack buckets = inv.getItemInSlot(slot);
+                        ItemStack rest = inv.pushItem(buckets.clone(), getOutputSlots());
+
+                        if (rest == null || rest.getAmount() < buckets.getAmount()) {
+                            inv.replaceExistingItem(slot, rest);
+                        }
+
                         return null;
                     }
                 }
