@@ -5,6 +5,7 @@ import io.github.thebusybiscuit.slimefun5.utils.compatibility.WorldCompat;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.BlockDataCompat;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.ParticleCompat;
 
+import java.util.Collection;
 import java.util.UUID;
 import java.util.logging.Level;
 
@@ -282,7 +283,10 @@ class MiningTask implements Runnable {
                     Chest chestState = (Chest) state;                    Inventory inv = chestState.getBlockInventory();
 
                     if (InventoryFit.fits(inv, item)) {
-                        addOrDrop(inv, item);
+                        if (!addOrDrop(inv, item)) {
+                            stop(MinerStoppingReason.CHEST_FULL);
+                        }
+
                         return true;
                     } else {
                         stop(MinerStoppingReason.CHEST_FULL);
@@ -341,10 +345,15 @@ class MiningTask implements Runnable {
         return 0;
     }
 
-    private void addOrDrop(Inventory inv, ItemStack item) {
-        for (ItemStack rest : InventoryCompat.addItem(inv, item).values()) {
+    /** Whether the inventory took the whole item, the rest of which is on the ground otherwise. */
+    private boolean addOrDrop(Inventory inv, ItemStack item) {
+        Collection<ItemStack> refused = InventoryCompat.addItem(inv, item).values();
+
+        for (ItemStack rest : refused) {
             SlimefunUtils.spawnItem(chest.getLocation(), rest, ItemSpawnReason.MULTIBLOCK_MACHINE_OVERFLOW, true);
         }
+
+        return refused.isEmpty();
     }
 
     private void setPistonState(@Nonnull Block block, boolean extended) {

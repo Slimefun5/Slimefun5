@@ -71,7 +71,7 @@ class MinerFuelBucketTest {
 
     /** @implNote The fit test compares what a player sees, the chest every hidden tag another plugin left. */
     @Test
-    void anOreTheChestRefusesAfterAllIsDropped() throws ReflectiveOperationException {
+    void anOreTheChestRefusesAfterAllIsDroppedAndStopsTheMiner() throws ReflectiveOperationException {
         ItemStack marked = new ItemStack(Material.DIAMOND);
         ItemMeta meta = marked.getItemMeta();
         meta.setDisplayName("Gem");
@@ -92,5 +92,24 @@ class MinerFuelBucketTest {
 
         Assertions.assertEquals(true, push.invoke(task, ore));
         Assertions.assertEquals(1, world.getEntitiesByClass(Item.class).stream().filter(item -> item.getItemStack().getType() == Material.DIAMOND).count());
+        Assertions.assertFalse(isRunning());
+    }
+
+    @Test
+    void anOreTheChestTakesKeepsTheMinerRunning() throws ReflectiveOperationException {
+        Field fuelLevel = MiningTask.class.getDeclaredField("fuelLevel");
+        fuelLevel.setAccessible(true);
+        fuelLevel.set(task, 5);
+        Method push = MiningTask.class.getDeclaredMethod("push", ItemStack.class);
+        push.setAccessible(true);
+
+        Assertions.assertEquals(true, push.invoke(task, new ItemStack(Material.DIAMOND)));
+        Assertions.assertTrue(isRunning());
+    }
+
+    private boolean isRunning() throws ReflectiveOperationException {
+        Field running = MiningTask.class.getDeclaredField("running");
+        running.setAccessible(true);
+        return running.getBoolean(task);
     }
 }
