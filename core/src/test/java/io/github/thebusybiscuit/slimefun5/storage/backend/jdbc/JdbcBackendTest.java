@@ -5,8 +5,10 @@ import java.io.IOException;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 
 import org.bukkit.Location;
@@ -94,6 +96,19 @@ class JdbcBackendTest {
         public int[] getSlotsAccessedByItemTransport(ItemTransportFlow flow) {
             return new int[0];
         }
+    }
+
+    /** With an index H2 searches for each row this takes about 20 seconds, and without it a tenth of one. */
+    @Test
+    void theFirstImportOfALargeWorldDoesNotStallTheServer() {
+        JdbcBackend backend = new JdbcBackend("jdbc:h2:mem:sf_first_import;DB_CLOSE_DELAY=-1");
+        Map<Location, String> menus = new HashMap<>();
+
+        for (int x = 0; x < 10_000; x++) {
+            menus.put(new Location(world, x, 64, 1), "preset: IMPORTED\n");
+        }
+
+        Assertions.assertTimeoutPreemptively(Duration.ofSeconds(8), () -> backend.importInventoriesOrThrow(menus));
     }
 
     @Test
