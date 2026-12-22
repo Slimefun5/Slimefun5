@@ -5,6 +5,7 @@ import java.util.Arrays;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.Dispenser;
+import org.bukkit.block.DoubleChest;
 import org.bukkit.entity.Item;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
@@ -17,6 +18,7 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.mockbukkit.mockbukkit.world.WorldMock;
+import org.mockito.Mockito;
 
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 
@@ -81,6 +83,26 @@ class InventoryCompatConsumeSlotTest {
 
         Assertions.assertEquals(new ItemStack(Material.HONEY_BOTTLE, 15), player.getInventory().getItemInMainHand());
         Assertions.assertTrue(player.getInventory().contains(Material.GLASS_BOTTLE));
+    }
+
+    @Test
+    void anEmptyBottleWithoutRoomInADoubleChestIsDropped() {
+        for (int slot = 0; slot < dispenser.getSize(); slot++) {
+            dispenser.setItem(slot, new ItemStack(Material.HONEY_BOTTLE, 16));
+        }
+        DoubleChest holder = Mockito.mock(DoubleChest.class);
+        Mockito.when(holder.getLocation()).thenReturn(world.getBlockAt(5, 65, 5).getLocation());
+        Inventory doubleChest = Mockito.mock(Inventory.class, call -> call.getMethod().invoke(dispenser, call.getRawArguments()));
+        Mockito.doReturn(holder).when(doubleChest).getHolder();
+
+        InventoryCompat.consumeSlot(doubleChest, 0, 1, true);
+
+        assertInside(16 * 9 - 1, Material.HONEY_BOTTLE);
+        assertBottleDropped();
+    }
+
+    private void assertBottleDropped() {
+        Assertions.assertEquals(1, world.getEntitiesByClass(Item.class).stream().filter(item -> item.getItemStack().getType() == Material.GLASS_BOTTLE).count());
     }
 
     private void assertInside(int expected, Material material) {

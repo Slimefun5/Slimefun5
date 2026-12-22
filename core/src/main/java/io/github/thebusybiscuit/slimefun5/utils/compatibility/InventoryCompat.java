@@ -11,6 +11,7 @@ import javax.annotation.Nullable;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.BlockState;
+import org.bukkit.block.DoubleChest;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
@@ -98,6 +99,10 @@ public final class InventoryCompat {
     private static Location locationOf(@Nullable InventoryHolder holder) {
         if (holder instanceof BlockState) {
             return ((BlockState) holder).getLocation();
+        }
+
+        if (holder instanceof DoubleChest) {
+            return ((DoubleChest) holder).getLocation();
         }
 
         return holder instanceof Entity ? ((Entity) holder).getLocation() : null;
