@@ -150,7 +150,7 @@ public class TableSaw extends MultiBlockMachine {
         Optional<Inventory> outputChest = OutputChest.findOutputChestFor(b, output);
 
         if (outputChest.isPresent()) {
-            outputChest.get().addItem(output);
+            deposit(output, outputChest.get(), b);
         } else {
             b.getWorld().dropItemNaturally(b.getLocation(), output);
         }

@@ -102,7 +102,7 @@ public class AutomatedPanningMachine extends MultiBlockMachine {
                 Optional<Inventory> outputChest = OutputChest.findOutputChestFor(b.getRelative(BlockFace.DOWN), finalOutput);
 
                 if (outputChest.isPresent()) {
-                    outputChest.get().addItem(finalOutput.clone());
+                    deposit(finalOutput.clone(), outputChest.get(), b);
                 } else {
                     b.getWorld().dropItemNaturally(b.getLocation(), finalOutput.clone());
                 }

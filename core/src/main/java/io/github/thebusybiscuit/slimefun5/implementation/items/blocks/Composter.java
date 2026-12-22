@@ -1,5 +1,7 @@
 package io.github.thebusybiscuit.slimefun5.implementation.items.blocks;
 
+import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
@@ -32,6 +34,7 @@ import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.integrations.Protections;
 import io.github.thebusybiscuit.slimefun5.implementation.items.SimpleSlimefunItem;
 import io.github.thebusybiscuit.slimefun5.utils.SlimefunUtils;
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.InventoryCompat;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.MaterialCompat;
 
 public class Composter extends SimpleSlimefunItem<BlockUseHandler> implements RecipeDisplayItem {
@@ -114,12 +117,11 @@ public class Composter extends SimpleSlimefunItem<BlockUseHandler> implements Re
 
     private void pushItem(Block b, ItemStack output) {
         Optional<Inventory> outputChest = findOutputChest(b, output);
+        Collection<ItemStack> homeless = outputChest.isPresent() ? InventoryCompat.addItem(outputChest.get(), output).values() : Collections.singletonList(output);
 
-        if (outputChest.isPresent()) {
-            outputChest.get().addItem(output);
-        } else {
+        for (ItemStack rest : homeless) {
             Location loc = b.getRelative(BlockFace.UP).getLocation();
-            b.getWorld().dropItemNaturally(loc, output);
+            b.getWorld().dropItemNaturally(loc, rest);
         }
     }
 

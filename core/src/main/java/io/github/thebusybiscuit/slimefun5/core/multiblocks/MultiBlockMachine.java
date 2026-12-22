@@ -361,7 +361,7 @@ public abstract class MultiBlockMachine extends SlimefunItem implements NotPlace
         Optional<Inventory> chest = OutputChest.findOutputChestFor(dispenser, output);
 
         if (chest.isPresent()) {
-            InventoryCompat.addItem(chest.get(), output);
+            deposit(output, chest.get(), dispenser);
         } else {
             BlockFace facing = getDispenserFacing(dispenser);
             Location location = dispenser.getLocation().add(

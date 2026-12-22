@@ -282,7 +282,7 @@ class MiningTask implements Runnable {
                     Chest chestState = (Chest) state;                    Inventory inv = chestState.getBlockInventory();
 
                     if (InventoryFit.fits(inv, item)) {
-                        inv.addItem(item);
+                        addOrDrop(inv, item);
                         return true;
                     } else {
                         stop(MinerStoppingReason.CHEST_FULL);
@@ -330,9 +330,7 @@ class MiningTask implements Runnable {
                     InventoryCompat.consumeSlot(inv, i, 1, false);
 
                     if (miner instanceof AdvancedIndustrialMiner) {
-                        for (ItemStack bucket : inv.addItem(new ItemStack(Material.BUCKET)).values()) {
-                            SlimefunUtils.spawnItem(chest.getLocation(), bucket, ItemSpawnReason.MULTIBLOCK_MACHINE_OVERFLOW, true);
-                        }
+                        addOrDrop(inv, new ItemStack(Material.BUCKET));
                     }
 
                     return fuelType.getTicks();
@@ -341,6 +339,12 @@ class MiningTask implements Runnable {
         }
 
         return 0;
+    }
+
+    private void addOrDrop(Inventory inv, ItemStack item) {
+        for (ItemStack rest : InventoryCompat.addItem(inv, item).values()) {
+            SlimefunUtils.spawnItem(chest.getLocation(), rest, ItemSpawnReason.MULTIBLOCK_MACHINE_OVERFLOW, true);
+        }
     }
 
     private void setPistonState(@Nonnull Block block, boolean extended) {

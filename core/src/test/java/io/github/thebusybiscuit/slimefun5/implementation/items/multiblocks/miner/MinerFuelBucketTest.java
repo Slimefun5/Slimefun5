@@ -11,6 +11,8 @@ import org.bukkit.block.Chest;
 import org.bukkit.entity.Item;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -65,5 +67,30 @@ class MinerFuelBucketTest {
 
         Assertions.assertEquals(1, chestInventory.getItem(0).getAmount(), () -> Arrays.toString(chestInventory.getContents()));
         Assertions.assertEquals(1, world.getEntitiesByClass(Item.class).stream().filter(item -> item.getItemStack().getType() == Material.BUCKET).count());
+    }
+
+    /** @implNote The fit test compares what a player sees, the chest every hidden tag another plugin left. */
+    @Test
+    void anOreTheChestRefusesAfterAllIsDropped() throws ReflectiveOperationException {
+        ItemStack marked = new ItemStack(Material.DIAMOND);
+        ItemMeta meta = marked.getItemMeta();
+        meta.setDisplayName("Gem");
+        ItemStack ore = marked.clone();
+        ore.setItemMeta(meta);
+        meta.getPersistentDataContainer().set(new org.bukkit.NamespacedKey("other", "tag"), PersistentDataType.INTEGER, 1);
+        marked.setItemMeta(meta);
+        for (int slot = 0; slot < chestInventory.getSize(); slot++) {
+            chestInventory.setItem(slot, new ItemStack(Material.STONE, 64));
+        }
+        chestInventory.setItem(0, marked);
+        Field fuelLevel = MiningTask.class.getDeclaredField("fuelLevel");
+        fuelLevel.setAccessible(true);
+        fuelLevel.set(task, 5);
+
+        Method push = MiningTask.class.getDeclaredMethod("push", ItemStack.class);
+        push.setAccessible(true);
+
+        Assertions.assertEquals(true, push.invoke(task, ore));
+        Assertions.assertEquals(1, world.getEntitiesByClass(Item.class).stream().filter(item -> item.getItemStack().getType() == Material.DIAMOND).count());
     }
 }
