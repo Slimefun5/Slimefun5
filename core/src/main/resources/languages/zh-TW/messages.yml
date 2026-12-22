@@ -83,7 +83,7 @@ android:
   stopped: '&7機器人已暫停執行腳本'
 anvil:
   mcmmo-salvaging: '&4你不能分解 Slimefun 物品！'
-  not-working: '&4科技物品需要用自動鐵砧＋強力膠帶！'
+  not-working: '&4你不能在鐵砧中使用 Slimefun 物品！請改用自動鐵砧和強力膠帶'
 backpack:
   already-open: '&c抱歉，這個背包已在別處打開了！'
   no-stack: '&c你不能堆疊背包！'
@@ -109,7 +109,7 @@ commands:
   config: 開啟遊戲內設定編輯器
   debug:
     current: '&7目前測試項目：&6%test_case%'
-    description: 匯出除錯日誌供開發者使用
+    description: 切換供開發者使用的除錯測試項目
     disabled: '&7已停用除錯模式'
     none-running: '&7沒有正在運行的測試！'
     running: '&7正在以除錯模式執行測試：&6%test%'
@@ -179,7 +179,7 @@ commands:
     why-label: '原因: '
     'yes': 是
   migrationcheck: 檢查物品欄中是否有無法辨識的 Slimefun 物品
-  open_guide: 使用命令打開 Slimefun 指南
+  open_guide: 使用指令打開 Slimefun 指南
   owner: 顯示目前注視的多方塊設備擁有者
   research:
     description: 解鎖/重置玩家的研究進度
@@ -192,7 +192,7 @@ commands:
     progress: '&7研究進度：%color%%percent% &r% &e(%unlocked% / %total%)'
     title: '&7稱號：&b%title%'
     xp-spent: '&7總共花費的經驗等級：&b%levels%'
-  teleporter: 查看其他玩家的公共傳送點
+  teleporter: 查看其他玩家的傳送點
   check:
     description: '執行內建的錯誤檢查，或顯示最近一次報告'
     started: '&e正在背景執行 %stage% 等級的檢查...'
@@ -249,7 +249,7 @@ commands:
 gps:
   deathpoint: '&4死亡點&7%date%'
   geo:
-    scan-required: '&4尚未進行地質掃描！ &c請先使用地質掃描器掃描此區塊！'
+    scan-required: '&4尚未進行地質掃描！ &c請先使用地質掃描儀掃描此區塊！'
   insufficient-complexity:
   - '&4GPS 網路複雜度不足：&c%complexity%'
   - '&4a) 尚未建立 GPS 網路'
@@ -527,7 +527,7 @@ guide:
     - '&7使用你的 Minecraft 用戶端'
     - '&7語言；若該語言不可用，'
     - '&7則改用伺服器預設'
-    change: 點擊選擇要更改的語言
+    change: 點擊選擇你偏好的語言
     currently-selected: 目前選取
     description:
     - '&7現在可以調整 Slimefun'
@@ -784,7 +784,7 @@ guide:
     credits: Slimefun5 貢獻者
     discord: 加入我們的 Discord
     installer: 附屬插件安裝器
-    languages: 選擇你想要更改的語言
+    languages: 選擇你偏好的語言
     main: Slimefun 指南
     settings: 設定 & 詳情
     source: 原始碼
@@ -904,7 +904,7 @@ guide:
       summary: '&7讓你的礦石產量翻倍'
     power_generation:
       name: 發電
-      summary: '&7發電機、反應爐、電容器'
+      summary: '&7發電機、反應爐、能量電容'
     research:
       name: 研究 & 解鎖
       summary: '&7用經驗解鎖物品'
@@ -1025,7 +1025,7 @@ machines:
     teleported: '&3安全抵達！祝你旅途愉快！'
     teleporting: '&3準備好迎接空間跳躍了嗎？傳送中……'
   full-inventory: '&e我已經吃飽啦！先清理一下我的物品欄吧！'
-  ignition-chamber-no-flint: '&c巧婦難為無米之炊，點火機也不能沒有打火石！'
+  ignition-chamber-no-flint: '&c巧婦難為無米之炊，自動點火器也不能沒有打火石！'
   in-use: '&c別插隊嘛！我正在為其他玩家服務呢！'
   inventory-empty: '&6組裝完成，隨時待命！依配方放入材料，再右鍵點擊我吧！'
   pattern-not-found: '&e查無此合成表，請確認使用的機器或合成表的材料。'
@@ -1147,7 +1147,7 @@ messages:
     farmer: '&a&o大豐收！護符讓農作物的掉落量翻倍啦！'
     fire: '&a&o今天可不是變成烤肉的日子！護符已損毀'
     hunter: '&a&o雙倍戰利品！今天運氣真不錯！'
-    knight: '&a&o騎士可沒那麼容易倒下！護符已損毀'
+    knight: '&a&o騎士可沒那麼容易倒下！護符給了你 5 秒回復效果，並已損毀'
     lava: '&a&o差點就熟了！護符已損毀'
     magician: '&a&o意外的驚喜！護符送了你額外的附魔！'
     miner: '&a&o挖一送一！'
@@ -1172,4 +1172,4 @@ smithing_table:
 villagers:
   no-trading: '&4你不能用 Slimefun 的物品和村民交易！'
 workbench:
-  not-enhanced: '&4你不能在原版工作臺上使用 Slimefun 物品'
+  not-enhanced: '&4你不能在原版工作台上使用 Slimefun 物品'

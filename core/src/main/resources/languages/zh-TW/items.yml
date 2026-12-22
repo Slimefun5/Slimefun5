@@ -6,7 +6,7 @@ ADVANCED_INDUSTRIAL_MINER:
   description:
   - '&f這臺多方塊機器能開採下方'
   - '&f11x11 範圍內的所有礦石'
-  - '&f將一桶燃油或熔岩'
+  - '&f將燃料桶或熔岩桶'
   - '&f放入機器的箱子，即可補充燃料'
   name: '高級工業挖礦機'
   stats:
@@ -655,7 +655,7 @@ CARGO_MANAGER:
   - '&7&o機器'
 CARGO_MOTOR:
   description:
-  - '&7用於製作物流管理器、'
+  - '&7用於製作物流核心、'
   - '&7物流節點等設備'
   name: '物流馬達'
   type:
@@ -846,7 +846,7 @@ COBALT_PICKAXE:
   - '&7&o工具'
 COMBUSTION_REACTOR:
   description:
-  - '&7燃燒原油或燃油來發電'
+  - '&7燃燒原油桶或燃料桶來發電'
   name: '燃油發電機'
   stats:
   - '&8⇨ &e⚡ &7256 J 緩衝容量'
@@ -1619,7 +1619,7 @@ ENHANCED_AUTO_CRAFTER:
   - '&7&o機器'
 ENHANCED_CRAFTING_TABLE:
   description:
-  - '&a一般工作臺可撐不住'
+  - '&a一般工作台可撐不住'
   - '&a這麼龐大的能量……'
   name: '進階合成臺'
   type:
@@ -1795,9 +1795,9 @@ FERTILIZER_COCOA:
   type:
   - '&7&o資源'
 FERTILIZER_KELP:
-  name: '有機肥料 (乾海帶)'
+  name: '有機肥料 (海帶乾)'
   stats:
-  - '&7內容：&9乾海帶'
+  - '&7內容：&9海帶乾'
   type:
   - '&7&o資源'
 FERTILIZER_MELON:
@@ -1868,7 +1868,7 @@ FLASK_OF_KNOWLEDGE:
 FLUID_PUMP:
   description:
   - '&7放在液體源頭上方，'
-  - '&7即可泵入桶子或玻璃瓶'
+  - '&7即可泵入鐵桶或玻璃瓶'
   name: '流體泵'
   stats:
   - '&8⇨ &e⚡ &732 J/方塊'
@@ -2698,7 +2698,7 @@ NUCLEAR_REACTOR:
   - '&7&o發電機'
 OIL_PUMP:
   description:
-  - '&7抽取原油並裝入桶子'
+  - '&7抽取原油並裝入鐵桶'
   name: '原油泵'
   type:
   - '&7&o機器'
@@ -2748,9 +2748,9 @@ ORGANIC_FOOD_COCOA:
   type:
   - '&7&o資源'
 ORGANIC_FOOD_KELP:
-  name: '有機罐頭 (乾海帶)'
+  name: '有機罐頭 (海帶乾)'
   stats:
-  - '&7內容：&9乾海帶'
+  - '&7內容：&9海帶乾'
   type:
   - '&7&o資源'
 ORGANIC_FOOD_MELON:
@@ -3296,7 +3296,7 @@ REDSTONE_ALLOY:
   - '&7&o資源'
 REFINERY:
   description:
-  - '&f精煉原油以製造燃油'
+  - '&f精煉原油以製造燃料桶'
   name: '煉油廠'
   type:
   - '&7&o機器'
@@ -3616,7 +3616,7 @@ SOLAR_HELMET:
 SOLAR_PANEL:
   description:
   - '&7用於製作太陽能頭盔，'
-  - '&7也可用來製作 &b太陽能發電機'
+  - '&7也可用來製作 &b太陽能板'
   name: '太陽能矽晶板'
   type:
   - '&7&o組件'
@@ -3992,7 +3992,7 @@ VANILLA_AUTO_CRAFTER:
   - '&f將此機器放在箱子等容器上方，'
   - '&f即可自動合成'
   - '&f所有能在原版'
-  - '&e工作臺&f製作的物品'
+  - '&e工作台&f製作的物品'
   name: '自動合成機 (原版)'
   stats:
   - '&8⇨ &e⚡ &716 J/物品'
