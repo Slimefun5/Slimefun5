@@ -152,12 +152,50 @@ class TickerMismatchTest {
     }
 
     @Test
-    void aMachineThatFailsFourTimesOnItsOwnIsStillRemoved() {
+    void aMachineThatFailsFourTimesInARowStopsAloneAndIsKept() {
         Block machine = placeMachine("BUGGY", 0, false, () -> new IllegalStateException("a bug"));
 
-        tick(4);
+        tick(9);
 
-        Assertions.assertFalse(BlockStorage.hasBlockInfo(machine));
+        Assertions.assertEquals(4, ticks);
+        assertKept(machine, "BUGGY");
+
+        placeBlock("BUGGY", 1);
+        tick(2);
+        Assertions.assertEquals(6, ticks);
+    }
+
+    @Test
+    void aGoodTickForgivesTheErrorsBeforeIt() {
+        placeMachine("SHAKY", 0, false, () -> ticks % 4 == 0 ? null : new IllegalStateException("a bug"));
+
+        tick(20);
+
+        Assertions.assertEquals(20, ticks);
+    }
+
+    @Test
+    void anotherBlockAtTheSamePlaceStartsWithoutErrors() {
+        Block machine = placeMachine("BUGGY", 0, false, () -> new IllegalStateException("a bug"));
+        tick(3);
+
+        BlockStorage.deleteLocationInfoUnsafely(machine.getLocation(), true);
+        placeBlock("BUGGY", 0);
+        tick(6);
+
+        Assertions.assertEquals(7, ticks);
+    }
+
+    @Test
+    void theLogNamesAStoppedBlockOnce() {
+        placeMachine("BUGGY", 3, false, () -> new IllegalStateException("a bug"));
+
+        tick(9);
+
+        List<String> stops = logged.stream().map(LogRecord::getMessage).filter(line -> line.contains("BUGGY")).collect(Collectors.toList());
+        Assertions.assertEquals(1, stops.size(), stops::toString);
+        Assertions.assertTrue(stops.get(0).contains("NewAddon v9.9"), stops::toString);
+        Assertions.assertTrue(stops.get(0).contains("ticker-mismatch, 3, 64, 0"), stops::toString);
     }
 
     private void assertKept(Block machine, String id) {
