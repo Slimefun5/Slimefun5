@@ -1,11 +1,9 @@
 package io.github.thebusybiscuit.slimefun5.api.geo;
 
-import java.util.Optional;
-
 import javax.annotation.Nonnull;
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import org.bukkit.NamespacedKey;
+import io.github.thebusybiscuit.slimefun5.libraries.keys.NamespacedKey;
 import org.bukkit.World.Environment;
 import org.bukkit.block.Biome;
 import org.bukkit.inventory.ItemStack;
@@ -57,10 +55,9 @@ class TestResourceRegistration {
 
     @ParametersAreNonnullByDefault
     private @Nonnull GEOResource testResource(NamespacedKey key, String name, ItemStack item, boolean miner, int deviation) {
-        Optional<GEOResource> optional = Slimefun.getRegistry().getGEOResources().get(key);
-        Assertions.assertTrue(optional.isPresent());
+        GEOResource resource = Slimefun.getRegistry().getGEOResources().get(key);
+        Assertions.assertNotNull(resource);
 
-        GEOResource resource = optional.get();
         Assertions.assertEquals(name, resource.getName());
         Assertions.assertEquals(miner, resource.isObtainableFromGEOMiner());
         Assertions.assertTrue(SlimefunUtils.isItemSimilar(resource.getItem(), item, true));

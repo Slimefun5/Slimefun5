@@ -2,7 +2,7 @@ package io.github.thebusybiscuit.slimefun5.utils.biomes;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import org.bukkit.NamespacedKey;
+import io.github.thebusybiscuit.slimefun5.libraries.keys.NamespacedKey;
 import org.bukkit.block.Biome;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assertions;

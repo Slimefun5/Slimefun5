@@ -17,7 +17,7 @@ import io.github.thebusybiscuit.slimefun5.test.mocks.InventoryViewWrapper;
 import io.github.thebusybiscuit.slimefun5.utils.tags.SlimefunTag;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
+import io.github.thebusybiscuit.slimefun5.libraries.keys.NamespacedKey;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;

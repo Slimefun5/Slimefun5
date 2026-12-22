@@ -3,7 +3,7 @@ package io.github.thebusybiscuit.slimefun5.test.providers;
 import java.util.Arrays;
 import java.util.stream.Stream;
 
-import org.bukkit.NamespacedKey;
+import io.github.thebusybiscuit.slimefun5.libraries.keys.NamespacedKey;
 import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.params.provider.Arguments;

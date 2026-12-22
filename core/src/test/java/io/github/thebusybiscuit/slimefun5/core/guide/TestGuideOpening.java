@@ -8,7 +8,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 import io.github.thebusybiscuit.slimefun5.implementation.guide.SurvivalSlimefunGuide;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
+import io.github.thebusybiscuit.slimefun5.libraries.keys.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterAll;
