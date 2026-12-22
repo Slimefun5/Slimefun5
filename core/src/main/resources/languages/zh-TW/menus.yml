@@ -68,30 +68,30 @@ ADVANCED_NETHER_STAR_REACTOR:
   '1':
     lore:
     - ''
-    - '&f此槽位接受放射性燃料，例如：'
+    - '&f可放入放射性燃料，如：'
     - '&2鈾 &f或 &a錼'
     name: '&7燃料槽'
   '7':
     lore:
     - ''
-    - '&f此槽位接受冷卻液電池'
-    - '&4若沒有任何冷卻液電池，你的反應爐'
-    - '&4將會爆炸'
-    name: '&b冷卻槽'
+    - '&f可放入冷卻單元'
+    - '&4如果沒有冷卻單元，'
+    - '&4反應爐就會爆炸'
+    name: '&b冷卻劑槽'
 ADVANCED_QUARRY:
   '48':
     lore:
-    - '&7放入採石機震盪器以'
-    - '&7提升特定材料的產出率！'
-    name: '&b震盪器槽位'
+    - '&7振盪器能提高'
+    - '&7特定材料的產出速率！'
+    name: '&b振盪器槽位'
   '50':
     lore:
-    - '&7放入採石機震盪器以'
-    - '&7提升特定材料的產出率！'
-    name: '&b震盪器槽位'
+    - '&7振盪器能提高'
+    - '&7特定材料的產出速率！'
+    name: '&b振盪器槽位'
 ADVANCED_SOLAR_PANEL:
   '4':
-    name: '&c未在發電⋯⋯'
+    name: '&c未在發電……'
     variants:
     - match: '&aGenerating'
       match-lore:
@@ -183,11 +183,11 @@ ADVANCED_STORAGE:
     name: '&9輸入'
   '22':
     lore:
-    - '&b左鍵點擊：&7取出 1 個物品'
-    - '&b右鍵點擊：&7取出 1 疊'
-    - '&bShift + 左鍵點擊：&7存入整個物品欄'
-    - '&bShift + 右鍵點擊：&7取出整個物品欄'
-    name: '&a快速操作'
+    - '&b左鍵：&7取出 1 個物品'
+    - '&b右鍵：&7取出 1 組物品'
+    - '&bShift + 左鍵：&7存入背包物品'
+    - '&bShift + 右鍵：&7取出物品到背包'
+    name: '&a快捷操作'
   '24':
     name: '&6輸出'
   '25':
@@ -322,7 +322,7 @@ ADVANCED_VIRTUAL_FARM:
     name: '&6輸出'
 ASSEMBLY_TABLE:
   '16':
-    name: '&a點擊以合成！'
+    name: '&a點擊合成！'
   '33':
     name: '&6輸出'
   '34':
@@ -345,7 +345,7 @@ AUTO_ANCIENT_ALTAR:
   '2':
     lore:
     - ''
-    - '&b放入你想要製作的配方'
+    - '&b放入欲合成的配方'
     - '&4僅限古代祭壇配方'
     name: '&e配方'
   '6':
@@ -371,8 +371,8 @@ AUTO_ARMOR_FORGE:
   '2':
     lore:
     - ''
-    - '&b放入你想要製作的配方'
-    - '&7僅限盔甲鍛造檯配方'
+    - '&b放入欲合成的配方'
+    - '&7僅限盔甲鍛造臺配方'
     name: '&e配方'
   '6':
     variants:
@@ -390,8 +390,8 @@ AUTO_CRAFTING_TABLE:
   '2':
     lore:
     - ''
-    - '&b放入你想要製作的配方'
-    - '&4僅限原版工作台配方'
+    - '&b放入欲合成的配方'
+    - '&4僅限原版工作臺配方'
     name: '&e配方'
   '23':
     name: '&e&l閒置'
@@ -436,21 +436,21 @@ AUTO_CRAFTING_TABLE:
       name: '&c無配方'
       lore:
       - '&c手持物品潛行並右鍵'
-      - '&c自動合成台'
+      - '&c自動合成機'
       - '&c以變更目標配方'
     - match: ''
       match-lore:
       - '&eSneak and Right Click the'
       lore:
       - '&e手持物品潛行並右鍵'
-      - '&e自動合成台'
+      - '&e自動合成機'
       - '&e以變更目標配方'
 AUTO_ENHANCED_CRAFTING_TABLE:
   '2':
     lore:
     - ''
-    - '&b放入你想要製作的配方'
-    - '&6僅限進階合成檯配方'
+    - '&b放入欲合成的配方'
+    - '&6僅限進階合成臺配方'
     name: '&e配方'
   '6':
     variants:
@@ -468,8 +468,8 @@ AUTO_MAGIC_WORKBENCH:
   '2':
     lore:
     - ''
-    - '&b放入你想要製作的配方'
-    - '&6僅限魔法合成檯配方'
+    - '&b放入欲合成的配方'
+    - '&6僅限魔法工作臺配方'
     name: '&e配方'
   '6':
     variants:
@@ -505,14 +505,14 @@ AUTO_TABLE_SAW:
 BASIC_QUARRY:
   '48':
     lore:
-    - '&7放入採石機震盪器以'
-    - '&7提升特定材料的產出率！'
-    name: '&b震盪器槽位'
+    - '&7振盪器能提高'
+    - '&7特定材料的產出速率！'
+    name: '&b振盪器槽位'
   '50':
     lore:
-    - '&7放入採石機震盪器以'
-    - '&7提升特定材料的產出率！'
-    name: '&b震盪器槽位'
+    - '&7振盪器能提高'
+    - '&7特定材料的產出速率！'
+    name: '&b振盪器槽位'
 BASIC_STORAGE:
   '0':
     name: '&9輸入'
@@ -534,11 +534,11 @@ BASIC_STORAGE:
     name: '&9輸入'
   '22':
     lore:
-    - '&b左鍵點擊：&7取出 1 個物品'
-    - '&b右鍵點擊：&7取出 1 疊'
-    - '&bShift + 左鍵點擊：&7存入整個物品欄'
-    - '&bShift + 右鍵點擊：&7取出整個物品欄'
-    name: '&a快速操作'
+    - '&b左鍵：&7取出 1 個物品'
+    - '&b右鍵：&7取出 1 組物品'
+    - '&bShift + 左鍵：&7存入背包物品'
+    - '&bShift + 右鍵：&7取出物品到背包'
+    name: '&a快捷操作'
   '24':
     name: '&6輸出'
   '25':
@@ -675,8 +675,8 @@ CARGO_NODE_INPUT:
   '2':
     lore:
     - ''
-    - '&b放入你想要'
-    - '&b加入黑名單／白名單的所有物品'
+    - '&b放入所有要加入'
+    - '&b黑/白名單的物品'
     name: '&3物品'
   '15':
     variants:
@@ -762,8 +762,8 @@ CARGO_NODE_OUTPUT_ADVANCED:
   '2':
     lore:
     - ''
-    - '&b放入你想要'
-    - '&b加入黑名單／白名單的所有物品'
+    - '&b放入所有要加入'
+    - '&b黑/白名單的物品'
     name: '&3物品'
   '15':
     variants:
@@ -928,15 +928,15 @@ CT_EXPORT_BUS:
   '2':
     lore:
     - ''
-    - '&b放入你想要'
-    - '&b加入白名單的所有物品'
+    - '&b放入所有要加入'
+    - '&b白名單的物品'
     name: '&3物品'
 CT_IMPORT_BUS:
   '2':
     lore:
     - ''
-    - '&b放入你想要'
-    - '&b加入黑名單／白名單的所有物品'
+    - '&b放入所有要加入'
+    - '&b黑/白名單的物品'
     name: '&3物品'
   '23':
     variants:
@@ -994,7 +994,7 @@ DATA_INFUSER:
   '22':
     name: '&9輸入'
   '23':
-    name: '&a點擊以合成！'
+    name: '&a點擊合成！'
   '24':
     name: '&6輸出'
   '26':
@@ -1332,9 +1332,9 @@ DYNATECH_SYNTHETIC_SAPPHIREMINERALIZED_APIARY:
 DYNATECH_TESSERACT:
   '4':
     lore:
-    - '&f目前電力：未知'
+    - '&f目前電量：未知'
     - '&f目前狀態：未連接'
-    name: '&f資訊面板'
+    name: '&f知識面板'
 DYNATECH_TINMINERALIZED_APIARY:
   '20':
     lore:
@@ -1343,13 +1343,13 @@ DYNATECH_TINMINERALIZED_APIARY:
     name: '&f資訊'
 DYNATECH_WIRELESS_ITEM_INPUT:
   '4':
-    name: '&f資訊面板'
+    name: '&f知識面板'
 DYNATECH_WIRELESS_ITEM_OUTPUT:
   '4':
     lore:
-    - '&f目前電力：未知'
+    - '&f目前電量：未知'
     - '&f目前狀態：未連接'
-    name: '&f資訊面板'
+    name: '&f知識面板'
 DYNATECH_ZINCMINERALIZED_APIARY:
   '20':
     lore:
@@ -1410,20 +1410,20 @@ FUSION_REACTOR:
   '1':
     lore:
     - ''
-    - '&f此槽位接受放射性燃料，例如：'
+    - '&f可放入放射性燃料，如：'
     - '&2鈾 &f或 &a錼'
     name: '&7燃料槽'
   '25':
-    name: '&c無需冷卻液'
+    name: '&c無須冷卻劑'
   '34':
-    name: '&c無需冷卻液'
+    name: '&c無須冷卻劑'
   '43':
-    name: '&c無需冷卻液'
+    name: '&c無須冷卻劑'
   '7':
     lore:
     - ''
-    - '&f此槽位接受冷卻液電池'
-    name: '&b冷卻槽'
+    - '&f可放入冷卻單元'
+    name: '&b冷卻劑槽'
 GEAR_TRANSFORMER:
   '0':
     name: '&9工具輸入'
@@ -1558,7 +1558,7 @@ GEO_QUARRY:
       name: '&c能量不足!'
 HYBRID_SOLAR_PANEL:
   '4':
-    name: '&c未在發電⋯⋯'
+    name: '&c未在發電……'
     variants:
     - match: '&aGenerating'
       match-lore:
@@ -1732,7 +1732,7 @@ INFINITY_DUST_EXTRACTOR:
     name: '&9輸入'
 INFINITY_FORGE:
   '16':
-    name: '&a點擊以合成！'
+    name: '&a點擊合成！'
   '33':
     name: '&6輸出'
   '34':
@@ -1804,47 +1804,47 @@ INFINITY_INGOT_FORMER:
 INFINITY_QUARRY:
   '48':
     lore:
-    - '&7放入採石機震盪器以'
-    - '&7提升特定材料的產出率！'
-    name: '&b震盪器槽位'
+    - '&7振盪器能提高'
+    - '&7特定材料的產出速率！'
+    name: '&b振盪器槽位'
   '50':
     lore:
-    - '&7放入採石機震盪器以'
-    - '&7提升特定材料的產出率！'
-    name: '&b震盪器槽位'
+    - '&7振盪器能提高'
+    - '&7特定材料的產出速率！'
+    name: '&b振盪器槽位'
 INFINITY_REACTOR:
   '0':
-    name: '&f無限錠輸入'
+    name: '&f輸入無限錠'
   '1':
-    name: '&f無限錠輸入'
+    name: '&f輸入無限錠'
   '11':
-    name: '&f無限錠輸入'
+    name: '&f輸入無限錠'
   '15':
-    name: '&8虛空錠輸入'
+    name: '&8輸入虛空錠'
   '17':
-    name: '&8虛空錠輸入'
+    name: '&8輸入虛空錠'
   '18':
-    name: '&f無限錠輸入'
+    name: '&f輸入無限錠'
   '19':
-    name: '&f無限錠輸入'
+    name: '&f輸入無限錠'
   '2':
-    name: '&f無限錠輸入'
+    name: '&f輸入無限錠'
   '20':
-    name: '&f無限錠輸入'
+    name: '&f輸入無限錠'
   '24':
-    name: '&8虛空錠輸入'
+    name: '&8輸入虛空錠'
   '25':
-    name: '&8虛空錠輸入'
+    name: '&8輸入虛空錠'
   '26':
-    name: '&8虛空錠輸入'
+    name: '&8輸入虛空錠'
   '6':
-    name: '&8虛空錠輸入'
+    name: '&8輸入虛空錠'
   '7':
-    name: '&8虛空錠輸入'
+    name: '&8輸入虛空錠'
   '8':
-    name: '&8虛空錠輸入'
+    name: '&8輸入虛空錠'
   '9':
-    name: '&f無限錠輸入'
+    name: '&f輸入無限錠'
   '13':
     variants:
     - match: '&cInput more &fInfinity Ingots'
@@ -1890,11 +1890,11 @@ INFINITY_STORAGE:
     name: '&9輸入'
   '22':
     lore:
-    - '&b左鍵點擊：&7取出 1 個物品'
-    - '&b右鍵點擊：&7取出 1 疊'
-    - '&bShift + 左鍵點擊：&7存入整個物品欄'
-    - '&bShift + 右鍵點擊：&7取出整個物品欄'
-    name: '&a快速操作'
+    - '&b左鍵：&7取出 1 個物品'
+    - '&b右鍵：&7取出 1 組物品'
+    - '&bShift + 左鍵：&7存入背包物品'
+    - '&bShift + 右鍵：&7取出物品到背包'
+    name: '&a快捷操作'
   '24':
     name: '&6輸出'
   '25':
@@ -1903,7 +1903,7 @@ INFINITY_STORAGE:
     name: '&6輸出'
   '4':
     lore:
-    - '&7載入中⋯'
+    - '&7載入中……'
     name: '&b狀態'
   '6':
     name: '&6輸出'
@@ -2081,7 +2081,7 @@ IRON_GOLEM_ASSEMBLER:
   '1':
     lore:
     - ''
-    - '&f此槽位接受南瓜'
+    - '&f可放入南瓜'
     name: '&7南瓜槽'
   '13':
     lore:
@@ -2092,7 +2092,7 @@ IRON_GOLEM_ASSEMBLER:
   '7':
     lore:
     - ''
-    - '&f此槽位接受鐵方塊'
+    - '&f可放入鐵方塊'
     name: '&7鐵方塊槽'
   '22':
     variants:
@@ -2197,16 +2197,16 @@ NETHERSTAR_REACTOR:
   '1':
     lore:
     - ''
-    - '&f此槽位接受放射性燃料，例如：'
+    - '&f可放入放射性燃料，如：'
     - '&2鈾 &f或 &a錼'
     name: '&7燃料槽'
   '7':
     lore:
     - ''
-    - '&f此槽位接受冷卻液電池'
-    - '&4若沒有任何冷卻液電池，你的反應爐'
-    - '&4將會爆炸'
-    name: '&b冷卻槽'
+    - '&f可放入冷卻單元'
+    - '&4如果沒有冷卻單元，'
+    - '&4反應爐就會爆炸'
+    name: '&b冷卻劑槽'
   '4':
     variants:
     - match: '&7Focus: &eElectricity'
@@ -2214,7 +2214,7 @@ NETHERSTAR_REACTOR:
       lore:
       - ''
       - '&6你的反應爐將側重於發電'
-      - '&6如果你的能源網路不需要電力，'
+      - '&6如果你的能量網路不需要電力，'
       - '&6它也不會產出任何東西'
       - ''
       - '&7⇨ 點擊將側重改為&e生產'
@@ -2223,7 +2223,7 @@ NETHERSTAR_REACTOR:
       lore:
       - ''
       - '&6你的反應爐將側重於生產物品'
-      - '&6如果你的能源網路不需要電力，'
+      - '&6如果你的能量網路不需要電力，'
       - '&6它會繼續運轉，'
       - '&6但在此期間不會發電'
       - ''
@@ -2322,7 +2322,7 @@ NTW_CONTROL_V:
   '14':
     name: '&7設定方向：上'
   '16':
-    name: '&7貼上符合範本的物品'
+    name: '&7貼上與樣板相符的物品'
   '19':
     name: '&7設定方向：西'
   '21':
@@ -2338,8 +2338,8 @@ NTW_CONTROL_X:
     name: '&7設定方向：上'
   '16':
     lore:
-    - '&7留空則會切割任何物品'
-    name: '&7切割符合範本的物品。'
+    - '&7留空時可剪下任何方塊'
+    name: '&7剪下與樣板相符的方塊'
   '19':
     name: '&7設定方向：西'
   '21':
@@ -2402,9 +2402,9 @@ NTW_GREEDY_BLOCK:
   '11':
     name: '&a儲存符合條件的物品'
   '15':
-    name: '&a儲存空間'
+    name: '&a儲存'
   '17':
-    name: '&a儲存空間'
+    name: '&a儲存'
   '18':
     name: '&a儲存符合條件的物品'
   '19':
@@ -2414,17 +2414,17 @@ NTW_GREEDY_BLOCK:
   '20':
     name: '&a儲存符合條件的物品'
   '24':
-    name: '&a儲存空間'
+    name: '&a儲存'
   '25':
-    name: '&a儲存空間'
+    name: '&a儲存'
   '26':
-    name: '&a儲存空間'
+    name: '&a儲存'
   '6':
-    name: '&a儲存空間'
+    name: '&a儲存'
   '7':
-    name: '&a儲存空間'
+    name: '&a儲存'
   '8':
-    name: '&a儲存空間'
+    name: '&a儲存'
   '9':
     name: '&a儲存符合條件的物品'
 NTW_MONITOR:
@@ -2442,21 +2442,21 @@ NTW_MONITOR:
     name: '&7設定方向：下'
 NTW_NETWORK_WIRELESS_RECEIVER:
   '12':
-    name: '&a已接收的物品'
+    name: '&a已接收物品'
   '14':
-    name: '&a已接收的物品'
+    name: '&a已接收物品'
   '21':
-    name: '&a已接收的物品'
+    name: '&a已接收物品'
   '22':
-    name: '&a已接收的物品'
+    name: '&a已接收物品'
   '23':
-    name: '&a已接收的物品'
+    name: '&a已接收物品'
   '3':
-    name: '&a已接收的物品'
+    name: '&a已接收物品'
   '4':
-    name: '&a已接收的物品'
+    name: '&a已接收物品'
   '5':
-    name: '&a已接收的物品'
+    name: '&a已接收物品'
 NTW_NETWORK_WIRELESS_TRANSMITTER:
   '12':
     name: '&a傳輸符合條件的物品'
@@ -2477,7 +2477,7 @@ NTW_NETWORK_WIRELESS_TRANSMITTER:
 NTW_POWER_DISPLAY:
   '4':
     lore:
-    - '&7目前網路電量：0j'
+    - '&7目前網路電量：0 J'
     name: '&x&E&4&E&D&3&2狀態'
 NTW_POWER_OUTLET_1:
   '12':
@@ -2511,7 +2511,7 @@ NTW_PUSHER:
   '14':
     name: '&7設定方向：上'
   '16':
-    name: '&7推送符合範本的物品'
+    name: '&7推送與樣板相符的物品'
   '19':
     name: '&7設定方向：西'
   '21':
@@ -2525,15 +2525,15 @@ NTW_QUANTUM_STORAGE_1:
     name: '&7輸入'
   '13':
     lore:
-    - '&7將物品拖曳到此面板上以註冊它。'
-    - '&7Shift 點擊以切換捨棄設定'
+    - '&7拖入物品以指定儲存種類'
+    - '&7按住 Shift 點擊切換銷毀模式'
     name: '&a設定物品'
   '2':
     name: '&7輸入'
   '3':
-    name: '&7已儲存物品'
+    name: '&7已儲存的物品'
   '5':
-    name: '&7已儲存物品'
+    name: '&7已儲存的物品'
   '6':
     name: '&7輸出'
   '8':
@@ -2543,15 +2543,15 @@ NTW_QUANTUM_STORAGE_2:
     name: '&7輸入'
   '13':
     lore:
-    - '&7將物品拖曳到此面板上以註冊它。'
-    - '&7Shift 點擊以切換捨棄設定'
+    - '&7拖入物品以指定儲存種類'
+    - '&7按住 Shift 點擊切換銷毀模式'
     name: '&a設定物品'
   '2':
     name: '&7輸入'
   '3':
-    name: '&7已儲存物品'
+    name: '&7已儲存的物品'
   '5':
-    name: '&7已儲存物品'
+    name: '&7已儲存的物品'
   '6':
     name: '&7輸出'
   '8':
@@ -2561,15 +2561,15 @@ NTW_QUANTUM_STORAGE_3:
     name: '&7輸入'
   '13':
     lore:
-    - '&7將物品拖曳到此面板上以註冊它。'
-    - '&7Shift 點擊以切換捨棄設定'
+    - '&7拖入物品以指定儲存種類'
+    - '&7按住 Shift 點擊切換銷毀模式'
     name: '&a設定物品'
   '2':
     name: '&7輸入'
   '3':
-    name: '&7已儲存物品'
+    name: '&7已儲存的物品'
   '5':
-    name: '&7已儲存物品'
+    name: '&7已儲存的物品'
   '6':
     name: '&7輸出'
   '8':
@@ -2579,15 +2579,15 @@ NTW_QUANTUM_STORAGE_4:
     name: '&7輸入'
   '13':
     lore:
-    - '&7將物品拖曳到此面板上以註冊它。'
-    - '&7Shift 點擊以切換捨棄設定'
+    - '&7拖入物品以指定儲存種類'
+    - '&7按住 Shift 點擊切換銷毀模式'
     name: '&a設定物品'
   '2':
     name: '&7輸入'
   '3':
-    name: '&7已儲存物品'
+    name: '&7已儲存的物品'
   '5':
-    name: '&7已儲存物品'
+    name: '&7已儲存的物品'
   '6':
     name: '&7輸出'
   '8':
@@ -2597,15 +2597,15 @@ NTW_QUANTUM_STORAGE_5:
     name: '&7輸入'
   '13':
     lore:
-    - '&7將物品拖曳到此面板上以註冊它。'
-    - '&7Shift 點擊以切換捨棄設定'
+    - '&7拖入物品以指定儲存種類'
+    - '&7按住 Shift 點擊切換銷毀模式'
     name: '&a設定物品'
   '2':
     name: '&7輸入'
   '3':
-    name: '&7已儲存物品'
+    name: '&7已儲存的物品'
   '5':
-    name: '&7已儲存物品'
+    name: '&7已儲存的物品'
   '6':
     name: '&7輸出'
   '8':
@@ -2615,15 +2615,15 @@ NTW_QUANTUM_STORAGE_6:
     name: '&7輸入'
   '13':
     lore:
-    - '&7將物品拖曳到此面板上以註冊它。'
-    - '&7Shift 點擊以切換捨棄設定'
+    - '&7拖入物品以指定儲存種類'
+    - '&7按住 Shift 點擊切換銷毀模式'
     name: '&a設定物品'
   '2':
     name: '&7輸入'
   '3':
-    name: '&7已儲存物品'
+    name: '&7已儲存的物品'
   '5':
-    name: '&7已儲存物品'
+    name: '&7已儲存的物品'
   '6':
     name: '&7輸出'
   '8':
@@ -2633,15 +2633,15 @@ NTW_QUANTUM_STORAGE_7:
     name: '&7輸入'
   '13':
     lore:
-    - '&7將物品拖曳到此面板上以註冊它。'
-    - '&7Shift 點擊以切換捨棄設定'
+    - '&7拖入物品以指定儲存種類'
+    - '&7按住 Shift 點擊切換銷毀模式'
     name: '&a設定物品'
   '2':
     name: '&7輸入'
   '3':
-    name: '&7已儲存物品'
+    name: '&7已儲存的物品'
   '5':
-    name: '&7已儲存物品'
+    name: '&7已儲存的物品'
   '6':
     name: '&7輸出'
   '8':
@@ -2651,15 +2651,15 @@ NTW_QUANTUM_STORAGE_8:
     name: '&7輸入'
   '13':
     lore:
-    - '&7將物品拖曳到此面板上以註冊它。'
-    - '&7Shift 點擊以切換捨棄設定'
+    - '&7拖入物品以指定儲存種類'
+    - '&7按住 Shift 點擊切換銷毀模式'
     name: '&a設定物品'
   '2':
     name: '&7輸入'
   '3':
-    name: '&7已儲存物品'
+    name: '&7已儲存的物品'
   '5':
-    name: '&7已儲存物品'
+    name: '&7已儲存的物品'
   '6':
     name: '&7輸出'
   '8':
@@ -2671,7 +2671,7 @@ NTW_RECIPE_ENCODER:
   '10':
     name: '&7空白藍圖'
   '16':
-    name: '&7有效時點擊以編碼'
+    name: '&7配方有效時，點擊以編碼'
   '28':
     name: '&7空白藍圖'
 NTW_TRASH:
@@ -2721,16 +2721,16 @@ NUCLEAR_REACTOR:
   '1':
     lore:
     - ''
-    - '&f此槽位接受放射性燃料，例如：'
+    - '&f可放入放射性燃料，如：'
     - '&2鈾 &f或 &a錼'
     name: '&7燃料槽'
   '7':
     lore:
     - ''
-    - '&f此槽位接受冷卻液電池'
-    - '&4若沒有任何冷卻液電池，你的反應爐'
-    - '&4將會爆炸'
-    name: '&b冷卻槽'
+    - '&f可放入冷卻單元'
+    - '&4如果沒有冷卻單元，'
+    - '&4反應爐就會爆炸'
+    name: '&b冷卻劑槽'
   '4':
     variants:
     - match: '&7Focus: &eElectricity'
@@ -2738,7 +2738,7 @@ NUCLEAR_REACTOR:
       lore:
       - ''
       - '&6你的反應爐將側重於發電'
-      - '&6如果你的能源網路不需要電力，'
+      - '&6如果你的能量網路不需要電力，'
       - '&6它也不會產出任何東西'
       - ''
       - '&7⇨ 點擊將側重改為&e生產'
@@ -2747,7 +2747,7 @@ NUCLEAR_REACTOR:
       lore:
       - ''
       - '&6你的反應爐將側重於生產物品'
-      - '&6如果你的能源網路不需要電力，'
+      - '&6如果你的能量網路不需要電力，'
       - '&6它會繼續運轉，'
       - '&6但在此期間不會發電'
       - ''
@@ -2778,10 +2778,10 @@ PROGRAMMABLE_ANDROID:
   '34':
     lore:
     - ''
-    - '&f此機器人使用固體燃料運作'
-    - '&f例如煤炭、木頭等⋯'
+    - '&f使用固體燃料'
+    - '&f如：煤炭、木頭等等……'
     name: '&8⇩ &c燃料輸入 &8⇩'
-  title: 可程式化機器人
+  title: 可編輯機器人
   '15':
     variants:
     - match: '&aStart/Continue'
@@ -2792,7 +2792,7 @@ PROGRAMMABLE_ANDROID:
       name: '&b記憶體核心'
       lore:
       - ''
-      - '&8⇨ &7點擊開啟程式編輯器'
+      - '&8⇨ &7點擊開啟腳本編輯器'
   '17':
     variants:
     - match: '&4Pause'
@@ -2801,10 +2801,10 @@ PROGRAMMABLE_ANDROID_2:
   '34':
     lore:
     - ''
-    - '&f此機器人使用液體燃料運作'
-    - '&f例如熔岩、原油、燃料等⋯⋯'
+    - '&f使用液體燃料'
+    - '&f如熔岩、原油、燃油等……'
     name: '&8⇩ &c燃料輸入 &8⇩'
-  title: 可程式化機器人
+  title: 可編輯機器人
   '15':
     variants:
     - match: '&aStart/Continue'
@@ -2815,7 +2815,7 @@ PROGRAMMABLE_ANDROID_2:
       name: '&b記憶體核心'
       lore:
       - ''
-      - '&8⇨ &7點擊開啟程式編輯器'
+      - '&8⇨ &7點擊開啟腳本編輯器'
   '17':
     variants:
     - match: '&4Pause'
@@ -2824,10 +2824,10 @@ PROGRAMMABLE_ANDROID_2_BUTCHER:
   '34':
     lore:
     - ''
-    - '&f此機器人使用液體燃料運作'
-    - '&f例如熔岩、原油、燃料等⋯⋯'
+    - '&f使用液體燃料'
+    - '&f如熔岩、原油、燃油等……'
     name: '&8⇩ &c燃料輸入 &8⇩'
-  title: 可程式化機器人
+  title: 可編輯機器人
   '15':
     variants:
     - match: '&aStart/Continue'
@@ -2838,7 +2838,7 @@ PROGRAMMABLE_ANDROID_2_BUTCHER:
       name: '&b記憶體核心'
       lore:
       - ''
-      - '&8⇨ &7點擊開啟程式編輯器'
+      - '&8⇨ &7點擊開啟腳本編輯器'
   '17':
     variants:
     - match: '&4Pause'
@@ -2847,10 +2847,10 @@ PROGRAMMABLE_ANDROID_2_FARMER:
   '34':
     lore:
     - ''
-    - '&f此機器人使用液體燃料運作'
-    - '&f例如熔岩、原油、燃料等⋯'
+    - '&f使用液體燃料'
+    - '&f如熔岩、原油、燃油等……'
     name: '&8⇩ &c燃料輸入 &8⇩'
-  title: 可程式化機器人
+  title: 可編輯機器人
   '15':
     variants:
     - match: '&aStart/Continue'
@@ -2861,7 +2861,7 @@ PROGRAMMABLE_ANDROID_2_FARMER:
       name: '&b記憶體核心'
       lore:
       - ''
-      - '&8⇨ &7點擊開啟程式編輯器'
+      - '&8⇨ &7點擊開啟腳本編輯器'
   '17':
     variants:
     - match: '&4Pause'
@@ -2870,10 +2870,10 @@ PROGRAMMABLE_ANDROID_2_FISHERMAN:
   '34':
     lore:
     - ''
-    - '&f此機器人使用液體燃料運作'
-    - '&f例如熔岩、原油、燃料等⋯'
+    - '&f使用液體燃料'
+    - '&f如熔岩、原油、燃料等……'
     name: '&8⇩ &c燃料輸入 &8⇩'
-  title: 可程式化機器人
+  title: 可編輯機器人
   '15':
     variants:
     - match: '&aStart/Continue'
@@ -2884,7 +2884,7 @@ PROGRAMMABLE_ANDROID_2_FISHERMAN:
       name: '&b記憶體核心'
       lore:
       - ''
-      - '&8⇨ &7點擊開啟程式編輯器'
+      - '&8⇨ &7點擊開啟腳本編輯器'
   '17':
     variants:
     - match: '&4Pause'
@@ -2893,10 +2893,10 @@ PROGRAMMABLE_ANDROID_3:
   '34':
     lore:
     - ''
-    - '&f此機器人使用放射性燃料運作'
-    - '&f例如鈾、錼或高壓鈾'
+    - '&f使用放射性燃料'
+    - '&f如鈾、錼或鈽鈾混合燃料'
     name: '&8⇩ &c燃料輸入 &8⇩'
-  title: 可程式化機器人
+  title: 可編輯機器人
   '15':
     variants:
     - match: '&aStart/Continue'
@@ -2907,7 +2907,7 @@ PROGRAMMABLE_ANDROID_3:
       name: '&b記憶體核心'
       lore:
       - ''
-      - '&8⇨ &7點擊開啟程式編輯器'
+      - '&8⇨ &7點擊開啟腳本編輯器'
   '17':
     variants:
     - match: '&4Pause'
@@ -2916,10 +2916,10 @@ PROGRAMMABLE_ANDROID_3_BUTCHER:
   '34':
     lore:
     - ''
-    - '&f此機器人使用放射性燃料運作'
-    - '&f例如鈾、錼或高壓鈾'
-    name: '&8⇩ &c燃料輸入 &8⇩'
-  title: 可程式化機器人
+    - '&f使用放射性燃料'
+    - '&f如鈾、錼或鈽鈾混合燃料'
+    name: '&8⇩ &c輸入燃料 &8⇩'
+  title: 可編輯機器人
   '15':
     variants:
     - match: '&aStart/Continue'
@@ -2930,7 +2930,7 @@ PROGRAMMABLE_ANDROID_3_BUTCHER:
       name: '&b記憶體核心'
       lore:
       - ''
-      - '&8⇨ &7點擊開啟程式編輯器'
+      - '&8⇨ &7點擊開啟腳本編輯器'
   '17':
     variants:
     - match: '&4Pause'
@@ -2939,10 +2939,10 @@ PROGRAMMABLE_ANDROID_3_FISHERMAN:
   '34':
     lore:
     - ''
-    - '&f此機器人使用放射性燃料運作'
-    - '&f例如鈾、錼或高壓鈾'
-    name: '&8⇩ &c燃料輸入 &8⇩'
-  title: 可程式化機器人
+    - '&f使用放射性燃料'
+    - '&f如鈾、錼或鈽鈾混合燃料'
+    name: '&8⇩ &c輸入燃料 &8⇩'
+  title: 可編輯機器人
   '15':
     variants:
     - match: '&aStart/Continue'
@@ -2953,7 +2953,7 @@ PROGRAMMABLE_ANDROID_3_FISHERMAN:
       name: '&b記憶體核心'
       lore:
       - ''
-      - '&8⇨ &7點擊開啟程式編輯器'
+      - '&8⇨ &7點擊開啟腳本編輯器'
   '17':
     variants:
     - match: '&4Pause'
@@ -2962,10 +2962,10 @@ PROGRAMMABLE_ANDROID_BUTCHER:
   '34':
     lore:
     - ''
-    - '&f此機器人使用固體燃料運作'
-    - '&f例如煤炭、木頭等⋯'
+    - '&f使用固體燃料'
+    - '&f如煤炭、木頭等……'
     name: '&8⇩ &c燃料輸入 &8⇩'
-  title: 可程式化機器人
+  title: 可編輯機器人
   '15':
     variants:
     - match: '&aStart/Continue'
@@ -2976,7 +2976,7 @@ PROGRAMMABLE_ANDROID_BUTCHER:
       name: '&b記憶體核心'
       lore:
       - ''
-      - '&8⇨ &7點擊開啟程式編輯器'
+      - '&8⇨ &7點擊開啟腳本編輯器'
   '17':
     variants:
     - match: '&4Pause'
@@ -2985,10 +2985,10 @@ PROGRAMMABLE_ANDROID_FARMER:
   '34':
     lore:
     - ''
-    - '&f此機器人使用固體燃料運作'
-    - '&f例如煤炭、木頭等⋯'
+    - '&f使用固體燃料'
+    - '&f如煤炭、木頭等等……'
     name: '&8⇩ &c燃料輸入 &8⇩'
-  title: 可程式化機器人
+  title: 可編輯機器人
   '15':
     variants:
     - match: '&aStart/Continue'
@@ -2999,7 +2999,7 @@ PROGRAMMABLE_ANDROID_FARMER:
       name: '&b記憶體核心'
       lore:
       - ''
-      - '&8⇨ &7點擊開啟程式編輯器'
+      - '&8⇨ &7點擊開啟腳本編輯器'
   '17':
     variants:
     - match: '&4Pause'
@@ -3008,10 +3008,10 @@ PROGRAMMABLE_ANDROID_FISHERMAN:
   '34':
     lore:
     - ''
-    - '&f此機器人使用固體燃料運作'
-    - '&f例如煤炭、木頭等⋯'
+    - '&f使用固體燃料'
+    - '&f如煤炭、木頭等……'
     name: '&8⇩ &c燃料輸入 &8⇩'
-  title: 可程式化機器人
+  title: 可編輯機器人
   '15':
     variants:
     - match: '&aStart/Continue'
@@ -3022,7 +3022,7 @@ PROGRAMMABLE_ANDROID_FISHERMAN:
       name: '&b記憶體核心'
       lore:
       - ''
-      - '&8⇨ &7點擊開啟程式編輯器'
+      - '&8⇨ &7點擊開啟腳本編輯器'
   '17':
     variants:
     - match: '&4Pause'
@@ -3031,10 +3031,10 @@ PROGRAMMABLE_ANDROID_MINER:
   '34':
     lore:
     - ''
-    - '&f此機器人使用固體燃料運作'
-    - '&f例如煤炭、木頭等⋯'
-    name: '&8⇩ &c燃料輸入 &8⇩'
-  title: 可程式化機器人
+    - '&f使用固體燃料'
+    - '&f如煤炭、木頭等……'
+    name: '&8⇩ &c輸入燃料 &8⇩'
+  title: 可編輯機器人
   '15':
     variants:
     - match: '&aStart/Continue'
@@ -3045,7 +3045,7 @@ PROGRAMMABLE_ANDROID_MINER:
       name: '&b記憶體核心'
       lore:
       - ''
-      - '&8⇨ &7點擊開啟程式編輯器'
+      - '&8⇨ &7點擊開啟腳本編輯器'
   '17':
     variants:
     - match: '&4Pause'
@@ -3054,10 +3054,10 @@ PROGRAMMABLE_ANDROID_WOODCUTTER:
   '34':
     lore:
     - ''
-    - '&f此機器人使用固體燃料運作'
-    - '&f例如煤炭、木頭等⋯'
+    - '&f使用固體燃料'
+    - '&f如煤炭、木頭等……'
     name: '&8⇩ &c燃料輸入 &8⇩'
-  title: 可程式化機器人
+  title: 可編輯機器人
   '15':
     variants:
     - match: '&aStart/Continue'
@@ -3068,7 +3068,7 @@ PROGRAMMABLE_ANDROID_WOODCUTTER:
       name: '&b記憶體核心'
       lore:
       - ''
-      - '&8⇨ &7點擊開啟程式編輯器'
+      - '&8⇨ &7點擊開啟腳本編輯器'
   '17':
     variants:
     - match: '&4Pause'
@@ -3077,7 +3077,7 @@ REACTOR_ACCESS_PORT:
   '1':
     lore:
     - ''
-    - 此槽位接受放射性燃料，例如：
+    - 可放入放射性燃料，如：
     - '&2鈾 &r或 &a錼'
     name: '&7燃料槽'
   '22':
@@ -3089,10 +3089,10 @@ REACTOR_ACCESS_PORT:
   '7':
     lore:
     - ''
-    - 此槽位接受冷卻液電池
-    - '&4若沒有任何冷卻液電池，你的反應爐'
-    - '&4將會爆炸'
-    name: '&b冷卻槽'
+    - 可放入冷卻單元
+    - '&4如果沒有冷卻單元，'
+    - '&4反應爐就會爆炸'
+    name: '&b冷卻劑槽'
   title: '&2反應爐存取埠'
   '49':
     variants:
@@ -3137,11 +3137,11 @@ REINFORCED_STORAGE:
     name: '&9輸入'
   '22':
     lore:
-    - '&b左鍵點擊：&7取出 1 個物品'
-    - '&b右鍵點擊：&7取出 1 疊'
-    - '&bShift + 左鍵點擊：&7存入整個物品欄'
-    - '&bShift + 右鍵點擊：&7取出整個物品欄'
-    name: '&a快速操作'
+    - '&b左鍵：&7取出 1 個物品'
+    - '&b右鍵：&7取出 1 組物品'
+    - '&bShift + 左鍵：&7存入背包物品'
+    - '&bShift + 右鍵：&7取出物品到背包'
+    name: '&a快捷操作'
   '24':
     name: '&6輸出'
   '25':
@@ -3150,7 +3150,7 @@ REINFORCED_STORAGE:
     name: '&6輸出'
   '4':
     lore:
-    - '&7載入中⋯'
+    - '&7載入中……'
     name: '&b狀態'
   '6':
     name: '&6輸出'
@@ -3237,11 +3237,11 @@ RUNE_ANVIL:
   '4':
     lore:
     - ''
-    - '&7將&f物品&7和&5魂綁&7或'
+    - '&7將一個&f物品&7和一個&5靈魂綁定&7或'
     - '&5附魔符文&7放入輸入欄，'
-    - '&7再從輸出欄取出結果。'
+    - '&7從輸出欄取出結果'
     - ''
-    - '&7領取後符文將會消耗。'
+    - '&7領取時符文會被消耗'
     name: '&5符文鐵砧'
   title: 符文鐵砧
 SCRAP_MACHINE:
@@ -3301,19 +3301,19 @@ SINGULARITY_CONSTRUCTOR:
 SMART_FACTORY:
   '18':
     lore:
-    - '&e其餘的列可放入任何物品。'
-    - '&e當每項配方需求都至少'
-    - '&e放入一個之後，'
-    - '&e物流系統就會開始補滿疊層。'
-    - '&e每疊都需要保留一個物品'
-    - '&e作為範本。'
-    name: '&b雜項槽位'
+    - '&e其餘各行可接受任意物品'
+    - '&e在每種配方所需物品'
+    - '&e各放入至少一個後，'
+    - '&e物流系統會將這些欄位補滿'
+    - '&e每組需額外保留一個物品'
+    - '&e作為模板'
+    name: '&b雜項欄位'
   '42':
     name: '&a進度'
   '9':
     lore:
-    - '&e這一列是保留給物流系統用的煤炭。'
-    name: '&7煤炭槽位'
+    - '&e這一列專供物流系統補充煤炭'
+    name: '&7煤炭欄位'
   '43':
     variants:
     - match: '&bRecipe'
@@ -3338,11 +3338,11 @@ SMELTERY_CONTROLLER:
   '12':
     lore:
     - ' '
-    name: '&a鑄模／模具'
+    name: '&a鑄模/模具'
   '14':
     lore:
     - ' '
-    name: '&a鑄模／模具'
+    name: '&a鑄模/模具'
   '15':
     lore:
     - ' '
@@ -3370,15 +3370,15 @@ SMELTERY_CONTROLLER:
   '21':
     lore:
     - ' '
-    name: '&a鑄模／模具'
+    name: '&a鑄模/模具'
   '22':
     lore:
     - ' '
-    name: '&a鑄模／模具'
+    name: '&a鑄模/模具'
   '23':
     lore:
     - ' '
-    name: '&a鑄模／模具'
+    name: '&a鑄模/模具'
   '24':
     lore:
     - ' '
@@ -3395,50 +3395,50 @@ SMELTERY_CONTROLLER:
     lore:
     - ''
     - '&x&E&4&E&D&3&2熔岩：&f0 / 1000'
-    name: '&x&0&3&F&C&D&F熔岩槽'
+    name: '&x&0&3&F&C&D&F熔岩儲罐'
   '3':
     lore:
     - ' '
-    name: '&a鑄模／模具'
+    name: '&a鑄模/模具'
   '30':
     lore:
     - ''
     - '&x&E&4&E&D&3&2金屬總量：&f0 / 1000'
     - ''
     - ''
-    - '&7金屬會優先從&7&l最上層&7流出'
+    - '&7金屬會從&7&l頂部&7優先倒出'
     - ''
-    - '&x&E&4&E&D&3&2點擊以循環切換金屬順序。'
-    name: '&x&0&3&F&C&D&F金屬槽'
+    - '&x&E&4&E&D&3&2點擊以切換金屬順序'
+    name: '&x&0&3&F&C&D&F金屬儲罐'
   '32':
     lore:
     - ''
-    - '&7從槽中清除不需要的金屬。'
+    - '&7從儲罐中清除不需要的金屬'
     - ''
-    - '&x&E&4&E&D&3&2左鍵點擊：&f移除最上層的金屬'
-    - '&x&E&4&E&D&3&2右鍵點擊：&f移除所有金屬'
+    - '&x&E&4&E&D&3&2左鍵：&f移除最頂部的金屬'
+    - '&x&E&4&E&D&3&2右鍵：&f移除全部金屬'
     name: '&x&0&3&F&C&D&F清除金屬'
   '33':
     lore:
     - ''
-    - '&7混合槽中的金屬，'
-    - '&7嘗試製作出合金。'
-    name: '&x&0&3&F&C&D&F合金化金屬'
+    - '&7將儲罐中的金屬混合，'
+    - '&7嘗試製成合金'
+    name: '&x&0&3&F&C&D&F合成合金'
   '34':
     lore:
     - ''
-    - '&7將第一種金屬倒入'
-    - '&7鑄模中。冷卻後，'
-    - '&7即可輸出最終產品。'
+    - '&7將首個金屬倒入鑄模，'
+    - '&7冷卻後，'
+    - '&7輸出最終產物'
     name: '&x&0&3&F&C&D&F倒出內容物'
   '4':
     lore:
     - ' '
-    name: '&a鑄模／模具'
+    name: '&a鑄模/模具'
   '5':
     lore:
     - ' '
-    name: '&a鑄模／模具'
+    name: '&a鑄模/模具'
   '6':
     lore:
     - ' '
@@ -3459,17 +3459,17 @@ STONEWORKS_FACTORY:
   '11':
     lore:
     - ''
-    - '&7 > 點擊以循環切換'
+    - '&7 > 點擊以切換'
     name: '&c無'
   '13':
     lore:
     - ''
-    - '&7 > 點擊以循環切換'
+    - '&7 > 點擊以切換'
     name: '&c無'
   '15':
     lore:
     - ''
-    - '&7 > 點擊以循環切換'
+    - '&7 > 點擊以切換'
     name: '&c無'
   '17':
     name: '&6輸出'
@@ -3507,7 +3507,7 @@ STORAGE_FORGE:
   '22':
     name: '&9輸入'
   '23':
-    name: '&a點擊以合成！'
+    name: '&a點擊以製作！'
   '24':
     name: '&6輸出'
   '26':
@@ -3756,7 +3756,7 @@ TINKERS_ARMOUR_TABLE:
     - ''
     - '&7用三個給定的部件'
     - '&7（板材、棉甲與鎖鏈）組成一件護甲'
-    name: '&x&0&3&F&C&D&F製作護甲'
+    name: '&x&0&3&F&C&D&F鍛造護甲'
   '41':
     lore:
     - ' '
@@ -3805,8 +3805,8 @@ TINKERS_MOD_STATION:
   '14':
     lore:
     - ''
-    - '&7將改裝應用到工具上。'
-    name: '&x&0&3&F&C&D&F套用改裝'
+    - '&7應用改裝'
+    name: '&x&0&3&F&C&D&F應用改裝'
 TINKERS_REPAIR_BENCH:
   '14':
     lore:
@@ -3922,7 +3922,7 @@ TINKERS_TABLE:
     - ''
     - '&7用三個給定的部件'
     - '&7（握柄、綁繩與頭部／刀刃）組成一件工具'
-    name: '&x&0&3&F&C&D&F製作工具'
+    name: '&x&0&3&F&C&D&F塑造工具'
   '41':
     lore:
     - ' '
@@ -3977,15 +3977,15 @@ TRASH_CAN_BLOCK:
   '4':
     lore:
     - ''
-    - '&7放入下方槽位的任何物品'
-    - '&7都會被永久摧毀。'
+    - '&7放入下方格子中的任何物品'
+    - '&7將被永久~燒毀！'
     - ''
-    - '&c&o沒有辦法把物品拿回來！'
+    - '&c&o無法找回任何物品！'
     name: '&c垃圾桶'
   title: 垃圾桶
 ULTIMATE_SOLAR_PANEL:
   '4':
-    name: '&c未在發電⋯⋯'
+    name: '&c未在發電……'
     variants:
     - match: '&aGenerating'
       match-lore:
@@ -4108,18 +4108,18 @@ URANIUM_EXTRACTOR:
     name: '&9輸入'
 UU_CRAFTER:
   '40':
-    name: '&7點擊以開始'
+    name: '&7點擊開始'
 VOID_QUARRY:
   '48':
     lore:
-    - '&7放入採石機震盪器以'
-    - '&7提升特定材料的產出率！'
-    name: '&b震盪器槽位'
+    - '&7振盪器能提高'
+    - '&7特定材料的產出速率！'
+    name: '&b振盪器槽位'
   '50':
     lore:
-    - '&7放入採石機震盪器以'
-    - '&7提升特定材料的產出率！'
-    name: '&b震盪器槽位'
+    - '&7振盪器能提高'
+    - '&7特定材料的產出速率！'
+    name: '&b振盪器槽位'
 VOID_STORAGE:
   '0':
     name: '&9輸入'
@@ -4141,11 +4141,11 @@ VOID_STORAGE:
     name: '&9輸入'
   '22':
     lore:
-    - '&b左鍵點擊：&7取出 1 個物品'
-    - '&b右鍵點擊：&7取出 1 疊'
-    - '&bShift + 左鍵點擊：&7存入整個物品欄'
-    - '&bShift + 右鍵點擊：&7取出整個物品欄'
-    name: '&a快速操作'
+    - '&b左鍵：&7取出 1 個物品'
+    - '&b右鍵：&7取出 1 組物品'
+    - '&bShift + 左鍵：&7存入背包物品'
+    - '&bShift + 右鍵：&7取出物品到背包'
+    name: '&a快捷操作'
   '24':
     name: '&6輸出'
   '25':
@@ -4174,7 +4174,7 @@ WITHER_ASSEMBLER:
   '1':
     lore:
     - ''
-    - '&f此槽位接受凋零骷髏頭顱'
+    - '&f可放入凋零骷髏頭顱'
     name: '&7凋零骷髏頭顱槽'
   '13':
     lore:
@@ -4185,7 +4185,7 @@ WITHER_ASSEMBLER:
   '7':
     lore:
     - ''
-    - '&f此槽位接受靈魂砂'
+    - '&f可放入靈魂砂'
     name: '&7靈魂砂槽'
   '22':
     variants:
