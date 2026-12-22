@@ -47,6 +47,8 @@ import me.mrCookieSlime.Slimefun.api.inventory.UniversalBlockMenu;
 @Beta
 public class JdbcBackend implements BlockStorageBackend {
 
+    private static final int ROWS_PER_COMMIT = 500;
+
     /** Single embedded connection; all access must go through {@code lock} to keep it thread-safe. */
     private final ConnectionProvider provider;
     private final Object lock = new Object();
@@ -473,37 +475,53 @@ public class JdbcBackend implements BlockStorageBackend {
 
     /** Stores menus in the form the flat files hold them, without needing the machines they belong to. */
     public void importInventoriesOrThrow(@Nonnull Map<Location, String> inventories) throws SQLException {
-        synchronized (lock) {
-            Connection connection = provider.conn();
-
-            // Each row is written over on a retry, so an import that stops half way needs no rollback.
-            try (PreparedStatement upsert = connection.prepareStatement(dialect.upsertBlockInventory())) {
-                for (Map.Entry<Location, String> entry : inventories.entrySet()) {
-                    Location location = entry.getKey();
-                    upsert.setString(1, location.getWorld().getName());
-                    upsert.setInt(2, location.getBlockX());
-                    upsert.setInt(3, location.getBlockY());
-                    upsert.setInt(4, location.getBlockZ());
-                    upsert.setString(5, entry.getValue());
-                    upsert.executeUpdate();
-                }
-            }
-        }
+        importOrThrow(dialect.upsertBlockInventory(), inventories, (upsert, location, menu) -> {
+            upsert.setString(1, location.getWorld().getName());
+            upsert.setInt(2, location.getBlockX());
+            upsert.setInt(3, location.getBlockY());
+            upsert.setInt(4, location.getBlockZ());
+            upsert.setString(5, menu);
+        });
     }
 
     /** As {@link #importInventoriesOrThrow(Map)}, by the id of each universal menu. */
     public void importUniversalInventoriesOrThrow(@Nonnull Map<String, String> inventories) throws SQLException {
+        importOrThrow(dialect.upsertUniversalInventory(), inventories, (upsert, id, menu) -> {
+            upsert.setString(1, id);
+            upsert.setString(2, menu);
+        });
+    }
+
+    /** Commits every {@value #ROWS_PER_COMMIT} rows. A retry writes over what an import that stopped half way left. */
+    private <K> void importOrThrow(String sql, Map<K, String> rows, RowBinder<K> binder) throws SQLException {
         synchronized (lock) {
             Connection connection = provider.conn();
+            connection.setAutoCommit(false);
 
-            try (PreparedStatement upsert = connection.prepareStatement(dialect.upsertUniversalInventory())) {
-                for (Map.Entry<String, String> entry : inventories.entrySet()) {
-                    upsert.setString(1, entry.getKey());
-                    upsert.setString(2, entry.getValue());
-                    upsert.executeUpdate();
+            try (PreparedStatement upsert = connection.prepareStatement(sql)) {
+                int count = 0;
+
+                for (Map.Entry<K, String> row : rows.entrySet()) {
+                    binder.bind(upsert, row.getKey(), row.getValue());
+                    upsert.addBatch();
+
+                    if (++count % ROWS_PER_COMMIT == 0) {
+                        upsert.executeBatch();
+                        connection.commit();
+                    }
                 }
+
+                upsert.executeBatch();
+            } finally {
+                // Switching it on commits what is left, and what a failed import wrote may stay as well
+                connection.setAutoCommit(true);
             }
         }
+    }
+
+    private interface RowBinder<K> {
+
+        void bind(@Nonnull PreparedStatement statement, @Nonnull K key, @Nonnull String menu) throws SQLException;
     }
 
     @Override

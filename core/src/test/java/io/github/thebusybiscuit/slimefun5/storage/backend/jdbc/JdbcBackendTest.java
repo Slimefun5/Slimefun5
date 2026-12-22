@@ -111,6 +111,42 @@ class JdbcBackendTest {
         Assertions.assertTimeoutPreemptively(Duration.ofSeconds(8), () -> backend.importInventoriesOrThrow(menus));
     }
 
+    /** On MySQL each commit waits for the disk, so 2000 menus committed alone took a minute. */
+    @Test
+    void anImportDoesNotCommitEachMenu() throws Exception {
+        PickyDatabase database = new PickyDatabase("jdbc:h2:mem:sf_import_commits;DB_CLOSE_DELAY=-1", value -> false);
+        JdbcBackend backend = database.blockStorage();
+        Map<Location, String> menus = new HashMap<>();
+
+        for (int x = 0; x < 1_200; x++) {
+            menus.put(new Location(world, x, 64, 1), "preset: IMPORTED\n");
+        }
+
+        backend.importInventoriesOrThrow(menus);
+        backend.importUniversalInventoriesOrThrow(Collections.singletonMap("IMPORTED", "preset: IMPORTED\n"));
+
+        Assertions.assertEquals(0, database.getRowsCommittedAlone());
+
+        try (Connection c = DriverManager.getConnection("jdbc:h2:mem:sf_import_commits"); ResultSet rs = c.createStatement().executeQuery("SELECT COUNT(*) FROM block_inventory")) {
+            rs.next();
+            Assertions.assertEquals(1_200, rs.getInt(1));
+        }
+    }
+
+    @Test
+    void aDatabaseOfAnOlderVersionLosesItsSlowIndexes() throws Exception {
+        try (Connection c = DriverManager.getConnection("jdbc:h2:mem:sf_old_index;DB_CLOSE_DELAY=-1")) {
+            new JdbcBackend("jdbc:h2:mem:sf_old_index;DB_CLOSE_DELAY=-1").close();
+            c.createStatement().execute("CREATE INDEX idx_block_inventory_world ON block_inventory(world)");
+
+            new JdbcBackend("jdbc:h2:mem:sf_old_index;DB_CLOSE_DELAY=-1").close();
+
+            try (ResultSet rs = c.createStatement().executeQuery("SELECT * FROM INFORMATION_SCHEMA.INDEXES WHERE INDEX_NAME LIKE 'IDX_%'")) {
+                Assertions.assertFalse(rs.next());
+            }
+        }
+    }
+
     @Test
     void schemaIsCreatedIdempotently() throws Exception {
         JdbcBackend b1 = new JdbcBackend("jdbc:h2:mem:sf_schema;DB_CLOSE_DELAY=-1");
