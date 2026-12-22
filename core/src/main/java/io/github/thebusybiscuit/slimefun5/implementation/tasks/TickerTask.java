@@ -59,6 +59,7 @@ public class TickerTask implements Runnable {
      * If too many bugs happen, we delete that Location.
      */
     private final Map<BlockPosition, Integer> bugs = new ConcurrentHashMap<>();
+    private final MismatchedItems mismatchedItems = new MismatchedItems();
 
     private int tickRate;
     private boolean halted = false;
@@ -148,7 +149,7 @@ public class TickerTask implements Runnable {
         Config data = BlockStorage.getLocationInfo(l);
         SlimefunItem item = SlimefunItem.getById(data.getString("id"));
 
-        if (item != null && item.getBlockTicker() != null) {
+        if (item != null && item.getBlockTicker() != null && !mismatchedItems.contains(item)) {
             BlockTicker ticker = item.getBlockTicker();
 
             // True once we have incremented the profiler's queued-sample count but nothing else will
@@ -191,7 +192,7 @@ public class TickerTask implements Runnable {
                     Slimefun.getProfiler().scheduleEntries(-1);
                 }
 
-                reportErrors(l, item, x);
+                handleFailure(l, item, x);
             }
         }
     }
@@ -199,11 +200,22 @@ public class TickerTask implements Runnable {
     @ParametersAreNonnullByDefault
     private void tickBlock(Location l, Block b, SlimefunItem item, Config data, long timestamp) {
         try {
-            item.getBlockTicker().tick(b, item, data);
+            if (!mismatchedItems.contains(item)) {
+                item.getBlockTicker().tick(b, item, data);
+            }
         } catch (Exception | LinkageError x) {
-            reportErrors(l, item, x);
+            handleFailure(l, item, x);
         } finally {
             Slimefun.getProfiler().closeEntry(l, item, timestamp);
+        }
+    }
+
+    @ParametersAreNonnullByDefault
+    private void handleFailure(Location l, SlimefunItem item, Throwable x) {
+        if (x instanceof LinkageError) {
+            mismatchedItems.add(item, (LinkageError) x);
+        } else {
+            reportErrors(l, item, x);
         }
     }
 
