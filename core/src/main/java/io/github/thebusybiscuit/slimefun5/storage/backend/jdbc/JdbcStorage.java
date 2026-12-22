@@ -4,14 +4,19 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Savepoint;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
+import java.util.stream.Collectors;
 
 import javax.annotation.Nonnull;
 import javax.annotation.concurrent.ThreadSafe;
@@ -62,6 +67,7 @@ public class JdbcStorage implements Storage {
     private final String label;
     private final ConnectionProvider provider;
     private final Object lock = new Object();
+    private final Set<String> reportedRefusals = ConcurrentHashMap.newKeySet();
 
     /** Embedded-H2 convenience: opens the player-data H2 file at {@code jdbcUrl}. */
     public JdbcStorage(@Nonnull String label, @Nonnull String jdbcUrl) {
@@ -212,6 +218,8 @@ public class JdbcStorage implements Storage {
     @Override
     public void savePlayerData(@Nonnull UUID uuid, @Nonnull PlayerData data) {
         long start = System.nanoTime();
+        Map<String, SQLException> refused = new LinkedHashMap<>();
+        Set<String> refusedIds = new HashSet<>();
 
         synchronized (lock) {
             StoredKeys before = data.getStoredKeys();
@@ -223,12 +231,19 @@ public class JdbcStorage implements Storage {
                 deleteLost(connection, uuid, "player_waypoint", "waypoint_id", StoredKeys.lost(before.getWaypoints(), now.getWaypoints()));
 
                 insertMissingResearches(connection, uuid, now.getResearches());
-                saveBackpacks(connection, uuid, data);
-                saveWaypoints(connection, uuid, data, before.getWaypoints());
+                Map<PlayerBackpack, SQLException> refusedBackpacks = RowWriter.write(connection, new ArrayList<>(data.getBackpacks().values()), some -> saveBackpacks(connection, uuid, some));
+                Map<Waypoint, SQLException> refusedWaypoints = RowWriter.write(connection, new ArrayList<>(data.getWaypoints()), some -> saveWaypoints(connection, uuid, some, before.getWaypoints()));
+                refusedWaypoints.keySet().forEach(waypoint -> refusedIds.add(waypoint.getId()));
+                refusedBackpacks.forEach((backpack, reason) -> refused.put("backpack #" + backpack.getId(), reason));
+                refusedWaypoints.forEach((waypoint, reason) -> refused.put("waypoint " + waypoint.getName(), reason));
             });
 
-            data.setStoredKeys(now);
+            // A refused waypoint is not stored, and one of its name in the database is another
+            data.setStoredKeys(now.withoutWaypoints(refusedIds));
         }
+
+        data.setIncomplete(!refused.isEmpty());
+        reportRefused(uuid, refused);
 
         Slimefun.getAnalyticsService().recordPlayerProfileDataTime(label, false, System.nanoTime() - start);
     }
@@ -271,25 +286,9 @@ public class JdbcStorage implements Storage {
         return report;
     }
 
-    /**
-     * @implNote Whether a row is refused for its values is found out by storing a plain one, since databases report that in
-     *           states of their own. MySQL has the same general one for a character it lacks as for a full disk.
-     */
     private void insertUnlessRefused(Connection connection, String description, ImportReport report, SqlInsert insert) throws SQLException {
-        Savepoint before = connection.setSavepoint();
-
-        try {
-            insert.run();
-        } catch (SQLException x) {
-            connection.rollback(before);
-            insertPlainRow(connection);
-            connection.rollback(before);
-            report.getRefused().add(description + " (" + x.getMessage() + ')');
-        }
-    }
-
-    private void insertPlainRow(Connection connection) throws SQLException {
-        insertWaypoint(connection, UUID.randomUUID(), "PROBE", "Probe", "probe", 0, 0, 0, 0, 0);
+        RowWriter.write(connection, Collections.singletonList(description), ignored -> insert.run())
+            .forEach((entry, reason) -> report.getRefused().add(entry + " (" + reason.getMessage() + ')'));
     }
 
     /** Whether the database stores what is asked of it now, so that a failure lies in the data. */
@@ -300,7 +299,7 @@ public class JdbcStorage implements Storage {
                 connection.setAutoCommit(false);
 
                 try {
-                    insertPlainRow(connection);
+                    RowWriter.writePlainRow(connection);
                 } finally {
                     connection.rollback();
                     connection.setAutoCommit(true);
@@ -400,8 +399,19 @@ public class JdbcStorage implements Storage {
         }
     }
 
-    private void saveBackpacks(Connection connection, UUID uuid, PlayerData data) throws SQLException {
-        for (PlayerBackpack backpack : data.getBackpacks().values()) {
+    /** What the database refuses stays in memory for as long as the server runs. */
+    private void reportRefused(UUID uuid, Map<String, SQLException> refused) {
+        refused.keySet().removeIf(entry -> !reportedRefusals.add(uuid + entry));
+
+        if (!refused.isEmpty()) {
+            String entries = refused.entrySet().stream().map(entry -> entry.getKey() + " (" + entry.getValue().getMessage() + ')').collect(Collectors.joining(", "));
+            Slimefun.logger().log(Level.SEVERE, () -> "The database refuses to store this of player " + uuid + ": " + entries
+                + ". Everything else of them is saved. It is lost when the server stops. A MySQL database with the charset utf8mb4 stores every character.");
+        }
+    }
+
+    private void saveBackpacks(Connection connection, UUID uuid, List<PlayerBackpack> backpacks) throws SQLException {
+        for (PlayerBackpack backpack : backpacks) {
             YamlConfiguration yaml = new YamlConfiguration();
             BACKPACKS.write(backpack, yaml);
             deleteRow(connection, uuid, "player_backpack", "backpack_id", backpack.getId());
@@ -419,8 +429,8 @@ public class JdbcStorage implements Storage {
         }
     }
 
-    private void saveWaypoints(Connection connection, UUID uuid, PlayerData data, Set<String> known) throws SQLException {
-        for (Waypoint waypoint : data.getWaypoints()) {
+    private void saveWaypoints(Connection connection, UUID uuid, List<Waypoint> waypoints, Set<String> known) throws SQLException {
+        for (Waypoint waypoint : waypoints) {
             Location loc = waypoint.getLocation();
             String world = WaypointIds.worldNameOf(loc);
 

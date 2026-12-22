@@ -66,8 +66,8 @@ public class AutoSavingService {
                 );
             }
 
-            // Safe to evict only once saved, or the changes a failed save left behind would be gone.
-            if (!profile.isDirty() && profile.isMarkedForDeletion() && profile.getPlayer() == null) {
+            // Safe to evict only once saved, or what a save left behind would be gone.
+            if (!profile.isDirty() && !profile.getPlayerData().isIncomplete() && profile.isMarkedForDeletion() && profile.getPlayer() == null) {
                 iterator.remove();
 
                 Debug.log(TestCase.PLAYER_PROFILE_DATA, "Removed data from memory for {}",

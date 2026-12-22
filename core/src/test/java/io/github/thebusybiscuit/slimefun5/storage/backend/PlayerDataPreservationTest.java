@@ -23,7 +23,9 @@ import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.logging.Level;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -51,6 +53,7 @@ import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.libraries.keys.NamespacedKey;
 import io.github.thebusybiscuit.slimefun5.storage.Storage;
 import io.github.thebusybiscuit.slimefun5.storage.backend.jdbc.JdbcStorage;
+import io.github.thebusybiscuit.slimefun5.storage.backend.jdbc.PickyDatabase;
 import io.github.thebusybiscuit.slimefun5.storage.backend.legacy.LegacyStorage;
 import io.github.thebusybiscuit.slimefun5.storage.data.PlayerData;
 import io.github.thebusybiscuit.slimefun5.storage.data.StoredKeys;
@@ -306,15 +309,19 @@ class PlayerDataPreservationTest {
 
     @Test
     void aSaveThatFailsHalfWayChangesNothing() {
-        Storage storage = storage("jdbc");
+        AtomicBoolean isFull = new AtomicBoolean();
+        PickyDatabase database = new PickyDatabase(jdbcUrl, value -> isFull.get());
+        Storage storage = database.playerStorage();
         unlock(storage, own);
         PlayerData data = storage.loadPlayerData(uuid);
         data.removeResearch(own);
         data.addResearch(foreign);
-        data.addWaypoint(new Waypoint(uuid, "HOME", new Location(world, 1, 2, 3), String.join("", Collections.nCopies(300, "x"))));
+        data.addWaypoint(new Waypoint(uuid, "HOME", new Location(world, 1, 2, 3), "Home"));
+        database.beforeNextWrite(() -> database.beforeNextWrite(() -> isFull.set(true)));
 
         Assertions.assertThrows(IllegalStateException.class, () -> storage.savePlayerData(uuid, data));
 
+        isFull.set(false);
         Assertions.assertEquals(Collections.singleton(own), storage.loadPlayerData(uuid).getResearches());
     }
 
@@ -411,6 +418,39 @@ class PlayerDataPreservationTest {
             awaitEndOfLoading();
             Assertions.assertEquals(attempt == 2, PlayerProfile.find(player).isPresent());
         }
+    }
+
+    @Test
+    void whatTheDatabaseRefusesIsLeftOutOfASaveAlone() throws Exception {
+        JdbcStorage latin = new PickyDatabase(jdbcUrl, value -> value.contains("\u5bb6")).playerStorage();
+        AtomicInteger errors = new AtomicInteger();
+        Slimefun.logger().setFilter(entry -> entry.getLevel() != Level.SEVERE || errors.incrementAndGet() > 0);
+        PlayerData data = latin.loadPlayerData(uuid);
+        Waypoint refused = new Waypoint(uuid, "\u5bb6", new Location(world, 1, 2, 3), "\u5bb6");
+        data.addResearch(own);
+        data.addWaypoint(refused);
+        data.addWaypoint(new Waypoint(uuid, "BASE", new Location(world, 1, 2, 3), "Base"));
+
+        latin.savePlayerData(uuid, data);
+        latin.savePlayerData(uuid, data);
+
+        PlayerData stored = latin.loadPlayerData(uuid);
+        Assertions.assertEquals(Collections.singleton(own), stored.getResearches());
+        Assertions.assertEquals(1, stored.getWaypoints().size());
+        Assertions.assertTrue(data.getWaypoints().contains(refused));
+        Assertions.assertEquals(1, errors.get());
+
+        swapStorage(latin);
+        PlayerProfile profile = profileOf(data);
+        Slimefun.getRegistry().getPlayerProfiles().put(uuid, profile);
+        profile.markForDeletion();
+        autosave();
+        Assertions.assertSame(profile, Slimefun.getRegistry().getPlayerProfiles().get(uuid), "it is nowhere else");
+
+        data.removeWaypoint(refused);
+        profile.markDirty();
+        autosave();
+        Assertions.assertFalse(Slimefun.getRegistry().getPlayerProfiles().containsKey(uuid));
     }
 
     private void awaitEndOfLoading() throws Exception {

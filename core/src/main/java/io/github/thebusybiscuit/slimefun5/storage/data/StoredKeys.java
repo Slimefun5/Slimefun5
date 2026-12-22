@@ -36,6 +36,11 @@ public final class StoredKeys {
         );
     }
 
+    @Nonnull
+    public StoredKeys withoutWaypoints(@Nonnull Set<String> ids) {
+        return ids.isEmpty() ? this : new StoredKeys(researches, backpacks, lost(waypoints, ids));
+    }
+
     /** The ids of the researches; two researches may share one. */
     @Nonnull
     public Set<Integer> getResearches() {

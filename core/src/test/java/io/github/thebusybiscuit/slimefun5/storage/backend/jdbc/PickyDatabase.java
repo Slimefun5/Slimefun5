@@ -15,6 +15,8 @@ public final class PickyDatabase implements ConnectionProvider {
     private final Connection connection;
     private final Predicate<String> isRefused;
     private final AtomicInteger rowsCommittedAlone = new AtomicInteger();
+    private volatile boolean down;
+    private volatile Runnable nextWrite = () -> {};
 
     public PickyDatabase(String url, Predicate<String> isRefused) {
         this.connection = new EmbeddedH2Provider(url).conn();
@@ -33,8 +35,21 @@ public final class PickyDatabase implements ConnectionProvider {
         return rowsCommittedAlone.get();
     }
 
+    public void setDown(boolean down) {
+        this.down = down;
+    }
+
+    /** Runs the action once, when the next row is written. */
+    public void beforeNextWrite(Runnable action) {
+        nextWrite = action;
+    }
+
     @Override
-    public Connection conn() {
+    public Connection conn() throws SQLException {
+        if (down) {
+            throw new SQLException("The database does not answer");
+        }
+
         return (Connection) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] { Connection.class }, (proxy, method, arguments) -> {
             Object result = call(() -> method.invoke(connection, arguments));
             return result instanceof PreparedStatement ? watch((PreparedStatement) result) : result;
@@ -48,6 +63,10 @@ public final class PickyDatabase implements ConnectionProvider {
             if (method.getName().equals("setString")) {
                 refused[0] |= isRefused.test((String) arguments[1]);
             } else if (method.getName().equals("executeUpdate") || method.getName().equals("executeBatch")) {
+                Runnable action = nextWrite;
+                nextWrite = () -> {};
+                action.run();
+
                 if (refused[0]) {
                     throw new SQLException("Incorrect string value for column 'name' at row 1", "HY000", 1366);
                 } else if (connection.getAutoCommit()) {

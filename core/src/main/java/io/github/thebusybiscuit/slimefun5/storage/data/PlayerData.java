@@ -29,6 +29,7 @@ public class PlayerData {
     private final Set<Waypoint> waypoints = new HashSet<>();
     private final Map<Integer, Object> unreadableBackpacks = new HashMap<>();
     private StoredKeys storedKeys;
+    private volatile boolean incomplete;
 
     public PlayerData(Set<Research> researches, Map<Integer, PlayerBackpack> backpacks, Set<Waypoint> waypoints) {
         this.researches.addAll(researches);
@@ -46,6 +47,15 @@ public class PlayerData {
     /** To be called by the storage once a save is complete. */
     public void setStoredKeys(@Nonnull StoredKeys storedKeys) {
         this.storedKeys = storedKeys;
+    }
+
+    /** Whether the last save had to leave something out that is only in memory. */
+    public boolean isIncomplete() {
+        return incomplete;
+    }
+
+    public void setIncomplete(boolean incomplete) {
+        this.incomplete = incomplete;
     }
 
     /** The stored form of the backpacks that could not be loaded, by their id, which no other backpack may take. */
