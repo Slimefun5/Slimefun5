@@ -24,11 +24,14 @@ import io.github.thebusybiscuit.slimefun5.api.events.MultiBlockCraftEvent;
 import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
 import io.github.thebusybiscuit.slimefun5.core.multiblocks.MultiBlockMachine;
+import io.github.thebusybiscuit.slimefun5.core.multiblocks.RecipeInputs;
 import io.github.thebusybiscuit.slimefun5.core.services.sounds.SoundEffect;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.implementation.SlimefunItems;
+import io.github.thebusybiscuit.slimefun5.implementation.items.blocks.OutputChest;
 import io.github.thebusybiscuit.slimefun5.utils.SlimefunUtils;
 import io.papermc.lib.PaperLib;
+import me.mrCookieSlime.Slimefun.api.inventory.InventoryFit;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.MaterialCompat;
 
 /**
@@ -104,24 +107,6 @@ public class OreWasher extends MultiBlockMachine {
                 if (input != null) {
                     if (SlimefunUtils.isItemSimilar(input, SlimefunItems.SIFTED_ORE.item(), true)) {
                         ItemStack output = getRandomDust();
-                        Inventory outputInv;
-
-                        if (!legacyMode) {
-                            /*
-                             * This is a fancy way of checking if there is empty space in the inv
-                             * by checking if an unobtainable item could fit in it.
-                             * However, due to the way the method findValidOutputInv() functions,
-                             * the dummyAdding will never actually be added to the real inventory,
-                             * so it really doesn't matter what item the ItemStack is made by.
-                             * SlimefunItems.DEBUG_FISH however, signals that it's not supposed
-                             * to be given to the player.
-                             */
-                            ItemStack dummyAdding = SlimefunItems.DEBUG_FISH.item();
-                            outputInv = findOutputInventory(dummyAdding, dispBlock, inv);
-                        } else {
-                            outputInv = findOutputInventory(output, dispBlock, inv);
-                        }
-
                         MultiBlockCraftEvent event = new MultiBlockCraftEvent(p, this, input, output);
 
                         Bukkit.getPluginManager().callEvent(event);
@@ -129,17 +114,17 @@ public class OreWasher extends MultiBlockMachine {
                             return;
                         }
 
+                        ItemStack stoneChunk = SlimefunItems.STONE_CHUNK.item();
+                        Inventory outputInv = findRoomForDustAnd(stoneChunk, event.getOutput(), dispBlock, inv);
                         removeItem(p, b, inv, outputInv, input, event.getOutput(), 1);
 
                         if (outputInv != null) {
-                            outputInv.addItem(SlimefunItems.STONE_CHUNK.item());
+                            deposit(stoneChunk, outputInv, dispBlock);
                         }
 
                         return;
                     } else if (SlimefunUtils.isItemSimilar(input, new ItemStack(Material.SAND, 2), false)) {
                         ItemStack output = SlimefunItems.SALT.item();
-                        Inventory outputInv = findOutputInventory(output, dispBlock, inv);
-
                         MultiBlockCraftEvent event = new MultiBlockCraftEvent(p, this, input, output);
 
                         Bukkit.getPluginManager().callEvent(event);
@@ -147,12 +132,12 @@ public class OreWasher extends MultiBlockMachine {
                             return;
                         }
 
+                        Inventory outputInv = findOutputInventory(event.getOutput(), dispBlock, inv);
                         removeItem(p, b, inv, outputInv, input, event.getOutput(), 2);
 
                         return;
                     } else if (SlimefunUtils.isItemSimilar(input, SlimefunItems.PULVERIZED_ORE.item(), true)) {
                         ItemStack output = SlimefunItems.PURE_ORE_CLUSTER.item();
-                        Inventory outputInv = findOutputInventory(output, dispBlock, inv);
                         MultiBlockCraftEvent event = new MultiBlockCraftEvent(p, this, input, output);
 
                         Bukkit.getPluginManager().callEvent(event);
@@ -160,6 +145,7 @@ public class OreWasher extends MultiBlockMachine {
                             return;
                         }
 
+                        Inventory outputInv = findOutputInventory(event.getOutput(), dispBlock, inv);
                         removeItem(p, b, inv, outputInv, input, event.getOutput(), 1);
 
                         return;
@@ -170,13 +156,27 @@ public class OreWasher extends MultiBlockMachine {
         }
     }
 
+    /**
+     * The inventory with room for the dust and the stone chunk beside it, or {@code null} when there is none.
+     *
+     * @implNote Outside of the legacy mode the dust is judged as an item that stacks with nothing, so it needs an empty
+     *           slot whichever dust it is. Otherwise a player could fill the output with the one dust they want.
+     */
+    @Nullable
+    private Inventory findRoomForDustAnd(ItemStack stoneChunk, ItemStack dust, Block dispenser, Inventory dispenserInventory) {
+        ItemStack[] outputs = { legacyMode ? dust : SlimefunItems.DEBUG_FISH.item(), stoneChunk };
+        Inventory washed = RecipeInputs.contentsAfterTaking(dispenserInventory, new ItemStack[] { SlimefunItems.SIFTED_ORE.item() });
+        Inventory fallback = InventoryFit.fitAll(washed, outputs) ? dispenserInventory : null;
+        return OutputChest.findOutputChestForAll(dispenser, outputs).orElse(fallback);
+    }
+
     @ParametersAreNonnullByDefault
     private void removeItem(Player p, Block b, Inventory inputInv, @Nullable Inventory outputInv, ItemStack input, ItemStack output, int amount) {
         if (outputInv != null) {
             ItemStack removing = input.clone();
             removing.setAmount(amount);
             inputInv.removeItem(removing);
-            outputInv.addItem(output.clone());
+            deposit(output.clone(), outputInv, b.getRelative(BlockFace.UP));
 
             b.getWorld().playEffect(b.getLocation(), Effect.STEP_SOUND, Material.WATER);
             SoundEffect.ORE_WASHER_WASH_SOUND.playAt(b);
