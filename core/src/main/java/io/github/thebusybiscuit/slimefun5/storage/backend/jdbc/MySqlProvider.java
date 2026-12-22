@@ -5,6 +5,7 @@ import java.sql.Driver;
 import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.Properties;
+import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 
 import javax.annotation.Nonnull;
@@ -25,16 +26,29 @@ import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
  */
 public class MySqlProvider implements ConnectionProvider {
 
+    private static final String SOCKET_TIMEOUT = "socketTimeout";
+    private static final String OPENING_MILLIS = "10000";
+
+    /** Above the 50 seconds MySQL itself waits for a locked row, so a slow database is not taken for a dead one. */
+    private static final int ANSWER_MILLIS = 60_000;
+    private static final long PAUSE_AFTER_FAILURE = TimeUnit.SECONDS.toNanos(5);
+
     private final String url;
     private final Properties properties;
     private final Driver driver;
     private Connection connection;
+    private SQLException lastFailure;
+    private long failedAt;
 
     public MySqlProvider(@Nonnull String url, @Nonnull String user, @Nonnull String password) {
         this.url = url;
         this.properties = new Properties();
         this.properties.setProperty("user", user);
         this.properties.setProperty("password", password);
+        setUnlessConfigured("connectTimeout", OPENING_MILLIS);
+        setUnlessConfigured(SOCKET_TIMEOUT, OPENING_MILLIS);
+        // Without it a batch is sent row by row
+        setUnlessConfigured("rewriteBatchedStatements", "true");
         this.driver = StorageDriverLoader.loadDriver("com.mysql.cj.jdbc.Driver",
                 Arrays.asList("com.mysql:mysql-connector-j:8.0.33", "com.google.protobuf:protobuf-java:3.21.9"));
     }
@@ -44,7 +58,7 @@ public class MySqlProvider implements ConnectionProvider {
     public Connection conn() throws SQLException {
         if (connection == null || connection.isClosed() || !connection.isValid(2)) {
             close();
-            connection = driver.connect(url, properties);
+            connection = connect();
 
             if (connection == null) {
                 throw new SQLException("MySQL driver did not accept the URL " + url);
@@ -54,6 +68,41 @@ public class MySqlProvider implements ConnectionProvider {
         }
 
         return connection;
+    }
+
+    private void setUnlessConfigured(String property, String value) {
+        if (!isConfigured(property)) {
+            properties.setProperty(property, value);
+        }
+    }
+
+    private boolean isConfigured(String property) {
+        return url.contains(property + '=');
+    }
+
+    /**
+     * @implNote Fails at once for a moment after it failed, or at shutdown each player and world would wait for a database
+     *           that does not answer.
+     */
+    private Connection connect() throws SQLException {
+        if (lastFailure != null && System.nanoTime() - failedAt < PAUSE_AFTER_FAILURE) {
+            throw new SQLException("The database did not answer a moment ago", lastFailure);
+        }
+
+        try {
+            Connection opened = driver.connect(url, properties);
+
+            if (opened != null && !isConfigured(SOCKET_TIMEOUT)) {
+                opened.setNetworkTimeout(Runnable::run, ANSWER_MILLIS);
+            }
+
+            lastFailure = null;
+            return opened;
+        } catch (SQLException x) {
+            lastFailure = x;
+            failedAt = System.nanoTime();
+            throw x;
+        }
     }
 
     @Override
