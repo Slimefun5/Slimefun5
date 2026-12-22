@@ -18,6 +18,7 @@ import org.bukkit.block.BlockState;
 import org.bukkit.block.Dispenser;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemFactory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
 
@@ -37,6 +38,7 @@ import io.github.thebusybiscuit.slimefun5.implementation.SlimefunItems;
 import io.github.thebusybiscuit.slimefun5.implementation.items.backpacks.SlimefunBackpack;
 import io.github.thebusybiscuit.slimefun5.utils.SlimefunUtils;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.BlockDataCompat;
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.DataValues;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.InventoryCompat;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.SoundCategory;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.SoundCompat;
@@ -65,16 +67,16 @@ public abstract class AbstractCraftingTable extends MultiBlockMachine {
      * with its own matching rules (lore/backpack handling); the headless {@link #autoCraft(Block)}
      * reuses it.
      *
-     * @param anyWood
-     *            whether plain wood of another variant fills a cell written for one wood
+     * @param withStandIns
+     *            whether an item that {@link #standsInFor} a cell fills it too
      */
-    protected abstract boolean isCraftable(Inventory inv, ItemStack[] recipe, boolean anyWood);
+    protected abstract boolean isCraftable(Inventory inv, ItemStack[] recipe, boolean withStandIns);
 
     /**
      * The inputs of the recipe the dispenser holds, or {@code null} when it holds none.
      *
-     * @implNote Every recipe is tried with its exact wood before any is tried with another wood, so recipes that
-     *           differ only in their wood each craft their own output instead of the first one registered.
+     * @implNote Every recipe is tried with its exact items before any is tried with stand-ins, so recipes that differ
+     *           only in their wood each craft their own output instead of the first one registered.
      */
     @Nullable
     protected ItemStack[] findRecipe(@Nonnull Inventory inv) {
@@ -112,30 +114,52 @@ public abstract class AbstractCraftingTable extends MultiBlockMachine {
 
     private static final String[] WOOD_FORMS = { "_PLANKS", "_LOG", "_WOOD" };
 
-    /** Whether two materials are the same wood "form" (both planks, both logs, both wood/bark) so any
-     *  wood variant satisfies a recipe written for one type (e.g. oak). Pre-1.13 planks/logs are a single
-     *  material, so equality already covers those versions. */
-    private static boolean sameWoodForm(@Nonnull Material a, @Nonnull Material b) {
-        if (a == b) {
-            return true;
-        }
-        String na = a.name();
-        String nb = b.name();
+    /** Whether two materials are the same wood "form" (both planks, both logs, both wood/bark), as a recipe
+     *  written for one wood means any. */
+    private static boolean isSameWoodForm(@Nonnull Material a, @Nonnull Material b) {
         for (String form : WOOD_FORMS) {
-            if (na.endsWith(form) && nb.endsWith(form)) {
+            if (a.name().endsWith(form) && b.name().endsWith(form)) {
                 return true;
             }
         }
         return false;
     }
 
-    /** Whether a slot's plain vanilla wood satisfies a recipe cell of a different wood variant. Slimefun
-     *  items are excluded (they still match strictly by id), so only plain wood is treated loosely. */
-    protected static boolean sameWoodMatch(@Nullable ItemStack slot, @Nullable ItemStack recipe) {
-        if (slot == null || recipe == null || SlimefunItem.getByItem(slot) != null || SlimefunItem.getByItem(recipe) != null) {
+    /**
+     * Whether a vanilla item in a slot fills a cell it does not match exactly: any wood fills a wood cell, and a worn,
+     * renamed or enchanted item fills a cell that asks for its plain material. A cell that asks for a special item
+     * is never filled by a lesser one, and a Slimefun item only ever matches by its id.
+     */
+    protected static boolean standsInFor(@Nullable ItemStack slot, @Nullable ItemStack cell) {
+        if (slot == null || cell == null || carriesSlimefunId(slot) || carriesSlimefunId(cell)) {
+            return false;
+        } else if (slot.getAmount() < cell.getAmount()) {
             return false;
         }
-        return sameWoodForm(slot.getType(), recipe.getType()) && slot.getAmount() >= recipe.getAmount();
+
+        boolean isAccepted = isSameWoodForm(slot.getType(), cell.getType()) || slot.getType() == cell.getType() && !isDataVariant(cell);
+        return isAccepted && asksForNothingSpecial(cell);
+    }
+
+    /** Whether a cell's item is no different from a new one of its material. */
+    private static boolean asksForNothingSpecial(ItemStack cell) {
+        ItemFactory items = Bukkit.getItemFactory();
+        return items.equals(cell.getItemMeta(), items.getItemMeta(cell.getType()));
+    }
+
+    private static boolean carriesSlimefunId(ItemStack item) {
+        return Slimefun.getItemDataService().getItemData(item).isPresent();
+    }
+
+    /**
+     * Whether a cell names one variant of its material by a data value, as red wool does below 1.13.
+     *
+     * @implNote Data value 0 is what a recipe that means the material itself carries, so it is no variant. Below
+     *           1.13 {@code WOOD} and {@code LOG} are every planks and log, so theirs stay interchangeable.
+     */
+    private static boolean isDataVariant(@Nonnull ItemStack cell) {
+        String material = cell.getType().name();
+        return DataValues.carryIdentity() && !material.equals("WOOD") && !material.startsWith("LOG") && cell.getType().getMaxDurability() == 0 && cell.getDurability() != 0;
     }
 
     /**

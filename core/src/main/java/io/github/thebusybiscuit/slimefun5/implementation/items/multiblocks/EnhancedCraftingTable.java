@@ -100,11 +100,11 @@ public class EnhancedCraftingTable extends AbstractCraftingTable {
     }
 
     @Override
-    protected boolean isCraftable(Inventory inv, ItemStack[] recipe, boolean anyWood) {
+    protected boolean isCraftable(Inventory inv, ItemStack[] recipe, boolean withStandIns) {
         for (int j = 0; j < inv.getContents().length; j++) {
             ItemStack slot = ignoreLock(inv.getContents()[j]);
 
-            if (!SlimefunUtils.isItemSimilar(slot, recipe[j], true, true, false) && !(anyWood && sameWoodMatch(slot, recipe[j]))) {
+            if (!SlimefunUtils.isItemSimilar(slot, recipe[j], true, true, false) && !(withStandIns && standsInFor(slot, recipe[j]))) {
                 if (SlimefunItem.getByItem(recipe[j]) instanceof SlimefunBackpack) {
                     if (!SlimefunUtils.isItemSimilar(slot, recipe[j], false, true, false)) {
                         return false;
