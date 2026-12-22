@@ -7,6 +7,7 @@ import org.bukkit.block.Block;
 import org.bukkit.block.Dispenser;
 import org.bukkit.block.DoubleChest;
 import org.bukkit.entity.Item;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -21,6 +22,10 @@ import org.mockbukkit.mockbukkit.world.WorldMock;
 import org.mockito.Mockito;
 
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
+
+import me.mrCookieSlime.Slimefun.api.inventory.BlockMenu;
+import me.mrCookieSlime.Slimefun.api.inventory.BlockMenuPreset;
+import me.mrCookieSlime.Slimefun.api.item_transport.ItemTransportFlow;
 
 class InventoryCompatConsumeSlotTest {
 
@@ -98,6 +103,34 @@ class InventoryCompatConsumeSlotTest {
         InventoryCompat.consumeSlot(doubleChest, 0, 1, true);
 
         assertInside(16 * 9 - 1, Material.HONEY_BOTTLE);
+        assertBottleDropped();
+    }
+
+    @Test
+    void anEmptyBottleOfAMenuSlotStillInUseIsDroppedAtItsBlock() {
+        BlockMenuPreset preset = new BlockMenuPreset("CONSUME_SLOT_MENU", "Consume slot") {
+
+            @Override
+            public void init() {
+                setSize(9);
+            }
+
+            @Override
+            public boolean canOpen(Block block, Player player) {
+                return true;
+            }
+
+            @Override
+            public int[] getSlotsAccessedByItemTransport(ItemTransportFlow flow) {
+                return new int[0];
+            }
+        };
+        BlockMenu menu = new BlockMenu(preset, world.getBlockAt(5, 65, 5).getLocation());
+        menu.replaceExistingItem(0, new ItemStack(Material.HONEY_BOTTLE, 16));
+
+        menu.consumeItem(0, 1, true);
+
+        Assertions.assertEquals(15, menu.getItemInSlot(0).getAmount());
         assertBottleDropped();
     }
 
