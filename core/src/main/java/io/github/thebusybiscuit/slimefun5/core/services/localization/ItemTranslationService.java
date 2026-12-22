@@ -647,6 +647,10 @@ public class ItemTranslationService {
      * comes back empty does the {@code fallback} mode decide the missing label (the raw id, or the
      * English baseline name/lore).
      *
+     * <p>A registered {@link ItemTextResolver} is asked first, without a stack, and wins over an authored
+     * entry exactly as in {@link #renderForPacketWithItem}, so the wiki page and the guide search show the
+     * same live text as the item itself.
+     *
      * @param id         the Slimefun item id
      * @param languageId the viewer's language id, or null to use the server's default language
      * @param fallback   what a missing label becomes (ENGLISH or ID)
@@ -677,17 +681,13 @@ public class ItemTranslationService {
         String effectiveLanguage = resolveEffectiveLanguage(languageId);
         ItemTranslation translation = lookup(effectiveLanguage, id);
 
-        // No explicit items.yml entry/family for this id (in the effective OR english language): let a
-        // registered resolver compose the display before falling back to the english baseline / raw id.
-        // item == null: the id-only path - per-instance resolvers return null here and fall through.
-        if (translation == null && lookup("en", id) == null && !resolvers.isEmpty()) {
-            ItemTextBlocks contributed = tryResolvers(null, id, effectiveLanguage);
+        ItemTextBlocks contributed = tryResolvers(null, id, effectiveLanguage);
+        boolean authored = translation != null || lookup("en", id) != null;
 
-            if (contributed != null) {
-                RenderedDisplay resolved = composeResolved(item, id, contributed, effectiveLanguage, includeDescription);
-                renderCache.put(cacheKey, resolved);
-                return resolved;
-            }
+        if (contributed != null && (contributed.getName() != null || !authored)) {
+            RenderedDisplay resolved = composeResolved(item, id, contributed, effectiveLanguage, includeDescription);
+            renderCache.put(cacheKey, resolved);
+            return resolved;
         }
 
         ItemStack english = englishBaseline.get(id);
@@ -723,7 +723,9 @@ public class ItemTranslationService {
         List<String> fallbackBase = (translation != null && !translation.lore.isEmpty()) ? translation.lore
             : (englishTranslation != null && !englishTranslation.lore.isEmpty()) ? englishTranslation.lore
             : englishLore;
-        List<String> lore = LoreComposer.compose(item, blocks.get(0), blocks.get(1), blocks.get(2), blocks.get(3), fallbackBase, includeDescription, effectiveLanguage);
+        List<String> lore = contributed != null
+            ? composeResolved(item, id, contributed, effectiveLanguage, includeDescription).lore
+            : LoreComposer.compose(item, blocks.get(0), blocks.get(1), blocks.get(2), blocks.get(3), fallbackBase, includeDescription, effectiveLanguage);
 
         RenderedDisplay result = new RenderedDisplay(name.equals(id) ? name : styledName(item, name), lore);
 

@@ -3,6 +3,7 @@ package io.github.thebusybiscuit.slimefun5.core.services.localization;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 
 import javax.annotation.Nonnull;
 
@@ -422,5 +423,58 @@ class PacketRenderTest {
             .renderForPacket("CHAIN_LEGGINGS", "de", TranslationConfig.FallbackMode.ID, true);
 
         Assertions.assertEquals("Kettenhose", display.name);
+    }
+
+    @Test
+    @DisplayName("A resolver's live stats replace the authored ones without a stack, as the wiki page and guide search render")
+    void resolverOverridesAuthoredStatsWithoutAStack() {
+        registerProbe("LIVE_STATS_PROBE");
+        ItemTranslationTestAccess.load("en", "LIVE_STATS_PROBE:\n  name: Probe\n  type:\n  - Machine\n  stats:\n  - Every 4 ticks\n");
+        ItemTranslationService service = Slimefun.getItemTranslationService();
+        service.registerResolver((item, itemId, languageId) -> "LIVE_STATS_PROBE".equals(itemId)
+            ? ItemTextBlocks.of(null, null, null, Collections.singletonList("Every 37 ticks"), null) : null);
+
+        String display = plainText(service.renderForPacket("LIVE_STATS_PROBE", "en", TranslationConfig.FallbackMode.ENGLISH, true));
+
+        Assertions.assertTrue(display.contains("Every 37 ticks"), display);
+        Assertions.assertFalse(display.contains("Every 4 ticks"), display);
+        Assertions.assertTrue(display.startsWith("Probe") && display.contains("Machine"), "authored blocks the resolver left alone must stay: " + display);
+    }
+
+    @Test
+    @DisplayName("A resolver that contributes no name leaves the missing-name fallback as it was")
+    void resolverWithoutANameKeepsTheNameFallback() {
+        registerProbe("LIVE_FALLBACK_PROBE");
+        ItemTranslationTestAccess.load("en", "LIVE_FALLBACK_PROBE:\n  name: English Probe\n");
+        ItemTranslationService service = Slimefun.getItemTranslationService();
+        service.registerResolver((item, itemId, languageId) -> "LIVE_FALLBACK_PROBE".equals(itemId)
+            ? ItemTextBlocks.of(null, null, null, Collections.singletonList("Every 37 ticks"), null) : null);
+
+        String english = plainText(service.renderForPacket("LIVE_FALLBACK_PROBE", "zz", TranslationConfig.FallbackMode.ENGLISH, true));
+        String rawId = plainText(service.renderForPacket("LIVE_FALLBACK_PROBE", "zz", TranslationConfig.FallbackMode.ID, true));
+
+        Assertions.assertTrue(english.startsWith("English Probe") && english.contains("Every 37 ticks"), english);
+        Assertions.assertTrue(rawId.startsWith("LIVE_FALLBACK_PROBE") && rawId.contains("Every 37 ticks"), rawId);
+    }
+
+    @Test
+    @DisplayName("A resolver's name wins over the authored one without a stack too")
+    void resolverOverridesAuthoredNameWithoutAStack() {
+        registerProbe("LIVE_NAME_PROBE");
+        ItemTranslationTestAccess.load("en", "LIVE_NAME_PROBE:\n  name: Authored\n");
+        ItemTranslationService service = Slimefun.getItemTranslationService();
+        service.registerResolver((item, itemId, languageId) -> "LIVE_NAME_PROBE".equals(itemId) ? ItemTextBlocks.name("Live") : null);
+
+        Assertions.assertEquals("Live", plainText(service.renderForPacket("LIVE_NAME_PROBE", "en", TranslationConfig.FallbackMode.ENGLISH, true)));
+    }
+
+    private static void registerProbe(@Nonnull String id) {
+        ItemGroup itemGroup = new ItemGroup(new NamespacedKey(plugin, id.toLowerCase(java.util.Locale.ROOT)), new ItemStack(Material.EMERALD));
+        new SlimefunItem(itemGroup, new SlimefunItemStack(id, Material.PAPER), RecipeType.NULL, new ItemStack[9]).register(plugin);
+    }
+
+    @Nonnull
+    private static String plainText(@Nonnull ItemTranslationService.RenderedDisplay display) {
+        return ChatColor.stripColor((display.name + "\n" + String.join("\n", display.lore)).trim());
     }
 }

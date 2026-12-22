@@ -12,10 +12,10 @@ import org.bukkit.inventory.ItemStack;
  * or items whose name depends on the individual stack's PDC (SlimeTinker assembled tools).
  *
  * <p>
- * Register via {@link ItemTranslationService#registerResolver(ItemTextResolver)}. On the id-only path a
- * resolver is consulted only when no explicit {@code items.yml} entry (or {@code %MOB%} family) covers the
- * id. On the item-aware path it is consulted FIRST and may contribute to an id that also has an authored
- * entry - that is how a per-instance display overrides a static guide entry for the stacks it claims.
+ * Register via {@link ItemTranslationService#registerResolver(ItemTextResolver)}. A resolver is consulted
+ * before the authored {@code items.yml} entry, both for a stack and on the id-only path (the wiki page and
+ * the guide search), and may contribute to an id that also has one. A display that belongs to single stacks
+ * only must return {@code null} when there is no stack, so the authored entry stays the guide's text.
  *
  * <p>
  * A resolver returns {@link ItemTextBlocks}, never finished lore: core composes the blocks through
@@ -33,7 +33,7 @@ public interface ItemTextResolver {
 
     /**
      * @param item
-     *            the stack being rendered on the packet path, or {@code null} on the id-only bake
+     *            the stack being rendered on the packet path, or {@code null} on the id-only
      *            path (where no individual stack exists). Id-keyed resolvers ignore this; resolvers
      *            that depend on per-instance data must return {@code null} when it is {@code null}.
      * @param itemId
