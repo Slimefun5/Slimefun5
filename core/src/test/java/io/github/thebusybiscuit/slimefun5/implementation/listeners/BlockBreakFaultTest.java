@@ -1,12 +1,17 @@
 package io.github.thebusybiscuit.slimefun5.implementation.listeners;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
 
+import org.bukkit.Effect;
+import org.bukkit.GameMode;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.BlockBreakEvent;
@@ -19,13 +24,20 @@ import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.world.WorldMock;
+import org.mockito.Mockito;
 
+import io.github.bakedlibs.dough.protection.ProtectionManager;
+import io.github.thebusybiscuit.slimefun5.api.events.AndroidMineEvent;
 import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
 import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
 import io.github.thebusybiscuit.slimefun5.core.handlers.BlockBreakHandler;
+import io.github.thebusybiscuit.slimefun5.core.handlers.ToolUseHandler;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
+import io.github.thebusybiscuit.slimefun5.implementation.items.androids.AndroidInstance;
+import io.github.thebusybiscuit.slimefun5.implementation.items.tools.ExplosiveTool;
+import io.github.thebusybiscuit.slimefun5.integrations.IntegrationsManager;
 import io.github.thebusybiscuit.slimefun5.libraries.keys.NamespacedKey;
 
 import me.mrCookieSlime.Slimefun.api.BlockStorage;
@@ -40,18 +52,20 @@ class BlockBreakFaultTest {
     private ServerMock server;
     private WorldMock world;
     private Block machine;
+    private ItemGroup itemGroup;
     private Consumer<Block> onBreak;
 
     @BeforeEach
     void setUp() {
         server = MockBukkit.mock();
-        world = server.addSimpleWorld("break-fault");
+        world = new QuietWorld();
+        server.addWorld(world);
         MockBukkit.load(Slimefun.class);
         new BlockStorage(world);
         new BlockListener(Slimefun.instance());
         new ExplosionsListener(Slimefun.instance());
 
-        ItemGroup itemGroup = new ItemGroup(new NamespacedKey(Slimefun.instance(), "break_fault"), new ItemStack(Material.STONE));
+        itemGroup = new ItemGroup(new NamespacedKey(Slimefun.instance(), "break_fault"), new ItemStack(Material.STONE));
         SlimefunItem item = new SlimefunItem(itemGroup, new SlimefunItemStack(ID, Material.FURNACE), RecipeType.NULL, new ItemStack[9]);
         item.addItemHandler(new FaultyHandler());
         item.register(Slimefun.instance());
@@ -137,10 +151,156 @@ class BlockBreakFaultTest {
         Assertions.assertEquals(7, onTheGround(Material.DIAMOND));
     }
 
-    private BlockBreakEvent breakMachine() {
-        BlockBreakEvent event = new BlockBreakEvent(machine, server.addPlayer());
+    @Test
+    void aToolEarnsNothingWithABlockThatStaysUnderAFaultyOne() {
+        Block ore = placeUnderFaultyPlant(Material.IRON_ORE);
+        Player player = holding(tool((event, tool, fortune, drops) -> drops.add(new ItemStack(Material.IRON_INGOT))));
+
+        Assertions.assertTrue(breakBlock(ore, player).isCancelled());
+        Assertions.assertTrue(breakBlock(ore, player).isCancelled());
+
+        Assertions.assertEquals(Material.IRON_ORE, ore.getType());
+        Assertions.assertEquals(0, onTheGround(Material.IRON_INGOT));
+    }
+
+    @Test
+    void whatAToolDropsItselfIsTakenBackWithABlockThatStays() {
+        onBreak = block -> {};
+        Player player = holding(tool((event, tool, fortune, drops) -> {
+            drops.add(new ItemStack(Material.IRON_INGOT));
+            world.dropItemNaturally(event.getBlock().getLocation(), new ItemStack(Material.SPAWNER));
+            world.dropItemNaturally(event.getBlock().getRelative(BlockFace.EAST).getLocation(), new ItemStack(Material.COBBLESTONE));
+        }));
+
+        Assertions.assertTrue(breakBlock(machine, player).isCancelled());
+
+        Assertions.assertEquals(0, onTheGround(Material.IRON_INGOT));
+        Assertions.assertEquals(0, onTheGround(Material.SPAWNER));
+        Assertions.assertEquals(1, onTheGround(Material.COBBLESTONE), "it belongs to another block, which is gone");
+        assertUntouched();
+    }
+
+    @Test
+    void aToolEarnsWhatItShouldWithABlockThatGoes() {
+        Block ore = world.getBlockAt(8, 64, 8);
+        ore.setType(Material.IRON_ORE);
+
+        breakBlock(ore, holding(tool((event, tool, fortune, drops) -> drops.add(new ItemStack(Material.IRON_INGOT)))));
+
+        Assertions.assertEquals(1, onTheGround(Material.IRON_INGOT));
+    }
+
+    @Test
+    void anExplosiveToolLeavesAFaultyMachineAndTakesTheOthers() {
+        onBreak = block -> BlockStorage.getInventory(block).dropItems(block.getLocation(), 3);
+        Block working = placeWorkingMachine(machine.getRelative(2, 0, 0));
+        Block stone = machine.getRelative(1, 0, 0);
+        stone.setType(Material.STONE);
+
+        Assertions.assertFalse(breakBlock(stone, holding(explosivePickaxe())).isCancelled());
+
+        assertUntouched();
+        Assertions.assertEquals(Material.AIR, working.getType());
+        Assertions.assertEquals(1, onTheGround(Material.BEACON));
+    }
+
+    @Test
+    void anExplosiveToolStillGivesWhatWentAroundABlockThatStays() {
+        onBreak = block -> {};
+        Block working = placeWorkingMachine(machine.getRelative(1, 0, 0));
+
+        Assertions.assertTrue(breakBlock(machine, holding(explosivePickaxe())).isCancelled());
+
+        assertUntouched();
+        Assertions.assertEquals(Material.AIR, working.getType());
+        Assertions.assertEquals(1, onTheGround(Material.BEACON));
+    }
+
+    @Test
+    void anExplosiveToolLeavesABlockUnderAFaultyOne() {
+        Block ore = placeUnderFaultyPlant(Material.IRON_ORE);
+        Block stone = ore.getRelative(BlockFace.DOWN);
+        stone.setType(Material.STONE);
+
+        breakBlock(stone, holding(explosivePickaxe()));
+
+        Assertions.assertEquals(Material.IRON_ORE, ore.getType());
+        Assertions.assertEquals(Material.OAK_SAPLING, ore.getRelative(BlockFace.UP).getType());
+        Assertions.assertEquals(ID, BlockStorage.checkID(ore.getRelative(BlockFace.UP)));
+    }
+
+    @Test
+    void aMiningAndroidLeavesTheMachine() {
+        new MiningAndroidListener(Slimefun.instance());
+        onBreak = block -> BlockStorage.getInventory(block).dropItems(block.getLocation(), 3);
+        AndroidMineEvent event = new AndroidMineEvent(machine, new AndroidInstance(null, machine));
+
+        server.getPluginManager().callEvent(event);
+
+        Assertions.assertTrue(event.isCancelled());
+        assertUntouched();
+    }
+
+    private Block placeUnderFaultyPlant(Material type) {
+        onBreak = block -> {};
+        Block block = world.getBlockAt(8, 63, 8);
+        block.setType(type);
+        Block plant = block.getRelative(BlockFace.UP);
+        plant.setType(Material.OAK_SAPLING);
+        BlockStorage.addBlockInfo(plant, "id", ID, true);
+        return block;
+    }
+
+    private Block placeWorkingMachine(Block block) {
+        SlimefunItem item = new SlimefunItem(itemGroup, new SlimefunItemStack("BREAK_WORKING", Material.BEACON), RecipeType.NULL, new ItemStack[9]);
+        item.register(Slimefun.instance());
+        block.setType(Material.BEACON);
+        BlockStorage.addBlockInfo(block, "id", "BREAK_WORKING", true);
+        return block;
+    }
+
+    private SlimefunItem tool(ToolUseHandler handler) {
+        SlimefunItem tool = new SlimefunItem(itemGroup, new SlimefunItemStack("FAULT_TOOL", Material.IRON_PICKAXE), RecipeType.NULL, new ItemStack[9]);
+        tool.addItemHandler(handler);
+        tool.register(Slimefun.instance());
+        return tool;
+    }
+
+    private SlimefunItem explosivePickaxe() {
+        allowBreakingEverywhere();
+        ExplosiveTool pickaxe = new ExplosiveTool(itemGroup, new SlimefunItemStack("FAULT_EXPLOSIVE", Material.DIAMOND_PICKAXE), RecipeType.NULL, new ItemStack[9]);
+        pickaxe.register(Slimefun.instance());
+        return pickaxe;
+    }
+
+    private static void allowBreakingEverywhere() {
+        ProtectionManager protection = Mockito.mock(ProtectionManager.class);
+        Mockito.when(protection.hasPermission(Mockito.any(), Mockito.any(Location.class), Mockito.any())).thenReturn(true);
+
+        try {
+            Field field = IntegrationsManager.class.getDeclaredField("protectionManager");
+            field.setAccessible(true);
+            field.set(Slimefun.getIntegrations(), protection);
+        } catch (ReflectiveOperationException x) {
+            throw new IllegalStateException(x);
+        }
+    }
+
+    private Player holding(SlimefunItem tool) {
+        Player player = server.addPlayer();
+        player.setGameMode(GameMode.SURVIVAL);
+        player.getInventory().setItemInMainHand(tool.getItem().clone());
+        return player;
+    }
+
+    private BlockBreakEvent breakBlock(Block block, Player player) {
+        BlockBreakEvent event = new BlockBreakEvent(block, player);
         server.getPluginManager().callEvent(event);
         return event;
+    }
+
+    private BlockBreakEvent breakMachine() {
+        return breakBlock(machine, server.addPlayer());
     }
 
     private void assertUntouched() {
@@ -160,7 +320,7 @@ class BlockBreakFaultTest {
     private final class FaultyHandler extends BlockBreakHandler {
 
         private FaultyHandler() {
-            super(false, true);
+            super(true, true);
         }
 
         @Override
@@ -173,6 +333,11 @@ class BlockBreakFaultTest {
             handle(block, drops);
         }
 
+        @Override
+        public void onAndroidBreak(AndroidMineEvent event) {
+            handle(event.getBlock(), new ArrayList<>());
+        }
+
         private void handle(Block block, List<ItemStack> drops) {
             if (onBreak == null) {
                 BlockStorage.getInventory(block).dropItems(block.getLocation(), 3, 4);
@@ -182,6 +347,24 @@ class BlockBreakFaultTest {
             drops.add(new ItemStack(Material.DIAMOND));
             onBreak.accept(block);
             throw new NoSuchMethodError("NewCore.something");
+        }
+    }
+
+    private static final class QuietWorld extends WorldMock {
+
+        private QuietWorld() {
+            setName("break-fault");
+        }
+
+        @Override
+        public <T> void playEffect(Location location, Effect effect, T data) {}
+
+        @Override
+        public void playEffect(Location location, Effect effect, int data) {}
+
+        @Override
+        public boolean createExplosion(Location location, float power) {
+            return true;
         }
     }
 

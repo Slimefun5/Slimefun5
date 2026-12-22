@@ -18,7 +18,6 @@ import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import org.bukkit.Bukkit;
-import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.Nameable;
 import org.bukkit.block.Block;
@@ -48,7 +47,9 @@ import io.github.thebusybiscuit.slimefun5.api.MinecraftVersion;
 import io.github.thebusybiscuit.slimefun5.core.attributes.NotPlaceable;
 import io.github.thebusybiscuit.slimefun5.core.handlers.BlockBreakAttempt;
 import io.github.thebusybiscuit.slimefun5.core.handlers.BlockBreakHandler;
+import io.github.thebusybiscuit.slimefun5.core.handlers.BlockDrops;
 import io.github.thebusybiscuit.slimefun5.core.handlers.BlockPlaceHandler;
+import io.github.thebusybiscuit.slimefun5.core.handlers.LyingItems;
 import io.github.thebusybiscuit.slimefun5.core.handlers.ToolUseHandler;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.integrations.Protections;
@@ -218,6 +219,7 @@ public class BlockListener implements Listener {
         }
 
         List<ItemStack> drops = new ArrayList<>();
+        LyingItems lyingBefore = LyingItems.in(e.getBlock());
 
         if (!MaterialCompat.isAir(item.getType())) {
             int fortune = getBonusDropsWithFortune(item, e.getBlock());
@@ -227,15 +229,11 @@ public class BlockListener implements Listener {
         if (!e.isCancelled()) {
             // Checks for Slimefun sensitive blocks above, using Slimefun Tags
             // TODO: merge this with the vanilla sensitive block check (when 1.18- is dropped)
-            if (!breakSensitiveBlockAbove(e.getPlayer(), e.getBlock(), item)) {
-                e.setCancelled(true);
+            if (breakSensitiveBlockAbove(e.getPlayer(), e.getBlock(), item) && callBlockHandler(e, item, drops, sfItem)) {
                 dropItems(e, drops);
-                return;
+            } else {
+                keepBlock(e, lyingBefore);
             }
-
-            callBlockHandler(e, item, drops, sfItem);
-
-            dropItems(e, drops);
 
             // Checks for vanilla sensitive blocks everywhere
             // checkForSensitiveBlocks(e.getBlock(), 0, e.isDropItems());
@@ -260,8 +258,16 @@ public class BlockListener implements Listener {
         }
     }
 
+    /** The tool was used before the handler of the block failed, so what it earned with a block that stays goes as well. */
     @ParametersAreNonnullByDefault
-    private void callBlockHandler(BlockBreakEvent e, ItemStack item, List<ItemStack> drops, @Nullable SlimefunItem sfItem) {
+    private void keepBlock(BlockBreakEvent e, LyingItems lyingBefore) {
+        e.setCancelled(true);
+        lyingBefore.removeNew();
+    }
+
+    /** Returns false only when the handler failed, not when it cancelled the event. */
+    @ParametersAreNonnullByDefault
+    private boolean callBlockHandler(BlockBreakEvent e, ItemStack item, List<ItemStack> drops, @Nullable SlimefunItem sfItem) {
         if (sfItem == null && Slimefun.getBlockDataService().isTileEntity(e.getBlock().getType())) {
             Optional<String> blockData = Slimefun.getBlockDataService().getBlockData(e.getBlock());
 
@@ -272,11 +278,11 @@ public class BlockListener implements Listener {
 
         if (sfItem != null && !sfItem.useVanillaBlockBreaking()) {
             if (!BlockBreakAttempt.run(sfItem, e.getBlock(), drops, handler -> handler.onPlayerBreak(e, item, drops))) {
-                e.setCancelled(true);
+                return false;
             }
 
             if (e.isCancelled()) {
-                return;
+                return true;
             }
 
             drops.addAll(sfItem.getDrops());
@@ -290,6 +296,8 @@ public class BlockListener implements Listener {
             }
             BlockStorage.clearBlockInfo(e.getBlock());
         }
+
+        return true;
     }
 
     @ParametersAreNonnullByDefault
@@ -306,14 +314,7 @@ public class BlockListener implements Listener {
                 // Disable normal block drops (setDropItems is 1.13+, a no-op on older servers)
                 ReflectionCompat.invoke(e, "setDropItems", false);
 
-                for (ItemStack drop : drops) {
-                    // Prevent null or air from being dropped
-                    if (drop != null && drop.getType() != Material.AIR) {
-                        if (e.getPlayer().getGameMode() != GameMode.CREATIVE || Slimefun.getCfg().getBoolean("options.drop-block-creative")) {
-                            e.getBlock().getWorld().dropItemNaturally(e.getBlock().getLocation(), drop);
-                        }
-                    }
-                }
+                BlockDrops.drop(e.getPlayer(), e.getBlock(), drops);
             }
         }
     }

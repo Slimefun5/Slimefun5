@@ -33,6 +33,7 @@ import io.github.thebusybiscuit.slimefun5.core.attributes.DamageableItem;
 import io.github.thebusybiscuit.slimefun5.core.attributes.NotPlaceable;
 import io.github.thebusybiscuit.slimefun5.core.handlers.BlockBreakAttempt;
 import io.github.thebusybiscuit.slimefun5.core.handlers.BlockBreakHandler;
+import io.github.thebusybiscuit.slimefun5.core.handlers.BlockDrops;
 import io.github.thebusybiscuit.slimefun5.core.handlers.ToolUseHandler;
 import io.github.thebusybiscuit.slimefun5.core.services.sounds.SoundEffect;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
@@ -99,13 +100,13 @@ public class ExplosiveTool extends SimpleSlimefunItem<ToolUseHandler> implements
                 SoundEffect.EXPLOSIVE_TOOL_EXPLODE_SOUND.playAt(b);
 
                 List<Block> blocks = findBlocks(b);
-                breakBlocks(e, p, tool, b, blocks, drops);
+                breakBlocks(e, p, tool, b, blocks);
             }
         };
     }
 
     @ParametersAreNonnullByDefault
-    private void breakBlocks(BlockBreakEvent e, Player p, ItemStack item, Block b, List<Block> blocks, List<ItemStack> drops) {
+    private void breakBlocks(BlockBreakEvent e, Player p, ItemStack item, Block b, List<Block> blocks) {
         List<Block> blocksToDestroy = new ArrayList<>();
 
         if (callExplosionEvent.getValue()) {
@@ -115,10 +116,7 @@ public class ExplosiveTool extends SimpleSlimefunItem<ToolUseHandler> implements
             if (!blockExplodeEvent.isCancelled()) {
                 for (Block block : blockExplodeEvent.blockList()) {
                     if (canBreak(p, block)) {
-                        if (Slimefun.getIntegrations().isCustomBlock(block)) {
-                            drops.addAll(ItemsAdderCompat.getLoot(block));
-                            ItemsAdderCompat.remove(block.getLocation());
-                        }
+                        removeCustomBlock(p, block);
                         blocksToDestroy.add(block);
                     }
                 }
@@ -126,10 +124,7 @@ public class ExplosiveTool extends SimpleSlimefunItem<ToolUseHandler> implements
         } else {
             for (Block block : blocks) {
                 if (canBreak(p, block)) {
-                    if (Slimefun.getIntegrations().isCustomBlock(block)) {
-                        drops.addAll(ItemsAdderCompat.getLoot(block));
-                        ItemsAdderCompat.remove(block.getLocation());
-                    }
+                    removeCustomBlock(p, block);
                     blocksToDestroy.add(block);
                 }
             }
@@ -140,8 +135,17 @@ public class ExplosiveTool extends SimpleSlimefunItem<ToolUseHandler> implements
 
         if (!event.isCancelled()) {
             for (Block block : blocksToDestroy) {
-                breakBlock(e, p, item, block, drops);
+                breakBlock(e, p, item, block);
             }
+        }
+    }
+
+    @ParametersAreNonnullByDefault
+    private void removeCustomBlock(Player p, Block block) {
+        if (Slimefun.getIntegrations().isCustomBlock(block)) {
+            List<ItemStack> loot = ItemsAdderCompat.getLoot(block);
+            ItemsAdderCompat.remove(block.getLocation());
+            BlockDrops.drop(p, block, loot);
         }
     }
 
@@ -182,8 +186,9 @@ public class ExplosiveTool extends SimpleSlimefunItem<ToolUseHandler> implements
         }
     }
 
+    /** Drops what the block gives beside it and not with the center block, which may have to stay. */
     @ParametersAreNonnullByDefault
-    private void breakBlock(BlockBreakEvent e, Player p, ItemStack item, Block b, List<ItemStack> drops) {
+    private void breakBlock(BlockBreakEvent e, Player p, ItemStack item, Block b) {
         Protections.logAction(p, b, Interaction.BREAK_BLOCK);
         Material material = b.getType();
 
@@ -202,6 +207,7 @@ public class ExplosiveTool extends SimpleSlimefunItem<ToolUseHandler> implements
              * Fixes #3036 and handling in general.
              * Call the BlockBreakHandler if the block has one to allow for proper handling.
              */
+            List<ItemStack> drops = new ArrayList<>();
             boolean mayGo = BlockBreakAttempt.run(sfItem, b, drops, handler -> handler.onPlayerBreak(dummyEvent, item, drops));
 
             // Make sure the event wasn't cancelled by the BlockBreakHandler.
@@ -210,6 +216,8 @@ public class ExplosiveTool extends SimpleSlimefunItem<ToolUseHandler> implements
                 b.setType(Material.AIR);
                 BlockStorage.clearBlockInfo(b);
             }
+
+            BlockDrops.drop(p, b, drops);
         } else {
             b.breakNaturally(item);
         }
