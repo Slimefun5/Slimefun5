@@ -33,7 +33,9 @@ import io.github.thebusybiscuit.slimefun5.utils.compatibility.InventoryCompat;
 import io.github.bakedlibs.dough.protection.Interaction;
 import io.github.bakedlibs.dough.scheduling.TaskQueue;
 import io.github.thebusybiscuit.slimefun5.core.services.sounds.SoundEffect;
+import io.github.thebusybiscuit.slimefun5.api.items.ItemSpawnReason;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
+import io.github.thebusybiscuit.slimefun5.utils.SlimefunUtils;
 import io.github.thebusybiscuit.slimefun5.integrations.Protections;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.VersionedParticle;
 import io.papermc.lib.PaperLib;
@@ -328,7 +330,9 @@ class MiningTask implements Runnable {
                     InventoryCompat.consumeSlot(inv, i, 1, false);
 
                     if (miner instanceof AdvancedIndustrialMiner) {
-                        inv.addItem(new ItemStack(Material.BUCKET));
+                        for (ItemStack bucket : inv.addItem(new ItemStack(Material.BUCKET)).values()) {
+                            SlimefunUtils.spawnItem(chest.getLocation(), bucket, ItemSpawnReason.MULTIBLOCK_MACHINE_OVERFLOW, true);
+                        }
                     }
 
                     return fuelType.getTicks();
