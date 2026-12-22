@@ -134,8 +134,14 @@ public class ExplosiveTool extends SimpleSlimefunItem<ToolUseHandler> implements
         Bukkit.getServer().getPluginManager().callEvent(event);
 
         if (!event.isCancelled()) {
+            boolean allGone = true;
+
             for (Block block : blocksToDestroy) {
-                breakBlock(e, p, item, block);
+                allGone &= breakBlock(e, p, item, block);
+            }
+
+            if (!allGone) {
+                Slimefun.getLocalization().sendMessage(p, "messages.block-stays");
             }
         }
     }
@@ -186,14 +192,19 @@ public class ExplosiveTool extends SimpleSlimefunItem<ToolUseHandler> implements
         }
     }
 
-    /** Drops what the block gives beside it and not with the center block, which may have to stay. */
+    /**
+     * Drops what the block gives beside it and not with the center block, which may have to stay.
+     *
+     * @return Whether the handler of the block did not fail
+     */
     @ParametersAreNonnullByDefault
-    private void breakBlock(BlockBreakEvent e, Player p, ItemStack item, Block b) {
+    private boolean breakBlock(BlockBreakEvent e, Player p, ItemStack item, Block b) {
         Protections.logAction(p, b, Interaction.BREAK_BLOCK);
         Material material = b.getType();
 
         b.getWorld().playEffect(b.getLocation(), Effect.STEP_SOUND, material);
         SlimefunItem sfItem = BlockStorage.check(b);
+        boolean mayGo = true;
 
         if (sfItem != null && !sfItem.useVanillaBlockBreaking()) {
             /*
@@ -208,7 +219,7 @@ public class ExplosiveTool extends SimpleSlimefunItem<ToolUseHandler> implements
              * Call the BlockBreakHandler if the block has one to allow for proper handling.
              */
             List<ItemStack> drops = new ArrayList<>();
-            boolean mayGo = BlockBreakAttempt.run(sfItem, b, drops, handler -> handler.onPlayerBreak(dummyEvent, item, drops));
+            mayGo = BlockBreakAttempt.run(sfItem, b, drops, handler -> handler.onPlayerBreak(dummyEvent, item, drops));
 
             // Make sure the event wasn't cancelled by the BlockBreakHandler.
             if (mayGo && !dummyEvent.isCancelled()) {
@@ -223,6 +234,7 @@ public class ExplosiveTool extends SimpleSlimefunItem<ToolUseHandler> implements
         }
 
         damageItem(p, item);
+        return mayGo;
     }
 
     private BlockExplodeEvent createNewBlockExplodeEvent(

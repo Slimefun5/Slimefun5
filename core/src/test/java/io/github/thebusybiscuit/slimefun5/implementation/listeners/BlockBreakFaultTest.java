@@ -4,6 +4,7 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 import org.bukkit.Effect;
@@ -12,10 +13,12 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.block.Chest;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -34,6 +37,7 @@ import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
 import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
 import io.github.thebusybiscuit.slimefun5.core.handlers.BlockBreakHandler;
 import io.github.thebusybiscuit.slimefun5.core.handlers.ToolUseHandler;
+import io.github.thebusybiscuit.slimefun5.core.services.LocalizationService;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.implementation.items.androids.AndroidInstance;
 import io.github.thebusybiscuit.slimefun5.implementation.items.tools.ExplosiveTool;
@@ -239,6 +243,86 @@ class BlockBreakFaultTest {
 
         Assertions.assertTrue(event.isCancelled());
         assertUntouched();
+    }
+
+    @Test
+    void aVanillaContainerKeepsWhatTheHandlerTook() {
+        machine.setType(Material.CHEST);
+        Inventory chest = ((Chest) machine.getState()).getInventory();
+        chest.setItem(5, new ItemStack(Material.GOLD_INGOT, 9));
+        onBreak = block -> {
+            block.getWorld().dropItemNaturally(block.getLocation(), chest.getItem(5));
+            chest.clear();
+        };
+
+        breakMachine();
+
+        Assertions.assertEquals(new ItemStack(Material.GOLD_INGOT, 9), ((Chest) machine.getState()).getInventory().getItem(5));
+        Assertions.assertEquals(0, onTheGround(Material.GOLD_INGOT));
+    }
+
+    @Test
+    void whatWasStackedOntoALyingItemIsTakenBack() {
+        Item lying = world.dropItem(machine.getLocation(), new ItemStack(Material.STICK));
+        onBreak = block -> lying.setItemStack(new ItemStack(Material.STICK, lying.getItemStack().getAmount() + 7));
+
+        breakMachine();
+        breakMachine();
+
+        Assertions.assertEquals(1, onTheGround(Material.STICK));
+    }
+
+    @Test
+    void anItemOnDisplayThatTheHandlerReplacedStays() {
+        Item shown = world.dropItem(new Location(world, 1.5, 65.2, 1.5), new ItemStack(Material.NETHERITE_INGOT));
+        onBreak = block -> {
+            new ArrayList<>(world.getEntitiesByClass(Item.class)).forEach(Item::remove);
+            block.getWorld().dropItemNaturally(block.getLocation(), shown.getItemStack());
+        };
+
+        breakMachine();
+        breakMachine();
+
+        Assertions.assertEquals(1, onTheGround(Material.NETHERITE_INGOT));
+    }
+
+    @Test
+    void anItemTheHandlerHandedOutIsNotLaidDownAgain() {
+        Player player = server.addPlayer();
+        world.dropItem(machine.getLocation(), new ItemStack(Material.NETHERITE_INGOT));
+        onBreak = block -> new ArrayList<>(world.getEntitiesByClass(Item.class)).forEach(item -> {
+            player.getInventory().addItem(item.getItemStack());
+            item.remove();
+        });
+
+        breakMachine();
+        breakMachine();
+
+        Assertions.assertEquals(0, onTheGround(Material.NETHERITE_INGOT));
+    }
+
+    @Test
+    void thePlayerIsToldEveryTimeAndTheLogOnce() throws ReflectiveOperationException {
+        onBreak = block -> {};
+        LocalizationService localization = Mockito.mock(LocalizationService.class);
+        Field field = Slimefun.class.getDeclaredField("local");
+        field.setAccessible(true);
+        field.set(Slimefun.instance(), localization);
+        AtomicInteger errors = new AtomicInteger();
+        Slimefun.logger().setFilter(entry -> {
+            if (entry.getThrown() instanceof NoSuchMethodError) {
+                errors.incrementAndGet();
+            }
+
+            return true;
+        });
+
+        breakMachine();
+        breakMachine();
+        breakMachine();
+
+        Assertions.assertEquals(1, errors.get());
+        Mockito.verify(localization, Mockito.times(3)).sendMessage(Mockito.any(Player.class), Mockito.eq("messages.block-stays"));
     }
 
     private Block placeUnderFaultyPlant(Material type) {

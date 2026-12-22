@@ -242,7 +242,9 @@ public class BlockListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onExplosiveToolBlockBreak(ExplosiveToolBreakBlocksEvent e) {
-        e.getAdditionalBlocks().removeIf(block -> !breakSensitiveBlockAbove(e.getPlayer(), block, e.getItemInHand()));
+        if (e.getAdditionalBlocks().removeIf(block -> !breakSensitiveBlockAbove(e.getPlayer(), block, e.getItemInHand()))) {
+            Slimefun.getLocalization().sendMessage(e.getPlayer(), "messages.block-stays");
+        }
     }
 
     @ParametersAreNonnullByDefault
@@ -263,6 +265,7 @@ public class BlockListener implements Listener {
     private void keepBlock(BlockBreakEvent e, LyingItems lyingBefore) {
         e.setCancelled(true);
         lyingBefore.removeNew();
+        Slimefun.getLocalization().sendMessage(e.getPlayer(), "messages.block-stays");
     }
 
     /** Returns false only when the handler failed, not when it cancelled the event. */
