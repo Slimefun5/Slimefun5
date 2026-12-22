@@ -16,7 +16,8 @@ final class InventoryTitles {
 
     private InventoryTitles() {}
 
-    static String of(Inventory inventory) {
+    static String of(Inventory opened) {
+        Inventory inventory = ContainerInventories.slotsOf(opened);
         try {
             Method getTitle = inventory.getClass().getMethod("getTitle");
             return asText(getTitle.invoke(inventory));
@@ -29,7 +30,11 @@ final class InventoryTitles {
 
     private static String fromContainer(Inventory inventory) {
         try {
-            Object container = field(inventory.getClass(), "inventory").get(inventory);
+            Field wrapped = field(inventory.getClass(), "inventory");
+            if (wrapped == null) {
+                throw new IllegalStateException("Found no server container behind " + inventory.getClass().getName());
+            }
+            Object container = wrapped.get(inventory);
             Field title = field(container.getClass(), "title");
             if (title == null) {
                 return "";

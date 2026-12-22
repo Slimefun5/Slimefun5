@@ -1,11 +1,14 @@
 package io.github.thebusybiscuit.slimefun5.core.checks.sandbox;
 
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.Hopper;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -59,6 +62,21 @@ class SandboxContainerTest {
 
             block.setType(Material.HOPPER);
             Assertions.assertNull(((InventoryHolder) block.getState()).getInventory().getItem(0));
+        }
+    }
+
+    @Test
+    void aFurnaceOpensUnderItsOwnTitle() {
+        try (Sandbox sandbox = Sandbox.open(true)) {
+            Block block = sandbox.world().world().getBlockAt(0, 64, 0);
+            block.setType(Material.FURNACE);
+            Inventory furnace = ((InventoryHolder) block.getState()).getInventory();
+            String plainTitle = InventoryTitles.of(Bukkit.createInventory(null, InventoryType.FURNACE));
+
+            InventoryView view = sandbox.join("smelter", "en_us").player().openInventory(furnace);
+
+            Assertions.assertEquals(plainTitle, view.getTitle());
+            Assertions.assertSame(furnace, view.getTopInventory());
         }
     }
 }

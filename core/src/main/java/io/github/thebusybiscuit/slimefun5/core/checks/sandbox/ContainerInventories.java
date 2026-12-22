@@ -1,6 +1,10 @@
 package io.github.thebusybiscuit.slimefun5.core.checks.sandbox;
 
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Method;
+import java.util.Collections;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 import javax.annotation.Nonnull;
 
@@ -19,18 +23,34 @@ import org.bukkit.inventory.ItemStack;
  */
 final class ContainerInventories {
 
+    /** @implNote The slots know their holder, which knows the view, so a strong value would keep every view alive. */
+    private static final Map<Inventory, WeakReference<Inventory>> SLOTS_OF_VIEWS = Collections.synchronizedMap(new WeakHashMap<>());
+
     private ContainerInventories() {}
 
     @Nonnull
     static Inventory typed(@Nonnull Inventory slots, @Nonnull CheckGap gaps) {
         InventoryType type = slots.getType();
         if (type == InventoryType.FURNACE || "BLAST_FURNACE".equals(type.name()) || "SMOKER".equals(type.name())) {
-            return ProxyFacade.create(FurnaceInventory.class, new FurnaceSlots(slots), gaps);
+            return view(FurnaceInventory.class, new FurnaceSlots(slots), gaps);
         }
         if (type == InventoryType.BREWING) {
-            return ProxyFacade.create(BrewerInventory.class, new BrewerSlots(slots), gaps);
+            return view(BrewerInventory.class, new BrewerSlots(slots), gaps);
         }
         return slots;
+    }
+
+    private static Inventory view(Class<? extends Inventory> api, Slots backing, CheckGap gaps) {
+        Inventory view = ProxyFacade.create(api, backing, gaps);
+        SLOTS_OF_VIEWS.put(view, new WeakReference<>(backing.slots));
+        return view;
+    }
+
+    /** The plain inventory the server created behind a view from {@link #typed}, or {@code inventory} itself. */
+    @Nonnull
+    static Inventory slotsOf(@Nonnull Inventory inventory) {
+        WeakReference<Inventory> slots = SLOTS_OF_VIEWS.get(inventory);
+        return slots == null ? inventory : slots.get();
     }
 
     private static ItemStack orNull(ItemStack item) {
