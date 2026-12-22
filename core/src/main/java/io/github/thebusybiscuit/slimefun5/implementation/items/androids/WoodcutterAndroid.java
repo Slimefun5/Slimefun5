@@ -92,6 +92,11 @@ public class WoodcutterAndroid extends ProgrammableAndroid {
 
             if (!list.isEmpty()) {
                 Block log = list.get(list.size() - 1);
+
+                if (!hasRoomFor(b, menu, new ItemStack(log.getType()))) {
+                    return true;
+                }
+
                 log.getWorld().playEffect(log.getLocation(), Effect.STEP_SOUND, log.getType());
 
                 OfflinePlayer owner = Bukkit.getOfflinePlayer(UUID.fromString(BlockStorage.getLocationInfo(b.getLocation(), "owner")));
@@ -108,10 +113,7 @@ public class WoodcutterAndroid extends ProgrammableAndroid {
 
     @ParametersAreNonnullByDefault
     private void breakLog(Block log, Block android, BlockMenu menu, BlockFace face) {
-        ItemStack drop = new ItemStack(log.getType());
-
-        // We try to push the log into the android's inventory, but nothing happens if it does not fit
-        menu.pushItem(drop, getOutputSlots());
+        giveOrDrop(android, menu, new ItemStack(log.getType()));
 
         log.getWorld().playEffect(log.getLocation(), Effect.STEP_SOUND, log.getType());
 

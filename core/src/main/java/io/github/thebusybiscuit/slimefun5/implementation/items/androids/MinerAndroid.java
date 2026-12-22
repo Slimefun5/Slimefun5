@@ -92,8 +92,8 @@ public class MinerAndroid extends ProgrammableAndroid {
                 }
 
                 // We only want to break non-Slimefun blocks
-                if (!BlockStorage.hasBlockInfo(block)) {
-                    breakBlock(menu, drops, block);
+                if (!BlockStorage.hasBlockInfo(block) && hasRoomFor(b, menu, drops.toArray(new ItemStack[0]))) {
+                    breakBlock(b, menu, drops, block);
                 }
             }
         }
@@ -116,8 +116,8 @@ public class MinerAndroid extends ProgrammableAndroid {
                 }
 
                 // We only want to break non-Slimefun blocks
-                if (!BlockStorage.hasBlockInfo(block)) {
-                    breakBlock(menu, drops, block);
+                if (!BlockStorage.hasBlockInfo(block) && hasRoomFor(b, menu, drops.toArray(new ItemStack[0]))) {
+                    breakBlock(b, menu, drops, block);
                     move(b, face, block);
                 }
             } else {
@@ -129,7 +129,7 @@ public class MinerAndroid extends ProgrammableAndroid {
     }
 
     @ParametersAreNonnullByDefault
-    private void breakBlock(BlockMenu menu, Collection<ItemStack> drops, Block block) {
+    private void breakBlock(Block android, BlockMenu menu, Collection<ItemStack> drops, Block block) {
 
         if (!WorldCompat.isInside(block.getWorld(), block.getLocation())) {
             return;
@@ -139,7 +139,7 @@ public class MinerAndroid extends ProgrammableAndroid {
 
         // Push our drops to the inventory
         for (ItemStack drop : drops) {
-            menu.pushItem(drop, getOutputSlots());
+            giveOrDrop(android, menu, drop);
         }
 
         // Check if Block Generator optimizations should be applied.

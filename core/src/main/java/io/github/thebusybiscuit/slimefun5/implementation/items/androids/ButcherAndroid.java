@@ -19,6 +19,9 @@ import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
 import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 
+import me.mrCookieSlime.Slimefun.api.BlockStorage;
+import me.mrCookieSlime.Slimefun.api.inventory.BlockMenu;
+
 public class ButcherAndroid extends ProgrammableAndroid {
 
     private static final String METADATA_KEY = "android_killer";
@@ -35,6 +38,12 @@ public class ButcherAndroid extends ProgrammableAndroid {
 
     @Override
     protected void attack(Block b, BlockFace face, Predicate<LivingEntity> predicate) {
+        BlockMenu menu = BlockStorage.getInventory(b);
+
+        if (menu != null && !hasRoomForAnything(b, menu)) {
+            return;
+        }
+
         double damage = getTier() >= 3 ? 20D : 4D * getTier();
         double radius = 4.0 + getTier();
 

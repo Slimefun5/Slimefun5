@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import org.apache.commons.lang.Validate;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import com.cryptomorin.xseries.XMaterial;
@@ -25,6 +26,7 @@ import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
 import io.github.thebusybiscuit.slimefun5.core.attributes.MachineProcessHolder;
 import io.github.thebusybiscuit.slimefun5.core.handlers.BlockBreakHandler;
 import io.github.thebusybiscuit.slimefun5.core.machines.MachineProcessor;
+import io.github.thebusybiscuit.slimefun5.core.machines.OutputOverflow;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.integrations.Protections;
 import io.github.thebusybiscuit.slimefun5.implementation.SlimefunItems;
@@ -46,6 +48,8 @@ public abstract class AGenerator extends AbstractEnergyProvider implements Machi
     private static final int[] border = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 13, 31, 36, 37, 38, 39, 40, 41, 42, 43, 44 };
     private static final int[] border_in = { 9, 10, 11, 12, 18, 21, 27, 28, 29, 30 };
     private static final int[] border_out = { 14, 15, 16, 17, 23, 26, 32, 33, 34, 35 };
+
+    private static final double PILE_RADIUS = 2;
 
     private final MachineProcessor<FuelOperation> processor = new MachineProcessor<>(this);
 
@@ -161,15 +165,7 @@ public abstract class AGenerator extends AbstractEnergyProvider implements Machi
                     return getEnergyProduction();
                 }
             } else {
-                ItemStack fuel = operation.getIngredient();
-
-                if (isBucket(fuel)) {
-                    inv.pushItem(new ItemStack(Material.BUCKET), getOutputSlots());
-                }
-
-                inv.replaceExistingItem(22, CustomItemStack.create(XMaterial.BLACK_STAINED_GLASS_PANE.parseMaterial(), " "));
-
-                processor.endOperation(l);
+                finishOperation(l, inv, operation);
                 return 0;
             }
         } else {
@@ -186,6 +182,38 @@ public abstract class AGenerator extends AbstractEnergyProvider implements Machi
 
             return 0;
         }
+    }
+
+    /**
+     * @implNote An empty bucket that does not fit is handed out on the main thread, where dropping items is allowed. Until
+     *           then the operation stays finished, so it may be called again and does nothing the second time.
+     */
+    private void finishOperation(Location l, BlockMenu inv, FuelOperation operation) {
+        if (processor.getOperation(l) != operation) {
+            return;
+        }
+
+        if (isBucket(operation.getIngredient())) {
+            ItemStack bucket = new ItemStack(Material.BUCKET);
+
+            if (!inv.fits(bucket, getOutputSlots())) {
+                if (!Bukkit.isPrimaryThread()) {
+                    Slimefun.runSync(() -> finishOperation(l, inv, operation));
+                    return;
+                } else if (OutputOverflow.isPiledUp(l, PILE_RADIUS, item -> item.getType() == Material.BUCKET)) {
+                    return;
+                }
+            }
+
+            ItemStack rest = inv.pushItem(bucket, getOutputSlots());
+
+            if (rest != null) {
+                OutputOverflow.drop(l, rest);
+            }
+        }
+
+        inv.replaceExistingItem(22, CustomItemStack.create(XMaterial.BLACK_STAINED_GLASS_PANE.parseMaterial(), " "));
+        processor.endOperation(l);
     }
 
     private boolean isBucket(@Nullable ItemStack item) {

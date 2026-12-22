@@ -71,7 +71,10 @@ public class FishermanAndroid extends ProgrammableAndroid {
 
             if (ThreadLocalRandom.current().nextInt(100) < 10 * getTier()) {
                 ItemStack drop = fishingLoot.getRandom();
-                menu.pushItem(drop.clone(), getOutputSlots());
+
+                if (hasRoomFor(b, menu, drop)) {
+                    giveOrDrop(b, menu, drop.clone());
+                }
             }
         }
     }

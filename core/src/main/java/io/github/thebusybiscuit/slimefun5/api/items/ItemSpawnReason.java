@@ -46,6 +46,11 @@ public enum ItemSpawnReason {
     MULTIBLOCK_MACHINE_OVERFLOW,
 
     /**
+     * The {@link ItemStack} is dropped by a machine that keeps running beside its full output.
+     */
+    MACHINE_OVERFLOW,
+
+    /**
      * The {@link ItemStack} is dropped as the result of an opened {@link ChristmasPresent}.
      */
     CHRISTMAS_PRESENT_OPENED,

@@ -30,6 +30,7 @@ import io.github.thebusybiscuit.slimefun5.core.attributes.HologramOwner;
 import io.github.thebusybiscuit.slimefun5.core.attributes.MachineProcessHolder;
 import io.github.thebusybiscuit.slimefun5.core.handlers.BlockBreakHandler;
 import io.github.thebusybiscuit.slimefun5.core.machines.MachineProcessor;
+import io.github.thebusybiscuit.slimefun5.core.machines.OutputOverflow;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.integrations.Protections;
 import io.github.thebusybiscuit.slimefun5.implementation.SlimefunItems;
@@ -67,6 +68,7 @@ public abstract class Reactor extends AbstractEnergyProvider implements Hologram
     private static final String MODE = "reactor-mode";
     private static final int INFO_SLOT = 49;
     private static final int COOLANT_DURATION = 50;
+    private static final double PILE_RADIUS = 2;
     private static final BlockFace[] WATER_BLOCKS = { BlockFace.NORTH, BlockFace.NORTH_EAST, BlockFace.EAST, BlockFace.SOUTH_EAST, BlockFace.SOUTH, BlockFace.SOUTH_WEST, BlockFace.WEST, BlockFace.NORTH_WEST };
 
     private static final int[] border = { 0, 1, 2, 3, 5, 6, 7, 8, 12, 13, 14, 21, 23 };
@@ -384,14 +386,42 @@ public abstract class Reactor extends AbstractEnergyProvider implements Hologram
         });
     }
 
+    /**
+     * @implNote A byproduct that does not fit is handed out on the main thread, where dropping items is allowed. Until then
+     *           the operation stays finished, so it may be called again and does nothing the second time.
+     */
     private void createByproduct(@Nonnull Location l, @Nonnull BlockMenu inv, @Nullable BlockMenu accessPort, @Nonnull FuelOperation operation) {
-        inv.replaceExistingItem(22, CustomItemStack.create(XMaterial.BLACK_STAINED_GLASS_PANE.parseMaterial(), " "));
+        if (processor.getOperation(l) != operation) {
+            return;
+        }
+
+        moveOutputToPort(inv, accessPort);
         ItemStack result = operation.getResult();
 
         if (result != null) {
-            inv.pushItem(result.clone(), getOutputSlots());
+            if (!inv.fits(result, getOutputSlots())) {
+                if (!Bukkit.isPrimaryThread()) {
+                    Slimefun.runSync(() -> createByproduct(l, inv, accessPort, operation));
+                    return;
+                } else if (OutputOverflow.isPiledUp(l, PILE_RADIUS, item -> item.getType() == result.getType())) {
+                    return;
+                }
+            }
+
+            ItemStack rest = inv.pushItem(result.clone(), getOutputSlots());
+
+            if (rest != null) {
+                OutputOverflow.drop(l, rest);
+            }
+
+            moveOutputToPort(inv, accessPort);
         }
 
+        inv.replaceExistingItem(22, CustomItemStack.create(XMaterial.BLACK_STAINED_GLASS_PANE.parseMaterial(), " "));
+        processor.endOperation(l);
+    }
+
+    private void moveOutputToPort(@Nonnull BlockMenu inv, @Nullable BlockMenu accessPort) {
         if (accessPort != null) {
             for (int slot : getOutputSlots()) {
                 if (inv.getItemInSlot(slot) != null) {
@@ -399,8 +429,6 @@ public abstract class Reactor extends AbstractEnergyProvider implements Hologram
                 }
             }
         }
-
-        processor.endOperation(l);
     }
 
     private void burnNextFuel(Location l, BlockMenu inv, BlockMenu accessPort) {
