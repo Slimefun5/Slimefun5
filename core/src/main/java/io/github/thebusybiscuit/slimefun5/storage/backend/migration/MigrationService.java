@@ -23,7 +23,6 @@ import org.yaml.snakeyaml.error.YAMLException;
 import com.google.common.annotations.Beta;
 
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
-import io.github.thebusybiscuit.slimefun5.storage.backend.PlayerRows;
 import io.github.thebusybiscuit.slimefun5.storage.backend.RawYaml;
 import io.github.thebusybiscuit.slimefun5.storage.backend.jdbc.JdbcBackend;
 import io.github.thebusybiscuit.slimefun5.storage.backend.jdbc.JdbcStorage;

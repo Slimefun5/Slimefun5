@@ -29,9 +29,9 @@ import io.github.thebusybiscuit.slimefun5.api.researches.Research;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.storage.Storage;
 import io.github.thebusybiscuit.slimefun5.storage.backend.BackpackYaml;
-import io.github.thebusybiscuit.slimefun5.storage.backend.PlayerRows;
 import io.github.thebusybiscuit.slimefun5.storage.backend.RawYaml;
 import io.github.thebusybiscuit.slimefun5.storage.backend.WaypointIds;
+import io.github.thebusybiscuit.slimefun5.storage.backend.migration.PlayerRows;
 import io.github.thebusybiscuit.slimefun5.storage.data.PlayerData;
 import io.github.thebusybiscuit.slimefun5.storage.data.StoredKeys;
 

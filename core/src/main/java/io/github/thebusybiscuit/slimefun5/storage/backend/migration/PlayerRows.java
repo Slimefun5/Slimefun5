@@ -1,4 +1,4 @@
-package io.github.thebusybiscuit.slimefun5.storage.backend;
+package io.github.thebusybiscuit.slimefun5.storage.backend.migration;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -11,6 +11,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import io.github.bakedlibs.dough.common.CommonPatterns;
+import io.github.thebusybiscuit.slimefun5.storage.backend.RawYaml;
 
 /**
  * The stored data of one player as it stands in the flat files, without asking whether this server has the research, the
