@@ -14,9 +14,9 @@ import org.bukkit.inventory.ItemStack;
 
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
+import io.github.thebusybiscuit.slimefun5.core.multiblocks.RecipeInputs;
 import io.github.thebusybiscuit.slimefun5.implementation.tasks.AsyncRecipeChoiceTask;
 import io.github.thebusybiscuit.slimefun5.utils.ChestMenuUtils;
-import io.github.thebusybiscuit.slimefun5.utils.SlimefunUtils;
 
 import me.mrCookieSlime.CSCoreLibPlugin.general.Inventory.ChestMenu;
 
@@ -47,7 +47,7 @@ class SlimefunItemRecipe extends AbstractRecipe {
             ItemStack ingredient = item.getRecipe()[i];
 
             if (ingredient != null && !MaterialCompat.isAir(ingredient.getType())) {
-                predicates.add(stack -> SlimefunUtils.isItemSimilar(stack, ingredient, true));
+                predicates.add(stack -> RecipeInputs.isInput(stack, ingredient));
             }
         }
 

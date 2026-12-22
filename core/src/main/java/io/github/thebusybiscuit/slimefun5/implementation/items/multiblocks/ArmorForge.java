@@ -70,7 +70,7 @@ public class ArmorForge extends AbstractCraftingTable {
     protected boolean isCraftable(Inventory inv, ItemStack[] recipe, boolean withStandIns) {
         for (int j = 0; j < inv.getContents().length; j++) {
             ItemStack slot = ignoreLock(inv.getContents()[j]);
-            if (!SlimefunUtils.isItemSimilar(slot, recipe[j], true) && !(withStandIns && standsInFor(slot, recipe[j]))) {
+            if (!isExactly(slot, recipe[j], true) && !(withStandIns && standsInFor(slot, recipe[j]))) {
                 return false;
             }
         }

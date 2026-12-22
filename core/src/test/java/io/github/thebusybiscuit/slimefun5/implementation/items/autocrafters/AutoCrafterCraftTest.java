@@ -7,8 +7,10 @@ import java.util.function.Predicate;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,6 +19,7 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockito.Mockito;
 
 import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
+import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
 import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
@@ -95,6 +98,29 @@ class AutoCrafterCraftTest {
 
         assertInside(0, Material.SUGAR);
         assertInside(1, Material.DIAMOND);
+    }
+
+    @Test
+    void anotherEnchantedBookIsNoIngredientOfARecipeThatNamesOne() {
+        ItemGroup itemGroup = new ItemGroup(new NamespacedKey(Slimefun.instance(), "auto_crafter_books"), new ItemStack(Material.STONE));
+        ItemStack[] recipe = {book(Enchantment.UNBREAKING, 3), null, null, null, null, null, null, null, null};
+        SlimefunItem item = new SlimefunItem(itemGroup, new SlimefunItemStack("BOUND_CORE", Material.DIAMOND), RecipeType.MAGIC_WORKBENCH, recipe);
+        item.register(Slimefun.instance());
+        AbstractRecipe bookRecipe = AbstractRecipe.of(item, RecipeType.MAGIC_WORKBENCH);
+
+        chest.setItem(0, book(Enchantment.MENDING, 1));
+        Assertions.assertFalse(crafter.craft(chest, bookRecipe), this::shown);
+
+        chest.setItem(0, book(Enchantment.UNBREAKING, 3));
+        Assertions.assertTrue(crafter.craft(chest, bookRecipe), this::shown);
+    }
+
+    private static ItemStack book(Enchantment enchantment, int level) {
+        ItemStack book = new ItemStack(Material.ENCHANTED_BOOK);
+        EnchantmentStorageMeta meta = (EnchantmentStorageMeta) book.getItemMeta();
+        meta.addStoredEnchant(enchantment, level, true);
+        book.setItemMeta(meta);
+        return book;
     }
 
     /** Hands out copies, as emptying a stack handed out on 1.8 to 1.10 does not empty its slot. */

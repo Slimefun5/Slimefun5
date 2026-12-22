@@ -31,6 +31,7 @@ import io.github.thebusybiscuit.slimefun5.api.player.PlayerProfile;
 import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
 import io.github.thebusybiscuit.slimefun5.api.researches.Research;
 import io.github.thebusybiscuit.slimefun5.core.multiblocks.MultiBlockMachine;
+import io.github.thebusybiscuit.slimefun5.core.multiblocks.RecipeInputs;
 import io.github.thebusybiscuit.slimefun5.core.services.sounds.SoundEffect;
 import io.github.thebusybiscuit.slimefun5.implementation.items.blocks.OutputChest;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
@@ -127,6 +128,11 @@ public abstract class AbstractCraftingTable extends MultiBlockMachine {
             }
         }
         return a.equals("WOOD") && b.equals("WOOD") || a.startsWith("LOG") && b.startsWith("LOG");
+    }
+
+    /** Whether a slot holds what a cell names, the enchantments stored in a book included. */
+    protected static boolean isExactly(@Nullable ItemStack slot, @Nullable ItemStack cell, boolean checkDistinction) {
+        return SlimefunUtils.isItemSimilar(slot, cell, true, true, checkDistinction) && RecipeInputs.storesEnchantmentsOf(slot, cell);
     }
 
     /**

@@ -6,6 +6,7 @@ import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
+import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionType;
@@ -102,6 +103,35 @@ class CraftingTableStandInTest extends DispenserMachineTestSetup {
         Assertions.assertFalse(AbstractCraftingTable.isSameWoodForm("LOG", "WOOD"));
         Assertions.assertTrue(AbstractCraftingTable.isSameWoodForm("BIRCH_LOG", "OAK_LOG"));
         Assertions.assertFalse(AbstractCraftingTable.isSameWoodForm("BIRCH_LOG", "OAK_PLANKS"));
+    }
+
+    @Test
+    void anotherEnchantedBookDoesNotFillACellThatNamesOne() {
+        ItemStack unbreaking = book(Enchantment.UNBREAKING, 3);
+
+        assertRefuses(book(Enchantment.MENDING, 1), unbreaking);
+        assertRefuses(book(Enchantment.UNBREAKING, 2), unbreaking);
+        assertFills(book(Enchantment.UNBREAKING, 3), unbreaking);
+    }
+
+    @Test
+    void aBookWithMoreThanTheNamedEnchantmentFillsItsCell() {
+        ItemStack both = with(Material.ENCHANTED_BOOK, meta -> {
+            ((EnchantmentStorageMeta) meta).addStoredEnchant(Enchantment.UNBREAKING, 3, true);
+            ((EnchantmentStorageMeta) meta).addStoredEnchant(Enchantment.MENDING, 1, true);
+        });
+
+        assertFills(both, book(Enchantment.UNBREAKING, 3));
+    }
+
+    @Test
+    void anyEnchantedBookFillsACellThatStoresNoEnchantment() {
+        assertFills(book(Enchantment.MENDING, 1), new ItemStack(Material.ENCHANTED_BOOK));
+        assertFills(book(Enchantment.MENDING, 1), with(Material.ENCHANTED_BOOK, meta -> meta.addEnchant(Enchantment.UNBREAKING, 3, true)));
+    }
+
+    private static ItemStack book(Enchantment enchantment, int level) {
+        return with(Material.ENCHANTED_BOOK, meta -> ((EnchantmentStorageMeta) meta).addStoredEnchant(enchantment, level, true));
     }
 
     private void assertFills(ItemStack held, ItemStack cell) {
