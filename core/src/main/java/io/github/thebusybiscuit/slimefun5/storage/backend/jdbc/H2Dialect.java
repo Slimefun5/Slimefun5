@@ -14,7 +14,11 @@ class H2Dialect implements SqlDialect {
         "CREATE TABLE IF NOT EXISTS block_data (world VARCHAR(255), x INT, y INT, z INT, sf_id VARCHAR(255), data CLOB, PRIMARY KEY(world,x,y,z))",
         "CREATE TABLE IF NOT EXISTS chunk_data (world VARCHAR(255), cx INT, cz INT, data CLOB, PRIMARY KEY(world,cx,cz))",
         "CREATE TABLE IF NOT EXISTS block_inventory (world VARCHAR(255), x INT, y INT, z INT, inv CLOB, PRIMARY KEY(world,x,y,z))",
-        "CREATE TABLE IF NOT EXISTS universal_inventory (id VARCHAR(255) PRIMARY KEY, inv CLOB)"
+        "CREATE TABLE IF NOT EXISTS universal_inventory (id VARCHAR(255) PRIMARY KEY, inv CLOB)",
+        // A database made by 5.3.3 has them; this may go six months after the first full release that ships it
+        "DROP INDEX IF EXISTS idx_block_data_world",
+        "DROP INDEX IF EXISTS idx_block_inventory_world",
+        "DROP INDEX IF EXISTS idx_chunk_data_world"
     };
 
     private static final String[] PLAYER_DDL = {
