@@ -2,6 +2,7 @@ package io.github.thebusybiscuit.slimefun5.implementation.items.androids;
 
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.BlockDataCompat;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.ReflectionCompat;
+import java.util.Arrays;
 import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -20,6 +21,7 @@ import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
 import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
 
 import me.mrCookieSlime.Slimefun.api.inventory.BlockMenu;
+import me.mrCookieSlime.Slimefun.api.inventory.InventoryFit;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.MaterialCompat;
 
 public class FarmerAndroid extends ProgrammableAndroid {
@@ -59,7 +61,8 @@ public class FarmerAndroid extends ProgrammableAndroid {
         if (!event.isCancelled()) {
             drop = event.getDrop();
 
-            if (drop != null && menu.pushItem(drop, getOutputSlots()) == null) {
+            if (drop != null && fitsOutput(menu, drop)) {
+                menu.pushItem(drop, getOutputSlots());
                 block.getWorld().playEffect(block.getLocation(), Effect.STEP_SOUND, blockType);
 
                 if (BlockDataCompat.isInstance(data, "org.bukkit.block.data.Ageable")) {
@@ -68,6 +71,15 @@ public class FarmerAndroid extends ProgrammableAndroid {
                 }
             }
         }
+    }
+
+    /** Whether the whole harvest has room, be it spread over several stacks: a part taken would leave the crop ripe. */
+    private boolean fitsOutput(BlockMenu menu, ItemStack drop) {
+        ItemStack one = drop.clone();
+        one.setAmount(1);
+        ItemStack[] singles = new ItemStack[drop.getAmount()];
+        Arrays.fill(singles, one);
+        return InventoryFit.fitAll(menu.toInventory(), singles, getOutputSlots());
     }
 
     private ItemStack getDropFromCrop(Material crop) {
