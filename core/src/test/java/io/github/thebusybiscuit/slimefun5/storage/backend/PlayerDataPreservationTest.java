@@ -165,6 +165,24 @@ class PlayerDataPreservationTest {
 
     @ParameterizedTest
     @ValueSource(strings = { "jdbc", "legacy" })
+    void aWaypointInAWorldThatCameBackSurvivesANewOneOfItsNameThere(String backend) {
+        Storage storage = storage(backend);
+        World planet = server.addSimpleWorld("planet");
+        PlayerData data = storage.loadPlayerData(uuid);
+        data.addWaypoint(new Waypoint(uuid, "BASE", new Location(planet, 1, 2, 3), "Base"));
+        storage.savePlayerData(uuid, data);
+        server.removeWorld((org.mockbukkit.mockbukkit.world.WorldMock) planet);
+        PlayerData without = storage.loadPlayerData(uuid);
+        server.addWorld((org.mockbukkit.mockbukkit.world.WorldMock) planet);
+
+        without.addWaypoint(new Waypoint(uuid, "BASE", new Location(planet, 7, 2, 3), "Base"));
+        storage.savePlayerData(uuid, without);
+
+        Assertions.assertEquals(2, storage.loadPlayerData(uuid).getWaypoints().size());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "jdbc", "legacy" })
     void anUnreadableItemStaysInItsBackpack(String backend) throws IOException, SQLException {
         storeBackpack(backend, 9, "'2': " + BROKEN_ITEM);
         Storage storage = storage(backend);

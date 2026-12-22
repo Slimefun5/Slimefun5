@@ -170,9 +170,9 @@ public class LegacyStorage implements Storage {
         data.getUnreadableBackpacks().forEach((id, raw) -> playerFile.config().setValue("backpacks." + id, raw));
     }
 
-    private static boolean isInAnotherWorld(Config config, Waypoint waypoint) {
-        String storedWorld = config.getString(waypoint.getId() + ".world");
-        return storedWorld != null && !storedWorld.equals(WaypointIds.worldNameOf(waypoint.getLocation()));
+    private static boolean isStoredElsewhere(Config config, Waypoint waypoint) {
+        ConfigurationSection stored = config.getConfiguration().getConfigurationSection(waypoint.getId());
+        return stored != null && !WaypointIds.isAt(waypoint.getLocation(), stored.getString("world"), stored.getDouble("x"), stored.getDouble("y"), stored.getDouble("z"));
     }
 
     private static void saveWaypoints(PlayerYamlFile waypointsFile, PlayerData data, StoredKeys before, StoredKeys now) {
@@ -186,8 +186,8 @@ public class LegacyStorage implements Storage {
             String id = waypoint.getId();
 
             if (WaypointIds.worldNameOf(waypoint.getLocation()) != null) {
-                if (!before.getWaypoints().contains(id) && isInAnotherWorld(config, waypoint)) {
-                    // One of the same name in a world that is not loaded, which was not known when the new one got its id
+                if (!before.getWaypoints().contains(id) && isStoredElsewhere(config, waypoint)) {
+                    // One of the same name in a world that was not loaded, which was not known when the new one got its id
                     config.setValue(WaypointIds.free(id, config::contains), config.getValue(id));
                 }
 

@@ -1,5 +1,6 @@
 package io.github.thebusybiscuit.slimefun5.storage.backend;
 
+import java.util.Objects;
 import java.util.function.Predicate;
 
 import javax.annotation.Nonnull;
@@ -34,5 +35,9 @@ public final class WaypointIds {
         } catch (IllegalArgumentException unloaded) {
             return null;
         }
+    }
+
+    public static boolean isAt(@Nonnull Location l, @Nullable String world, double x, double y, double z) {
+        return Objects.equals(world, worldNameOf(l)) && l.getX() == x && l.getY() == y && l.getZ() == z;
     }
 }

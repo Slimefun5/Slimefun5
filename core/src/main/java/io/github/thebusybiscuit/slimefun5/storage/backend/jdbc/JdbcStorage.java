@@ -14,7 +14,6 @@ import java.util.UUID;
 import java.util.logging.Level;
 
 import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import javax.annotation.concurrent.ThreadSafe;
 
 import org.bukkit.Bukkit;
@@ -382,7 +381,7 @@ public class JdbcStorage implements Storage {
 
             if (world != null) {
                 if (!known.contains(waypoint.getId())) {
-                    renameHiddenWaypoint(connection, uuid, waypoint.getId(), world);
+                    renameHiddenWaypoint(connection, uuid, waypoint.getId(), loc);
                 }
 
                 deleteRow(connection, uuid, "player_waypoint", "waypoint_id", waypoint.getId());
@@ -392,13 +391,11 @@ public class JdbcStorage implements Storage {
     }
 
     /**
-     * A waypoint of the same name in a world that is not loaded was not known when the new one got its id. One in the same
-     * world is the new one itself, stored by a save whose success was not learned of.
+     * A waypoint of the same name in a world that was not loaded was not known when the new one got its id. One at the same
+     * place is the new one itself, stored by a save whose success was not learned of.
      */
-    private void renameHiddenWaypoint(Connection connection, UUID uuid, String id, String world) throws SQLException {
-        String storedWorld = storedWorldOf(connection, uuid, id);
-
-        if (storedWorld != null && !storedWorld.equals(world)) {
+    private void renameHiddenWaypoint(Connection connection, UUID uuid, String id, Location place) throws SQLException {
+        if (isStoredElsewhere(connection, uuid, id, place)) {
             Set<Object> stored = storedIds(connection, uuid, "player_waypoint", "waypoint_id");
 
             try (PreparedStatement st = connection.prepareStatement("UPDATE player_waypoint SET waypoint_id = ? WHERE uuid = ? AND waypoint_id = ?")) {
@@ -410,14 +407,13 @@ public class JdbcStorage implements Storage {
         }
     }
 
-    @Nullable
-    private String storedWorldOf(Connection connection, UUID uuid, String waypointId) throws SQLException {
-        try (PreparedStatement st = connection.prepareStatement("SELECT world FROM player_waypoint WHERE uuid = ? AND waypoint_id = ?")) {
+    private boolean isStoredElsewhere(Connection connection, UUID uuid, String waypointId, Location place) throws SQLException {
+        try (PreparedStatement st = connection.prepareStatement("SELECT world, x, y, z FROM player_waypoint WHERE uuid = ? AND waypoint_id = ?")) {
             st.setString(1, uuid.toString());
             st.setString(2, waypointId);
 
             try (ResultSet rs = st.executeQuery()) {
-                return rs.next() ? rs.getString(1) : null;
+                return rs.next() && !WaypointIds.isAt(place, rs.getString(1), rs.getDouble(2), rs.getDouble(3), rs.getDouble(4));
             }
         }
     }
