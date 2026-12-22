@@ -400,7 +400,8 @@ public abstract class AbstractAutoCrafter extends SlimefunItem implements Energy
      * This method performs a crafting operation.
      * It will attempt to fulfill the provided {@link AbstractRecipe} using
      * the given {@link Inventory}.
-     * This will consume items and add the result to the {@link Inventory}.
+     * This will consume items and add the result to the {@link Inventory}, or change nothing when the result
+     * and the emptied containers do not all fit.
      * This method does not handle energy consumption.
      *
      * @param inv
@@ -430,38 +431,27 @@ public abstract class AbstractAutoCrafter extends SlimefunItem implements Energy
                 }
             }
 
-            List<ItemStack> leftoverItems = new ArrayList<>();
+            InventoryDraft draft = new InventoryDraft(inv);
+            List<ItemStack> outputs = new ArrayList<>();
+            outputs.add(recipe.getResult());
 
-            // Remove ingredients
             for (Map.Entry<Integer, Integer> entry : itemQuantities.entrySet()) {
-                ItemStack item = inv.getItem(entry.getKey());
+                ItemStack used = draft.reduceTo(entry.getKey(), entry.getValue());
+                ItemStack leftover = getLeftoverItem(used);
 
-                // Double-check to be extra safe
-                if (item != null) {
-                    // Handle leftovers
-                    ItemStack leftover = getLeftoverItem(item);
-
-                    if (leftover != null) {
-                        // Account for the amount of removed items
-                        leftover.setAmount(item.getAmount() - entry.getValue());
-                        leftoverItems.add(leftover);
-                    }
-
-                    // Update the item amount
-                    item.setAmount(entry.getValue());
+                if (leftover != null) {
+                    // Fixes #2926 - Push leftover items to the inventory.
+                    leftover.setAmount(used.getAmount());
+                    outputs.add(leftover);
                 }
             }
 
-            boolean success = inv.addItem(recipe.getResult().clone()).isEmpty();
-
-            if (success) {
-                // Fixes #2926 - Push leftover items to the inventory.
-                for (ItemStack leftoverItem : leftoverItems) {
-                    inv.addItem(leftoverItem);
-                }
+            if (!draft.addAll(outputs)) {
+                return false;
             }
 
-            return success;
+            draft.apply();
+            return true;
         }
 
         return false;
