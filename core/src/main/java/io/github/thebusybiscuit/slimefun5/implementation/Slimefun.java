@@ -651,11 +651,7 @@ public class Slimefun extends JavaPlugin implements SlimefunAddon {
         profiler.kill();
 
         // Save all Player Profiles that are still in memory
-        PlayerProfile.iterator().forEachRemaining(profile -> {
-            if (profile.isDirty()) {
-                profile.save();
-            }
-        });
+        PlayerProfile.iterator().forEachRemaining(PlayerProfile::saveChanges);
 
         // Save all registered Worlds
         for (Map.Entry<String, BlockStorage> entry : getRegistry().getWorlds().entrySet()) {

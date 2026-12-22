@@ -2,6 +2,10 @@ package io.github.thebusybiscuit.slimefun5.storage.backend;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.sql.Connection;
@@ -9,11 +13,22 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.World;
 import org.bukkit.configuration.serialization.ConfigurationSerialization;
 import org.bukkit.inventory.ItemStack;
@@ -26,16 +41,19 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
+import org.mockito.Mockito;
 
 import io.github.thebusybiscuit.slimefun5.api.gps.Waypoint;
 import io.github.thebusybiscuit.slimefun5.api.player.PlayerProfile;
 import io.github.thebusybiscuit.slimefun5.api.researches.Research;
+import io.github.thebusybiscuit.slimefun5.core.services.AutoSavingService;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.libraries.keys.NamespacedKey;
 import io.github.thebusybiscuit.slimefun5.storage.Storage;
 import io.github.thebusybiscuit.slimefun5.storage.backend.jdbc.JdbcStorage;
 import io.github.thebusybiscuit.slimefun5.storage.backend.legacy.LegacyStorage;
 import io.github.thebusybiscuit.slimefun5.storage.data.PlayerData;
+import io.github.thebusybiscuit.slimefun5.storage.data.StoredKeys;
 import io.github.thebusybiscuit.slimefun5.utils.FileUtils;
 
 /** A save never deletes what it did not load: the researches, waypoints and backpacks it cannot understand right now. */
@@ -224,6 +242,174 @@ class PlayerDataPreservationTest {
         Assertions.assertTrue(profile.isDirty());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = { "jdbc", "legacy" })
+    void twoSavesAtOnceStoreAWaypointOnce(String backend) throws Exception {
+        Storage storage = storage(backend);
+        ExecutorService threads = Executors.newFixedThreadPool(2);
+
+        try {
+            for (int round = 0; round < 40; round++) {
+                UUID player = UUID.randomUUID();
+                PlayerData data = storage.loadPlayerData(player);
+                data.addWaypoint(new Waypoint(player, "HOME", new Location(world, 1, 2, 3), "Home"));
+                CyclicBarrier start = new CyclicBarrier(2);
+                Callable<Void> save = () -> {
+                    start.await();
+                    storage.savePlayerData(player, data);
+                    return null;
+                };
+
+                for (Future<Void> result : threads.invokeAll(Arrays.asList(save, save))) {
+                    result.get();
+                }
+
+                Assertions.assertEquals(1, storage.loadPlayerData(player).getWaypoints().size());
+            }
+        } finally {
+            threads.shutdown();
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "jdbc", "legacy" })
+    void aSaveWhoseSuccessWasNotLearnedOfIsRepeatedWithoutADouble(String backend) {
+        Storage storage = storage(backend);
+        PlayerData data = storage.loadPlayerData(uuid);
+        StoredKeys before = data.getStoredKeys();
+        data.addWaypoint(new Waypoint(uuid, "HOME", new Location(world, 1, 2, 3), "Home"));
+        storage.savePlayerData(uuid, data);
+
+        data.setStoredKeys(before);
+        storage.savePlayerData(uuid, data);
+
+        Assertions.assertEquals(1, storage.loadPlayerData(uuid).getWaypoints().size());
+    }
+
+    @Test
+    void aSaveThatFailsHalfWayChangesNothing() {
+        Storage storage = storage("jdbc");
+        unlock(storage, own);
+        PlayerData data = storage.loadPlayerData(uuid);
+        data.removeResearch(own);
+        data.addResearch(foreign);
+        data.addWaypoint(new Waypoint(uuid, "HOME", new Location(world, 1, 2, 3), String.join("", Collections.nCopies(300, "x"))));
+
+        Assertions.assertThrows(IllegalStateException.class, () -> storage.savePlayerData(uuid, data));
+
+        Assertions.assertEquals(Collections.singleton(own), storage.loadPlayerData(uuid).getResearches());
+    }
+
+    @Test
+    void aFlatFileThatCannotBeReplacedStaysWhole() throws IOException {
+        Storage storage = storage("legacy");
+        unlock(storage, own);
+        byte[] before = Files.readAllBytes(playerFile().toPath());
+        new File(playerFile().getPath() + ".tmp").mkdirs();
+        PlayerData data = storage.loadPlayerData(uuid);
+        data.addResearch(foreign);
+
+        Assertions.assertThrows(UncheckedIOException.class, () -> storage.savePlayerData(uuid, data));
+
+        Assertions.assertArrayEquals(before, Files.readAllBytes(playerFile().toPath()));
+    }
+
+    @Test
+    void aFlatFileInTheCharsetOfAnOldServerIsRead() throws IOException {
+        String before = System.getProperty("native.encoding");
+        System.setProperty("native.encoding", "windows-1252");
+
+        try {
+            Files.write(new File("data-storage/Slimefun/waypoints/" + uuid + ".yml").toPath(), "HOME: {name: H\u00f6hle, world: home, x: 1.0, y: 2.0, z: 3.0, yaw: 0.0, pitch: 0.0}\n".getBytes("windows-1252"));
+
+            Assertions.assertEquals("H\u00f6hle", storage("legacy").loadPlayerData(uuid).getWaypoints().iterator().next().getName());
+        } finally {
+            System.setProperty("native.encoding", before);
+        }
+    }
+
+    @Test
+    void aChangeIsStillSavedWhenTheSaveThatIsRunningFails() throws Exception {
+        PlayerProfile profile = profileOf(storage("jdbc").loadPlayerData(uuid));
+        CountDownLatch running = new CountDownLatch(1);
+        CountDownLatch mayFail = new CountDownLatch(1);
+        AtomicInteger saves = new AtomicInteger();
+        Storage storage = Mockito.mock(Storage.class);
+        Mockito.doAnswer(call -> {
+            if (saves.incrementAndGet() == 1) {
+                running.countDown();
+                mayFail.await();
+                throw new IllegalStateException("The first save fails");
+            }
+
+            return null;
+        }).when(storage).savePlayerData(Mockito.any(), Mockito.any());
+        swapStorage(storage);
+        profile.markDirty();
+        Thread autosave = new Thread(profile::save);
+        autosave.start();
+        running.await();
+
+        Thread shutdown = new Thread(profile::saveChanges);
+        shutdown.start();
+        shutdown.join(200);
+        mayFail.countDown();
+        autosave.join();
+        shutdown.join();
+
+        Assertions.assertEquals(2, saves.get());
+        Assertions.assertFalse(profile.isDirty());
+    }
+
+    @Test
+    void theAutosaveKeepsAProfileItCouldNotSave() throws Exception {
+        PlayerProfile profile = profileOf(storage("jdbc").loadPlayerData(uuid));
+        Slimefun.getRegistry().getPlayerProfiles().put(uuid, profile);
+        profile.markForDeletion();
+        profile.markDirty();
+        Storage storage = Mockito.mock(Storage.class);
+        Mockito.doThrow(new IllegalStateException("No connection")).doNothing().when(storage).savePlayerData(Mockito.any(), Mockito.any());
+        swapStorage(storage);
+
+        autosave();
+        Assertions.assertSame(profile, Slimefun.getRegistry().getPlayerProfiles().get(uuid));
+
+        autosave();
+        Assertions.assertFalse(Slimefun.getRegistry().getPlayerProfiles().containsKey(uuid));
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { true, false })
+    void aProfileThatFailedToLoadCanBeRequestedAgain(boolean withCallback) throws Exception {
+        OfflinePlayer player = Bukkit.getOfflinePlayer(uuid);
+        PlayerData data = storage("jdbc").loadPlayerData(uuid);
+        Storage storage = Mockito.mock(Storage.class);
+        Mockito.when(storage.loadPlayerData(uuid)).thenThrow(new IllegalStateException("No connection")).thenReturn(data);
+        swapStorage(storage);
+
+        for (int attempt = 1; attempt <= 2; attempt++) {
+            Assertions.assertFalse(withCallback ? PlayerProfile.get(player, profile -> {}) : PlayerProfile.request(player));
+            Mockito.verify(storage, Mockito.timeout(5000).times(attempt)).loadPlayerData(uuid);
+            awaitEndOfLoading();
+            Assertions.assertEquals(attempt == 2, PlayerProfile.find(player).isPresent());
+        }
+    }
+
+    private void awaitEndOfLoading() throws Exception {
+        Field field = PlayerProfile.class.getDeclaredField("loading");
+        field.setAccessible(true);
+
+        for (int i = 0; i < 500 && ((Map<?, ?>) field.get(null)).containsKey(uuid); i++) {
+            Thread.sleep(10);
+        }
+    }
+
+    private static void autosave() throws ReflectiveOperationException {
+        Method method = AutoSavingService.class.getDeclaredMethod("saveAllPlayers");
+        method.setAccessible(true);
+        method.invoke(new AutoSavingService());
+    }
+
     private void unlock(Storage storage, Research research) {
         PlayerData data = storage.loadPlayerData(uuid);
         data.addResearch(research);
@@ -283,13 +469,13 @@ class PlayerDataPreservationTest {
     }
 
     private PlayerProfile profileOf(PlayerData data) throws ReflectiveOperationException {
-        java.lang.reflect.Constructor<PlayerProfile> constructor = PlayerProfile.class.getDeclaredConstructor(org.bukkit.OfflinePlayer.class, PlayerData.class);
+        Constructor<PlayerProfile> constructor = PlayerProfile.class.getDeclaredConstructor(org.bukkit.OfflinePlayer.class, PlayerData.class);
         constructor.setAccessible(true);
         return constructor.newInstance(Bukkit.getOfflinePlayer(uuid), data);
     }
 
     private static void swapStorage(Storage storage) throws ReflectiveOperationException {
-        java.lang.reflect.Field field = Slimefun.class.getDeclaredField("playerStorage");
+        Field field = Slimefun.class.getDeclaredField("playerStorage");
         field.setAccessible(true);
         field.set(Slimefun.instance(), storage);
     }

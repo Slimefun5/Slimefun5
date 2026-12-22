@@ -13,6 +13,7 @@ import java.util.UUID;
 import java.util.logging.Level;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import javax.annotation.concurrent.ThreadSafe;
 
 import org.bukkit.Bukkit;
@@ -210,20 +211,24 @@ public class JdbcStorage implements Storage {
     @Override
     public void savePlayerData(@Nonnull UUID uuid, @Nonnull PlayerData data) {
         long start = System.nanoTime();
-        StoredKeys before = data.getStoredKeys();
-        StoredKeys now = StoredKeys.of(data);
 
-        inTransaction(uuid, connection -> {
-            deleteLost(connection, uuid, "player_research", "research_id", StoredKeys.lost(before.getResearches(), now.getResearches()));
-            deleteLost(connection, uuid, "player_backpack", "backpack_id", StoredKeys.lost(before.getBackpacks(), now.getBackpacks()));
-            deleteLost(connection, uuid, "player_waypoint", "waypoint_id", StoredKeys.lost(before.getWaypoints(), now.getWaypoints()));
+        synchronized (lock) {
+            StoredKeys before = data.getStoredKeys();
+            StoredKeys now = StoredKeys.of(data);
 
-            insertMissingResearches(connection, uuid, now.getResearches());
-            saveBackpacks(connection, uuid, data);
-            saveWaypoints(connection, uuid, data, before.getWaypoints());
-        });
+            inTransaction(uuid, connection -> {
+                deleteLost(connection, uuid, "player_research", "research_id", StoredKeys.lost(before.getResearches(), now.getResearches()));
+                deleteLost(connection, uuid, "player_backpack", "backpack_id", StoredKeys.lost(before.getBackpacks(), now.getBackpacks()));
+                deleteLost(connection, uuid, "player_waypoint", "waypoint_id", StoredKeys.lost(before.getWaypoints(), now.getWaypoints()));
 
-        data.setStoredKeys(now);
+                insertMissingResearches(connection, uuid, now.getResearches());
+                saveBackpacks(connection, uuid, data);
+                saveWaypoints(connection, uuid, data, before.getWaypoints());
+            });
+
+            data.setStoredKeys(now);
+        }
+
         Slimefun.getAnalyticsService().recordPlayerProfileDataTime(label, false, System.nanoTime() - start);
     }
 
@@ -348,7 +353,7 @@ public class JdbcStorage implements Storage {
 
             if (world != null) {
                 if (!known.contains(waypoint.getId())) {
-                    renameHiddenWaypoint(connection, uuid, waypoint.getId());
+                    renameHiddenWaypoint(connection, uuid, waypoint.getId(), world);
                 }
 
                 deleteRow(connection, uuid, "player_waypoint", "waypoint_id", waypoint.getId());
@@ -357,16 +362,33 @@ public class JdbcStorage implements Storage {
         }
     }
 
-    /** A waypoint of the same name in a world that is not loaded was not known when the new one got its id. */
-    private void renameHiddenWaypoint(Connection connection, UUID uuid, String id) throws SQLException {
-        Set<Object> stored = storedIds(connection, uuid, "player_waypoint", "waypoint_id");
+    /**
+     * A waypoint of the same name in a world that is not loaded was not known when the new one got its id. One in the same
+     * world is the new one itself, stored by a save whose success was not learned of.
+     */
+    private void renameHiddenWaypoint(Connection connection, UUID uuid, String id, String world) throws SQLException {
+        String storedWorld = storedWorldOf(connection, uuid, id);
 
-        if (stored.contains(id)) {
+        if (storedWorld != null && !storedWorld.equals(world)) {
+            Set<Object> stored = storedIds(connection, uuid, "player_waypoint", "waypoint_id");
+
             try (PreparedStatement st = connection.prepareStatement("UPDATE player_waypoint SET waypoint_id = ? WHERE uuid = ? AND waypoint_id = ?")) {
                 st.setString(1, WaypointIds.free(id, stored::contains));
                 st.setString(2, uuid.toString());
                 st.setString(3, id);
                 st.executeUpdate();
+            }
+        }
+    }
+
+    @Nullable
+    private String storedWorldOf(Connection connection, UUID uuid, String waypointId) throws SQLException {
+        try (PreparedStatement st = connection.prepareStatement("SELECT world FROM player_waypoint WHERE uuid = ? AND waypoint_id = ?")) {
+            st.setString(1, uuid.toString());
+            st.setString(2, waypointId);
+
+            try (ResultSet rs = st.executeQuery()) {
+                return rs.next() ? rs.getString(1) : null;
             }
         }
     }

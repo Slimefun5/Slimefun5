@@ -58,9 +58,8 @@ public class AutoSavingService {
         while (iterator.hasNext()) {
             PlayerProfile profile = iterator.next();
 
-            if (profile.isDirty()) {
+            if (profile.saveChanges()) {
                 players++;
-                profile.save();
 
                 Debug.log(TestCase.PLAYER_PROFILE_DATA, "Saved data for {} ({})",
                     profile.getPlayer() != null ? profile.getPlayer().getName() : "Unknown", profile.getUUID()

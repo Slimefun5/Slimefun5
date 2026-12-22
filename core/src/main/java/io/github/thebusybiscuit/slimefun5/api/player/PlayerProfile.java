@@ -64,7 +64,7 @@ public class PlayerProfile {
 
     private final Config configFile;
 
-    private boolean dirty = false;
+    private volatile boolean dirty = false;
     private boolean markedForDeletion = false;
 
     private final GuideHistory guideHistory = new GuideHistory(this);
@@ -137,7 +137,7 @@ public class PlayerProfile {
      *
      * @implNote A sandbox player's profile lives only in memory, see {@link Sandbox}.
      */
-    public void save() {
+    public synchronized void save() {
         if (Sandbox.isSandboxPlayer(this.ownerId)) {
             dirty = false;
             return;
@@ -152,6 +152,22 @@ public class PlayerProfile {
             dirty = true;
             Slimefun.logger().log(Level.SEVERE, x, () -> "Could not save the data of Player \"" + ownerId + "\", it is tried again with the next save");
         }
+    }
+
+    /**
+     * Saves the profile if it changed since it was last saved.
+     *
+     * @implNote Waits for a save that is running and only then asks, since that one may still fail.
+     *
+     * @return Whether there was something to save
+     */
+    public synchronized boolean saveChanges() {
+        if (!dirty) {
+            return false;
+        }
+
+        save();
+        return true;
     }
 
     /**

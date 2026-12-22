@@ -125,7 +125,7 @@ public class LegacyStorage implements Storage {
      *           the researches of an addon that is off.
      */
     @Override
-    public void savePlayerData(@Nonnull UUID uuid, @Nonnull PlayerData data) {
+    public synchronized void savePlayerData(@Nonnull UUID uuid, @Nonnull PlayerData data) {
         long start = System.nanoTime();
         StoredKeys before = data.getStoredKeys();
         StoredKeys now = StoredKeys.of(data);
@@ -170,6 +170,11 @@ public class LegacyStorage implements Storage {
         data.getUnreadableBackpacks().forEach((id, raw) -> playerFile.config().setValue("backpacks." + id, raw));
     }
 
+    private static boolean isInAnotherWorld(Config config, Waypoint waypoint) {
+        String storedWorld = config.getString(waypoint.getId() + ".world");
+        return storedWorld != null && !storedWorld.equals(WaypointIds.worldNameOf(waypoint.getLocation()));
+    }
+
     private static void saveWaypoints(PlayerYamlFile waypointsFile, PlayerData data, StoredKeys before, StoredKeys now) {
         Config config = waypointsFile.config();
 
@@ -181,7 +186,7 @@ public class LegacyStorage implements Storage {
             String id = waypoint.getId();
 
             if (WaypointIds.worldNameOf(waypoint.getLocation()) != null) {
-                if (!before.getWaypoints().contains(id) && config.contains(id)) {
+                if (!before.getWaypoints().contains(id) && isInAnotherWorld(config, waypoint)) {
                     // One of the same name in a world that is not loaded, which was not known when the new one got its id
                     config.setValue(WaypointIds.free(id, config::contains), config.getValue(id));
                 }
