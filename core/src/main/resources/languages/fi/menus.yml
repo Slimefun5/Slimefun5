@@ -21,6 +21,10 @@ PROGRAMMABLE_ANDROID_3_FISHERMAN:
     variants:
     - match: '&4Pause'
       name: '&4Tauko'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUlostulo täynnä'
 DYNATECH_COBALTMINERALIZED_APIARY:
   '20':
     name: '&fTIETOA'
@@ -123,6 +127,10 @@ PROGRAMMABLE_ANDROID_3_BUTCHER:
     variants:
     - match: '&4Pause'
       name: '&4Tauko'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUlostulo täynnä'
 INFINITY_REACTOR:
   '0':
     name: '&fIkuisuusharkon Syöttö'
@@ -209,6 +217,10 @@ PROGRAMMABLE_ANDROID_MINER:
     variants:
     - match: '&4Pause'
       name: '&4Tauko'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUlostulo täynnä'
 TINKERS_SWAPPING_STATION:
   '14':
     name: '&x&0&3&F&C&D&FVaihda osa'
@@ -772,6 +784,10 @@ PROGRAMMABLE_ANDROID_WOODCUTTER:
     variants:
     - match: '&4Pause'
       name: '&4Tauko'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUlostulo täynnä'
 ADVANCED_QUARRY:
   '48':
     name: '&bOskillaattoripaikka'
@@ -1127,6 +1143,10 @@ PROGRAMMABLE_ANDROID_2_FISHERMAN:
     variants:
     - match: '&4Pause'
       name: '&4Tauko'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUlostulo täynnä'
 NTW_QUANTUM_STORAGE_1:
   '0':
     name: '&7Syöte'
@@ -1202,6 +1222,10 @@ NETHERSTAR_REACTOR:
       - '&7Käyttöportti on'
       - '&7sijoitettava 3 kuutiota'
       - '&7reaktorin yläpuolelle!'
+  '22':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUlostulo täynnä'
 BASIC_TREE_GROWER:
   '3':
     name: '&6Tulos'
@@ -3194,6 +3218,10 @@ PROGRAMMABLE_ANDROID_BUTCHER:
     variants:
     - match: '&4Pause'
       name: '&4Tauko'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUlostulo täynnä'
 TINKERS_MOD_STATION:
   '14':
     name: '&x&0&3&F&C&D&FKäytä Muokkausta'
@@ -3257,6 +3285,10 @@ NUCLEAR_REACTOR:
       - '&7Käyttöportti on'
       - '&7sijoitettava 3 kuutiota'
       - '&7reaktorin yläpuolelle!'
+  '22':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUlostulo täynnä'
 NTW_TRASH:
   '3':
     name: '&aPoista Vastaavat Esineet'
@@ -3297,6 +3329,10 @@ PROGRAMMABLE_ANDROID_2_FARMER:
     variants:
     - match: '&4Pause'
       name: '&4Tauko'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUlostulo täynnä'
 DATA_INFUSER:
   '0':
     name: '&9Syöte'
@@ -3392,6 +3428,10 @@ PROGRAMMABLE_ANDROID_FISHERMAN:
     variants:
     - match: '&4Pause'
       name: '&4Tauko'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUlostulo täynnä'
 WATER_SPRINKLER:
   '4':
     name: '&cVettä ei löytynyt'
@@ -3778,6 +3818,10 @@ PROGRAMMABLE_ANDROID_2:
     variants:
     - match: '&4Pause'
       name: '&4Tauko'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUlostulo täynnä'
 PROGRAMMABLE_ANDROID_3:
   title: Ohjelmoitava Android
   '34':
@@ -4057,6 +4101,10 @@ PROGRAMMABLE_ANDROID_2_BUTCHER:
     variants:
     - match: '&4Pause'
       name: '&4Tauko'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUlostulo täynnä'
 DYNATECH_NETHERITEMINERALIZED_APIARY:
   '20':
     name: '&fTIETOA'
@@ -5735,3 +5783,18 @@ CLT_COUNTER_GRILL:
     name: '&7Kypsennetty tuotos'
   '34':
     name: '&7Kypsennetty tuotos'
+LAVA_GENERATOR:
+  '22':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUlostulo täynnä'
+LAVA_GENERATOR_2:
+  '22':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUlostulo täynnä'
+COMBUSTION_REACTOR:
+  '22':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUlostulo täynnä'

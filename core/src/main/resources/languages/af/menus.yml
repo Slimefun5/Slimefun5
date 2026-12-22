@@ -2250,6 +2250,10 @@ NETHERSTAR_REACTOR:
       - '&7Die toegangspoort moet'
       - '&73 blokke bo ''n'
       - '&7reaktor geplaas word!'
+  '22':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUitset vol'
 NTW_AUTO_CRAFTER:
   '0':
     name: '&7Vervaardigingsbloudruk'
@@ -2774,6 +2778,10 @@ NUCLEAR_REACTOR:
       - '&7Die toegangspoort moet'
       - '&73 blokke bo ''n'
       - '&7reaktor geplaas word!'
+  '22':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUitset vol'
 PROGRAMMABLE_ANDROID:
   '34':
     lore:
@@ -2820,6 +2828,10 @@ PROGRAMMABLE_ANDROID_2:
     variants:
     - match: '&4Pause'
       name: '&4Pouse'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUitset vol'
 PROGRAMMABLE_ANDROID_2_BUTCHER:
   '34':
     lore:
@@ -2843,6 +2855,10 @@ PROGRAMMABLE_ANDROID_2_BUTCHER:
     variants:
     - match: '&4Pause'
       name: '&4Pouse'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUitset vol'
 PROGRAMMABLE_ANDROID_2_FARMER:
   '34':
     lore:
@@ -2866,6 +2882,10 @@ PROGRAMMABLE_ANDROID_2_FARMER:
     variants:
     - match: '&4Pause'
       name: '&4Pouse'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUitset vol'
 PROGRAMMABLE_ANDROID_2_FISHERMAN:
   '34':
     lore:
@@ -2889,6 +2909,10 @@ PROGRAMMABLE_ANDROID_2_FISHERMAN:
     variants:
     - match: '&4Pause'
       name: '&4Pouse'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUitset vol'
 PROGRAMMABLE_ANDROID_3:
   '34':
     lore:
@@ -2935,6 +2959,10 @@ PROGRAMMABLE_ANDROID_3_BUTCHER:
     variants:
     - match: '&4Pause'
       name: '&4Pouse'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUitset vol'
 PROGRAMMABLE_ANDROID_3_FISHERMAN:
   '34':
     lore:
@@ -2958,6 +2986,10 @@ PROGRAMMABLE_ANDROID_3_FISHERMAN:
     variants:
     - match: '&4Pause'
       name: '&4Pouse'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUitset vol'
 PROGRAMMABLE_ANDROID_BUTCHER:
   '34':
     lore:
@@ -2981,6 +3013,10 @@ PROGRAMMABLE_ANDROID_BUTCHER:
     variants:
     - match: '&4Pause'
       name: '&4Pouse'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUitset vol'
 PROGRAMMABLE_ANDROID_FARMER:
   '34':
     lore:
@@ -3027,6 +3063,10 @@ PROGRAMMABLE_ANDROID_FISHERMAN:
     variants:
     - match: '&4Pause'
       name: '&4Pouse'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUitset vol'
 PROGRAMMABLE_ANDROID_MINER:
   '34':
     lore:
@@ -3050,6 +3090,10 @@ PROGRAMMABLE_ANDROID_MINER:
     variants:
     - match: '&4Pause'
       name: '&4Pouse'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUitset vol'
 PROGRAMMABLE_ANDROID_WOODCUTTER:
   '34':
     lore:
@@ -3073,6 +3117,10 @@ PROGRAMMABLE_ANDROID_WOODCUTTER:
     variants:
     - match: '&4Pause'
       name: '&4Pouse'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUitset vol'
 REACTOR_ACCESS_PORT:
   '1':
     lore:
@@ -5735,3 +5783,18 @@ CLT_COUNTER_GRILL:
     name: '&7Gaar Uitset'
   '34':
     name: '&7Gaar Uitset'
+LAVA_GENERATOR:
+  '22':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUitset vol'
+LAVA_GENERATOR_2:
+  '22':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUitset vol'
+COMBUSTION_REACTOR:
+  '22':
+    variants:
+    - match: '&cOutput full'
+      name: '&cUitset vol'

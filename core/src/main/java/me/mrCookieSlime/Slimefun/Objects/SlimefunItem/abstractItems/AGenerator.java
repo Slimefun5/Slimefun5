@@ -201,6 +201,7 @@ public abstract class AGenerator extends AbstractEnergyProvider implements Machi
                     Slimefun.runSync(() -> finishOperation(l, inv, operation));
                     return;
                 } else if (OutputOverflow.isPiledUp(l, PILE_RADIUS, item -> item.getType() == Material.BUCKET)) {
+                    OutputOverflow.showWaiting(inv, 22);
                     return;
                 }
             }

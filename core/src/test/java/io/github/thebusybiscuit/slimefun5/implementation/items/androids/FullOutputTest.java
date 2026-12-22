@@ -1,12 +1,19 @@
 package io.github.thebusybiscuit.slimefun5.implementation.items.androids;
 
+import java.lang.reflect.Field;
+import java.util.Collections;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.bukkit.Effect;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Item;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -15,14 +22,20 @@ import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.world.WorldMock;
+import org.mockito.Mockito;
 
+import io.github.bakedlibs.dough.protection.ProtectionManager;
+import io.github.thebusybiscuit.slimefun5.api.MinecraftVersion;
 import io.github.thebusybiscuit.slimefun5.api.items.ItemGroup;
 import io.github.thebusybiscuit.slimefun5.api.items.SlimefunItemStack;
 import io.github.thebusybiscuit.slimefun5.api.recipes.RecipeType;
+import io.github.thebusybiscuit.slimefun5.core.machines.OutputOverflow;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.implementation.items.electric.reactors.NetherStarReactor;
 import io.github.thebusybiscuit.slimefun5.implementation.operations.FuelOperation;
+import io.github.thebusybiscuit.slimefun5.integrations.IntegrationsManager;
 import io.github.thebusybiscuit.slimefun5.libraries.keys.NamespacedKey;
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.SimulatedVersion;
 
 import me.mrCookieSlime.Slimefun.Objects.SlimefunItem.abstractItems.AGenerator;
 import me.mrCookieSlime.Slimefun.Objects.SlimefunItem.abstractItems.MachineFuel;
@@ -33,6 +46,7 @@ import me.mrCookieSlime.Slimefun.api.inventory.BlockMenu;
 class FullOutputTest {
 
     private static final int PILE_LIMIT = 32;
+    private static final int ANDROID_STATUS = 12;
 
     private ItemGroup itemGroup;
     private WorldMock world;
@@ -82,10 +96,12 @@ class FullOutputTest {
 
         Assertions.assertEquals(PILE_LIMIT, onTheGround(Material.BUCKET));
         Assertions.assertNotNull(generator.getMachineProcessor().getOperation(machine));
+        Assertions.assertTrue(saysOutputFull(menu, 22));
 
         menu.replaceExistingItem(generator.getOutputSlots()[0], null);
         generator.getGeneratedOutput(machine.getLocation(), BlockStorage.getLocationInfo(machine.getLocation()));
         Assertions.assertEquals(Material.BUCKET, menu.getItemInSlot(generator.getOutputSlots()[0]).getType());
+        Assertions.assertFalse(saysOutputFull(menu, 22));
         Assertions.assertNull(generator.getMachineProcessor().getOperation(machine));
     }
 
@@ -101,7 +117,46 @@ class FullOutputTest {
     }
 
     @Test
+    void whatDoesNotFitLiesThereAtOnce() throws ReflectiveOperationException {
+        SimulatedVersion.set(MinecraftVersion.MINECRAFT_1_21);
+
+        try {
+            OutputOverflow.drop(machine.getLocation(), new ItemStack(Material.BUCKET));
+
+            Assertions.assertEquals(1, onTheGround(Material.BUCKET));
+        } finally {
+            SimulatedVersion.set(MinecraftVersion.UNIT_TEST);
+        }
+    }
+
+    @Test
     void aReactorDropsItsByproduct() {
+        NetherStarReactor reactor = reactor();
+        BlockMenu menu = place("FULL_REACTOR");
+        fill(menu, reactor.getOutputSlots(), Material.STICK);
+        reactor.getMachineProcessor().startOperation(machine, finished(new MachineFuel(1, new ItemStack(Material.NETHER_STAR), new ItemStack(Material.EMERALD, 2))));
+
+        reactor.getGeneratedOutput(machine.getLocation(), BlockStorage.getLocationInfo(machine.getLocation()));
+
+        Assertions.assertEquals(2, onTheGround(Material.EMERALD));
+        Assertions.assertNull(reactor.getMachineProcessor().getOperation(machine));
+    }
+
+    @Test
+    void aReactorSaysThatItWaits() {
+        NetherStarReactor reactor = reactor();
+        BlockMenu menu = place("FULL_REACTOR");
+        fill(menu, reactor.getOutputSlots(), Material.STICK);
+        drop(Material.EMERALD, PILE_LIMIT);
+        reactor.getMachineProcessor().startOperation(machine, finished(new MachineFuel(1, new ItemStack(Material.NETHER_STAR), new ItemStack(Material.EMERALD, 2))));
+
+        reactor.getGeneratedOutput(machine.getLocation(), BlockStorage.getLocationInfo(machine.getLocation()));
+
+        Assertions.assertEquals(PILE_LIMIT, onTheGround(Material.EMERALD));
+        Assertions.assertTrue(saysOutputFull(menu, 22));
+    }
+
+    private NetherStarReactor reactor() {
         NetherStarReactor reactor = new NetherStarReactor(itemGroup, new SlimefunItemStack("FULL_REACTOR", Material.FURNACE), RecipeType.NULL, new ItemStack[9]) {
 
             @Override
@@ -118,14 +173,7 @@ class FullOutputTest {
             }
         };
         reactor.register(Slimefun.instance());
-        BlockMenu menu = place("FULL_REACTOR");
-        fill(menu, reactor.getOutputSlots(), Material.STICK);
-        reactor.getMachineProcessor().startOperation(machine, finished(new MachineFuel(1, new ItemStack(Material.NETHER_STAR), new ItemStack(Material.EMERALD, 2))));
-
-        reactor.getGeneratedOutput(machine.getLocation(), BlockStorage.getLocationInfo(machine.getLocation()));
-
-        Assertions.assertEquals(2, onTheGround(Material.EMERALD));
-        Assertions.assertNull(reactor.getMachineProcessor().getOperation(machine));
+        return reactor;
     }
 
     @Test
@@ -156,6 +204,117 @@ class FullOutputTest {
         butcher.addItems(machine, new ItemStack(Material.BEEF, 2));
 
         Assertions.assertEquals(2, onTheGround(Material.BEEF));
+    }
+
+    @Test
+    void aMinerLeavesABlockWhoseDropsWouldPileUp() {
+        allowBreakingEverywhere();
+        MinerAndroid miner = new MinerAndroid(itemGroup, 1, new SlimefunItemStack("FULL_DIGGER", Material.PLAYER_HEAD), RecipeType.NULL, new ItemStack[9]);
+        BlockMenu menu = placeFullAndroid(miner);
+        Block log = dropping(machine.getRelative(BlockFace.NORTH), Material.OAK_LOG);
+        log.setType(Material.OAK_LOG);
+
+        miner.dig(machine, menu, log);
+        Assertions.assertEquals(1, onTheGround(Material.OAK_LOG));
+        Assertions.assertEquals(Material.AIR, log.getType());
+
+        log.setType(Material.OAK_LOG);
+        drop(Material.OAK_LOG, PILE_LIMIT);
+        miner.dig(machine, menu, log);
+        Assertions.assertEquals(Material.OAK_LOG, log.getType());
+        Assertions.assertTrue(saysOutputFull(menu, ANDROID_STATUS));
+
+        menu.replaceExistingItem(miner.getOutputSlots()[0], null);
+        miner.dig(machine, menu, log);
+        Assertions.assertEquals(Material.AIR, log.getType());
+        Assertions.assertFalse(saysOutputFull(menu, ANDROID_STATUS));
+    }
+
+    @Test
+    void aWoodcutterDropsItsLogsAndLeavesTheTreeBesideAPile() {
+        allowBreakingEverywhere();
+        WoodcutterAndroid woodcutter = new WoodcutterAndroid(itemGroup, 1, new SlimefunItemStack("FULL_WOODCUTTER", Material.PLAYER_HEAD), RecipeType.NULL, new ItemStack[9]);
+        BlockMenu menu = placeFullAndroid(woodcutter);
+        Block tree = machine.getRelative(BlockFace.NORTH);
+        tree.setType(Material.OAK_LOG);
+
+        woodcutter.chopTree(machine, menu, BlockFace.NORTH);
+        Assertions.assertEquals(1, onTheGround(Material.OAK_LOG));
+
+        tree.setType(Material.OAK_LOG);
+        drop(Material.OAK_LOG, PILE_LIMIT);
+        Assertions.assertTrue(woodcutter.chopTree(machine, menu, BlockFace.NORTH), "it goes on with its script");
+        Assertions.assertEquals(Material.OAK_LOG, tree.getType());
+        Assertions.assertTrue(saysOutputFull(menu, ANDROID_STATUS));
+    }
+
+    @Test
+    void aFishermanDropsItsCatchAndStopsBesideAPile() {
+        FishermanAndroid fisherman = new FishermanAndroid(itemGroup, 3, new SlimefunItemStack("FULL_FISHERMAN", Material.PLAYER_HEAD), RecipeType.NULL, new ItemStack[9]);
+        BlockMenu menu = placeFullAndroid(fisherman);
+        machine.getRelative(BlockFace.DOWN).setType(Material.WATER);
+
+        for (int i = 0; i < 20_000; i++) {
+            fisherman.fish(machine, menu);
+        }
+
+        Map<Material, Long> piles = world.getEntitiesByClass(Item.class).stream().collect(Collectors.groupingBy(item -> item.getItemStack().getType(), Collectors.counting()));
+        Assertions.assertFalse(piles.isEmpty());
+        Assertions.assertTrue(piles.values().stream().allMatch(count -> count <= PILE_LIMIT), piles.toString());
+        Assertions.assertTrue(piles.containsValue((long) PILE_LIMIT), piles.toString());
+    }
+
+    @Test
+    void aButcherIsStoppedByItsOwnLootAndNotByLitter() {
+        ButcherAndroid butcher = new ButcherAndroid(itemGroup, 1, new SlimefunItemStack("FULL_FIGHTER", Material.PLAYER_HEAD), RecipeType.NULL, new ItemStack[9]);
+        BlockMenu menu = placeFullAndroid(butcher);
+        LivingEntity cow = (LivingEntity) world.spawnEntity(machine.getRelative(BlockFace.NORTH, 2).getLocation(), EntityType.COW);
+        double health = cow.getHealth();
+        drop(Material.COBBLESTONE, 2 * PILE_LIMIT);
+
+        butcher.attack(machine, BlockFace.NORTH, entity -> true);
+        Assertions.assertTrue(cow.getHealth() < health);
+
+        health = cow.getHealth();
+        butcher.addItems(machine, new ItemStack(Material.BEEF));
+        drop(Material.BEEF, PILE_LIMIT);
+        cow.setNoDamageTicks(0);
+        butcher.attack(machine, BlockFace.NORTH, entity -> true);
+        Assertions.assertEquals(health, cow.getHealth());
+        Assertions.assertTrue(saysOutputFull(menu, ANDROID_STATUS));
+    }
+
+    private BlockMenu placeFullAndroid(ProgrammableAndroid android) {
+        android.register(Slimefun.instance());
+        BlockMenu menu = place(android.getId());
+        BlockStorage.addBlockInfo(machine, "owner", UUID.randomUUID().toString());
+        fill(menu, android.getOutputSlots(), Material.STICK);
+        return menu;
+    }
+
+    /** The mock server does not know what a block drops. */
+    private static Block dropping(Block block, Material drop) {
+        Block spy = Mockito.spy(block);
+        Mockito.doReturn(Collections.singletonList(new ItemStack(drop))).when(spy).getDrops(Mockito.any(ItemStack.class));
+        return spy;
+    }
+
+    private static void allowBreakingEverywhere() {
+        ProtectionManager protection = Mockito.mock(ProtectionManager.class);
+        Mockito.when(protection.hasPermission(Mockito.any(), Mockito.any(Location.class), Mockito.any())).thenReturn(true);
+
+        try {
+            Field field = IntegrationsManager.class.getDeclaredField("protectionManager");
+            field.setAccessible(true);
+            field.set(Slimefun.getIntegrations(), protection);
+        } catch (ReflectiveOperationException x) {
+            throw new IllegalStateException(x);
+        }
+    }
+
+    private static boolean saysOutputFull(BlockMenu menu, int slot) {
+        ItemStack shown = menu.getItemInSlot(slot);
+        return shown != null && shown.hasItemMeta() && shown.getItemMeta().getDisplayName().contains("Output full");
     }
 
     private void burnBucket(LavaGenerator generator) {

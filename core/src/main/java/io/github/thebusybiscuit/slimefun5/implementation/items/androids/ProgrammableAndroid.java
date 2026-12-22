@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import java.util.logging.Level;
 
@@ -76,10 +78,12 @@ public class ProgrammableAndroid extends SlimefunItem implements InventoryBlock,
     private static final String DEFAULT_SCRIPT = "START-TURN_LEFT-REPEAT";
     private static final int MAX_SCRIPT_LENGTH = 54;
     private static final double PILE_RADIUS = 8;
+    private static final int STATUS_SLOT = 12;
 
     protected final List<MachineFuel> fuelTypes = new ArrayList<>();
     protected final String texture;
     private final int tier;
+    private final Set<Material> overflowTypes = ConcurrentHashMap.newKeySet();
 
     @ParametersAreNonnullByDefault
     public ProgrammableAndroid(ItemGroup itemGroup, int tier, SlimefunItemStack item, RecipeType recipeType, ItemStack[] recipe) {
@@ -901,6 +905,7 @@ public class ProgrammableAndroid extends SlimefunItem implements InventoryBlock,
         ItemStack rest = menu.pushItem(item, getOutputSlots());
 
         if (rest != null) {
+            overflowTypes.add(rest.getType());
             OutputOverflow.drop(b.getLocation(), rest);
         }
     }
@@ -911,14 +916,28 @@ public class ProgrammableAndroid extends SlimefunItem implements InventoryBlock,
      */
     @ParametersAreNonnullByDefault
     protected boolean hasRoomFor(Block b, BlockMenu menu, ItemStack... items) {
-        return InventoryFit.fitAll(menu.toInventory(), items, getOutputSlots())
-            || !OutputOverflow.isPiledUp(b.getLocation(), PILE_RADIUS, lying -> Arrays.stream(items).anyMatch(item -> item.getType() == lying.getType()));
+        return showWhetherItWaits(menu, InventoryFit.fitAll(menu.toInventory(), items, getOutputSlots())
+            || !OutputOverflow.isPiledUp(b.getLocation(), PILE_RADIUS, lying -> Arrays.stream(items).anyMatch(item -> item.getType() == lying.getType())));
     }
 
-    /** As {@link #hasRoomFor}, when what the android will earn is not known yet. */
+    /**
+     * As {@link #hasRoomFor}, when what the android will earn is not known yet. Only what androids like it dropped before
+     * counts, and not what else lies around.
+     */
     @ParametersAreNonnullByDefault
     protected boolean hasRoomForAnything(Block b, BlockMenu menu) {
-        return Arrays.stream(getOutputSlots()).anyMatch(slot -> menu.getItemInSlot(slot) == null) || !OutputOverflow.isPiledUp(b.getLocation(), PILE_RADIUS, lying -> true);
+        return showWhetherItWaits(menu, Arrays.stream(getOutputSlots()).anyMatch(slot -> menu.getItemInSlot(slot) == null)
+            || !OutputOverflow.isPiledUp(b.getLocation(), PILE_RADIUS, lying -> overflowTypes.contains(lying.getType())));
+    }
+
+    private static boolean showWhetherItWaits(BlockMenu menu, boolean hasRoom) {
+        if (!hasRoom) {
+            OutputOverflow.showWaiting(menu, STATUS_SLOT);
+        } else if (OutputOverflow.isShownWaiting(menu, STATUS_SLOT)) {
+            menu.replaceExistingItem(STATUS_SLOT, ChestMenuUtils.getOutputSlotTexture());
+        }
+
+        return hasRoom;
     }
 
     @ParametersAreNonnullByDefault

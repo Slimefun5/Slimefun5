@@ -404,6 +404,7 @@ public abstract class Reactor extends AbstractEnergyProvider implements Hologram
                     Slimefun.runSync(() -> createByproduct(l, inv, accessPort, operation));
                     return;
                 } else if (OutputOverflow.isPiledUp(l, PILE_RADIUS, item -> item.getType() == result.getType())) {
+                    OutputOverflow.showWaiting(inv, 22);
                     return;
                 }
             }

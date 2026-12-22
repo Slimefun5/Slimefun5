@@ -24,6 +24,10 @@ PROGRAMMABLE_ANDROID_3_FISHERMAN:
     variants:
     - match: '&4Pause'
       name: '&4Pause'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cOutput full'
 DYNATECH_COBALTMINERALIZED_APIARY:
   '20':
     name: '&fINFO'
@@ -126,6 +130,10 @@ PROGRAMMABLE_ANDROID_3_BUTCHER:
     variants:
     - match: '&4Pause'
       name: '&4Pause'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cOutput full'
 INFINITY_REACTOR:
   '0':
     name: '&fInfinity Ingot Input'
@@ -212,6 +220,10 @@ PROGRAMMABLE_ANDROID_MINER:
     variants:
     - match: '&4Pause'
       name: '&4Pause'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cOutput full'
 TINKERS_SWAPPING_STATION:
   '14':
     name: '&x&0&3&F&C&D&FSwap out part'
@@ -775,6 +787,10 @@ PROGRAMMABLE_ANDROID_WOODCUTTER:
     variants:
     - match: '&4Pause'
       name: '&4Pause'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cOutput full'
 ADVANCED_QUARRY:
   '48':
     name: '&bOscillator Slot'
@@ -1130,6 +1146,10 @@ PROGRAMMABLE_ANDROID_2_FISHERMAN:
     variants:
     - match: '&4Pause'
       name: '&4Pause'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cOutput full'
 NTW_QUANTUM_STORAGE_1:
   '0':
     name: '&7Input'
@@ -1205,6 +1225,10 @@ NETHERSTAR_REACTOR:
       - '&7Access Port must be'
       - '&7placed 3 blocks above'
       - '&7a reactor!'
+  '22':
+    variants:
+    - match: '&cOutput full'
+      name: '&cOutput full'
 BASIC_TREE_GROWER:
   '3':
     name: '&6Output'
@@ -3197,6 +3221,10 @@ PROGRAMMABLE_ANDROID_BUTCHER:
     variants:
     - match: '&4Pause'
       name: '&4Pause'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cOutput full'
 TINKERS_MOD_STATION:
   '14':
     name: '&x&0&3&F&C&D&FApply Modification'
@@ -3260,6 +3288,10 @@ NUCLEAR_REACTOR:
       - '&7Access Port must be'
       - '&7placed 3 blocks above'
       - '&7a reactor!'
+  '22':
+    variants:
+    - match: '&cOutput full'
+      name: '&cOutput full'
 NTW_TRASH:
   '3':
     name: '&aPurge Item Matching'
@@ -3300,6 +3332,10 @@ PROGRAMMABLE_ANDROID_2_FARMER:
     variants:
     - match: '&4Pause'
       name: '&4Pause'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cOutput full'
 DATA_INFUSER:
   '0':
     name: '&9Input'
@@ -3395,6 +3431,10 @@ PROGRAMMABLE_ANDROID_FISHERMAN:
     variants:
     - match: '&4Pause'
       name: '&4Pause'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cOutput full'
 WATER_SPRINKLER:
   '4':
     name: '&cNo water found'
@@ -3781,6 +3821,10 @@ PROGRAMMABLE_ANDROID_2:
     variants:
     - match: '&4Pause'
       name: '&4Pause'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cOutput full'
 PROGRAMMABLE_ANDROID_3:
   title: 'Programmable Android'
   '34':
@@ -4060,6 +4104,10 @@ PROGRAMMABLE_ANDROID_2_BUTCHER:
     variants:
     - match: '&4Pause'
       name: '&4Pause'
+  '12':
+    variants:
+    - match: '&cOutput full'
+      name: '&cOutput full'
 DYNATECH_NETHERITEMINERALIZED_APIARY:
   '20':
     name: '&fINFO'
@@ -5738,3 +5786,18 @@ CLT_COUNTER_GRILL:
     name: '&7Cooked Output'
   '34':
     name: '&7Cooked Output'
+LAVA_GENERATOR:
+  '22':
+    variants:
+    - match: '&cOutput full'
+      name: '&cOutput full'
+LAVA_GENERATOR_2:
+  '22':
+    variants:
+    - match: '&cOutput full'
+      name: '&cOutput full'
+COMBUSTION_REACTOR:
+  '22':
+    variants:
+    - match: '&cOutput full'
+      name: '&cOutput full'
