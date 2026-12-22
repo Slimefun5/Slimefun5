@@ -63,7 +63,10 @@ public final class RawYaml {
         return result;
     }
 
-    /** @implNote Bukkit wrote its files in the platform's charset below 1.9, and in UTF-8 since. */
+    /**
+     * @implNote Bukkit wrote its files in the platform's charset below 1.9, and in UTF-8 since. From Java 18 the default
+     *           charset is UTF-8 everywhere and only the property still names the platform's.
+     */
     @Nonnull
     public static String read(@Nonnull File file) throws IOException {
         byte[] bytes = Files.readAllBytes(file.toPath());
@@ -71,7 +74,7 @@ public final class RawYaml {
         try {
             return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();
         } catch (CharacterCodingException notUtf8) {
-            return new String(bytes, Charset.defaultCharset());
+            return new String(bytes, System.getProperty("native.encoding", Charset.defaultCharset().name()));
         }
     }
 }
