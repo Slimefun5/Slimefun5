@@ -107,7 +107,7 @@ public class MagicWorkbench extends AbstractCraftingTable {
 
             consumeInputs(inv, recipe);
 
-            startAnimation(p, b, inv, dispenser, output);
+            startAnimation(p, b, dispenser, output);
         } else {
             // Output has nowhere to go (dispenser full): craft anyway and eject it out of the dispenser,
             // the same way the redstone auto-craft does, so it lands in open space instead of being lost.
@@ -120,7 +120,7 @@ public class MagicWorkbench extends AbstractCraftingTable {
         }
     }
 
-    private void startAnimation(Player p, Block b, Inventory dispInv, Block dispenser, ItemStack output) {
+    private void startAnimation(Player p, Block b, Block dispenser, ItemStack output) {
         // Whether THIS crafting player wants the craft sounds (guide toggle); effects and item deposit still run.
         boolean manualSounds = io.github.thebusybiscuit.slimefun5.core.guide.options.SlimefunGuideSettings.hasManualCraftSound(p);
 
@@ -138,7 +138,7 @@ public class MagicWorkbench extends AbstractCraftingTable {
                     if (manualSounds) {
                         SoundEffect.MAGIC_WORKBENCH_FINISH_SOUND.playAt(b);
                     }
-                    handleCraftedItem(output, dispenser, dispInv);
+                    handleCraftedItem(output, dispenser);
                 }
             }, j * 20L);
         }

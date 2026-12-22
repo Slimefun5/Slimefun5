@@ -67,7 +67,7 @@ public class PressureChamber extends MultiBlockMachine {
                             removing.setAmount(convert.getAmount());
                             inv.removeItem(removing);
 
-                            craft(p, b, event.getOutput(), inv, possibleDispenser);
+                            craft(p, b, event.getOutput(), possibleDispenser);
                         } else {
                             Slimefun.getLocalization().sendMessage(p, "machines.full-inventory", true);
                         }
@@ -81,7 +81,7 @@ public class PressureChamber extends MultiBlockMachine {
     }
 
     @ParametersAreNonnullByDefault
-    private void craft(Player p, Block b, ItemStack output, Inventory dispInv, Block dispenser) {
+    private void craft(Player p, Block b, ItemStack output, Block dispenser) {
         for (int i = 0; i < 4; i++) {
             int j = i;
 
@@ -95,7 +95,7 @@ public class PressureChamber extends MultiBlockMachine {
                     SoundEffect.PRESSURE_CHAMBER_WORKING_SOUND.playAt(b);
                 } else {
                     SoundEffect.PRESSURE_CHAMBER_FINISH_SOUND.playAt(b);
-                    handleCraftedItem(output, dispenser, dispInv);
+                    handleCraftedItem(output, dispenser);
                 }
             }, i * 20L);
         }

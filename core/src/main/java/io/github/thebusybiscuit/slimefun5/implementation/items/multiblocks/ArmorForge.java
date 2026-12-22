@@ -118,7 +118,7 @@ public class ArmorForge extends AbstractCraftingTable {
                         if (manualSounds) {
                             SoundEffect.ARMOR_FORGE_FINISH_SOUND.playAt(dispenser);
                         }
-                        handleCraftedItem(output, dispenser, inv);
+                        handleCraftedItem(output, dispenser);
                     }
                 }, j * 20L);
             }

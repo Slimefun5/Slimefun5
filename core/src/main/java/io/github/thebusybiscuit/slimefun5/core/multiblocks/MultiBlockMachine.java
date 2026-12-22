@@ -2,6 +2,8 @@ package io.github.thebusybiscuit.slimefun5.core.multiblocks;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -24,6 +26,7 @@ import org.bukkit.block.BlockState;
 import org.bukkit.block.Dispenser;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
 
@@ -263,21 +266,29 @@ public abstract class MultiBlockMachine extends SlimefunItem implements NotPlace
     }
 
     /**
-     * This method handles an output {@link ItemStack} from the {@link MultiBlockMachine} which has a crafting delay
+     * Hands out the output of a {@link MultiBlockMachine}: into an {@link OutputChest}, else into the container, and
+     * onto the ground where neither has room.
+     *
+     * @implNote The container is looked up now: it may have been broken while the machine was crafting, and an
+     *           inventory held since then would swallow the output.
      *
      * @param outputItem
      *            A crafted {@link ItemStack} from {@link MultiBlockMachine}
      * @param block
      *            Main {@link Block} of our {@link Container} from {@link MultiBlockMachine}
-     * @param blockInv
-     *            The {@link Inventory} of our {@link Container}
-     *
      */
     @ParametersAreNonnullByDefault
-    protected void handleCraftedItem(ItemStack outputItem, Block block, Inventory blockInv) {
-        Inventory outputInv = findOutputInventory(outputItem, block, blockInv);
+    protected void handleCraftedItem(ItemStack outputItem, Block block) {
+        BlockState state = PaperLib.getBlockState(block, false).getState();
+        Inventory container = state instanceof InventoryHolder ? ((InventoryHolder) state).getInventory() : null;
+        deposit(outputItem, OutputChest.findOutputChestFor(block, outputItem).orElse(container), block);
+    }
 
-        for (ItemStack rest : InventoryCompat.addItem(outputInv != null ? outputInv : blockInv, outputItem).values()) {
+    /** Puts {@code item} into {@code target}, or onto the ground at {@code block} what finds no room there. */
+    protected void deposit(@Nonnull ItemStack item, @Nullable Inventory target, @Nonnull Block block) {
+        Collection<ItemStack> homeless = target == null ? Collections.singletonList(item) : InventoryCompat.addItem(target, item).values();
+
+        for (ItemStack rest : homeless) {
             SlimefunUtils.spawnItem(block.getLocation(), rest, ItemSpawnReason.MULTIBLOCK_MACHINE_OVERFLOW, true);
         }
     }

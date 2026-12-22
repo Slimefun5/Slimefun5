@@ -82,7 +82,7 @@ public class Compressor extends MultiBlockMachine {
                             removing.setAmount(recipeInput.getAmount());
                             inv.removeItem(removing);
 
-                            craft(p, event.getOutput(), dispBlock, inv);
+                            craft(p, event.getOutput(), dispBlock);
                         } else {
                             Slimefun.getLocalization().sendMessage(p, "machines.full-inventory", true);
                         }
@@ -97,7 +97,7 @@ public class Compressor extends MultiBlockMachine {
     }
 
     @ParametersAreNonnullByDefault
-    private void craft(Player p, ItemStack output, Block dispenser, Inventory dispInv) {
+    private void craft(Player p, ItemStack output, Block dispenser) {
         for (int i = 0; i < 4; i++) {
             int j = i;
 
@@ -109,7 +109,7 @@ public class Compressor extends MultiBlockMachine {
                         SoundEffect.COMPRESSOR_CRAFT_EXTEND_SOUND.playFor(p);
                     }
                  } else {
-                    handleCraftedItem(output, dispenser, dispInv);
+                    handleCraftedItem(output, dispenser);
                 }
             }, i * 20L);
         }
