@@ -4,7 +4,6 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
-import java.sql.SQLException;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -50,6 +49,8 @@ import me.mrCookieSlime.Slimefun.api.BlockStorage;
 public class MigrationService {
 
     private static final String VERSION = "1";
+    private static final String PLAYERS = "data-storage/Slimefun/Players";
+    private static final String WAYPOINTS = "data-storage/Slimefun/waypoints";
 
     private final JdbcBackend jdbc;
     private final LegacyFileBackend legacy = new LegacyFileBackend();
@@ -144,18 +145,19 @@ public class MigrationService {
      * into the {@link JdbcStorage} player store. Idempotent via a {@code storage_meta} flag in the
      * block DB (both DBs only exist together in a JDBC backend). On success the two flat directories
      * are renamed to {@code .migrated-backup-<ts>} siblings; any failure keeps them intact and retries
-     * next boot.
+     * next boot. A file an admin puts back there later is imported at the next boot.
      */
     public void migratePlayerDataIfNeeded(@Nonnull JdbcStorage playerStore) {
-        if (jdbc.getMeta("migrated.players") != null) {
-            return;
-        }
-
-        File playersDir = new File("data-storage/Slimefun/Players");
-        File waypointsDir = new File("data-storage/Slimefun/waypoints");
+        File playersDir = new File(PLAYERS);
+        File waypointsDir = new File(WAYPOINTS);
         Set<UUID> players = new HashSet<>();
         players.addAll(playersIn(playersDir));
         players.addAll(playersIn(waypointsDir));
+
+        if (jdbc.getMeta("migrated.players") != null) {
+            importReturnedFiles(playerStore, players);
+            return;
+        }
 
         if (players.isEmpty()) {
             // Nothing to migrate - mark done so we don't re-scan every boot.
@@ -167,15 +169,15 @@ public class MigrationService {
             int migrated = 0;
 
             for (UUID uuid : players) {
-                if (migratePlayer(playerStore, uuid, playersDir, waypointsDir)) {
+                if (migratePlayer(playerStore, uuid, readRows(uuid))) {
                     migrated++;
                 }
             }
 
             // Only after every player was tried: mark migrated, then back up both flat directories.
             jdbc.setMeta("migrated.players", VERSION);
-            renameToBackup(playersDir, backupSiblingOf("data-storage/Slimefun/Players"));
-            renameToBackup(waypointsDir, backupSiblingOf("data-storage/Slimefun/waypoints"));
+            renameToBackup(playersDir, backupSiblingOf(PLAYERS));
+            renameToBackup(waypointsDir, backupSiblingOf(WAYPOINTS));
 
             int count = migrated;
             Slimefun.logger().log(Level.INFO,
@@ -188,47 +190,128 @@ public class MigrationService {
     }
 
     /**
-     * Imports one player. One whose files hold what the database refuses is named and stays in the backup alone, since it
-     * would fail alike at every start and keep all others from their data.
+     * Imports the files that came back after the migration, such as one an admin mended. They are moved to the backup before,
+     * since importing them at every start would bring back what the player gave up in between.
+     */
+    private void importReturnedFiles(@Nonnull JdbcStorage playerStore, @Nonnull Set<UUID> players) {
+        for (UUID uuid : players) {
+            try {
+                PlayerRows rows = readRows(uuid);
+
+                if (rows != null && !rows.isEmpty()) {
+                    moveToBackup(PLAYERS, uuid);
+                    moveToBackup(WAYPOINTS, uuid);
+
+                    if (migratePlayer(playerStore, uuid, rows)) {
+                        Slimefun.logger().log(Level.INFO, "[storage] Imported the file of player {0} that came back", uuid);
+                    }
+                }
+            } catch (IOException | RuntimeException x) {
+                moveBack(PLAYERS, uuid);
+                moveBack(WAYPOINTS, uuid);
+                Slimefun.logger().log(Level.SEVERE, x, () -> "[storage] Could not import the file of player " + uuid + ", it is tried again at the next start");
+            }
+        }
+    }
+
+    private void moveToBackup(@Nonnull String dir, @Nonnull UUID uuid) throws IOException {
+        File file = fileOf(new File(dir), uuid);
+
+        if (file.exists()) {
+            File backup = backupSiblingOf(dir);
+            backup.mkdirs();
+            Files.move(file.toPath(), fileOf(backup, uuid).toPath(), StandardCopyOption.REPLACE_EXISTING);
+        }
+    }
+
+    private void moveBack(@Nonnull String dir, @Nonnull UUID uuid) {
+        File backup = fileOf(backupSiblingOf(dir), uuid);
+
+        if (backup.exists()) {
+            try {
+                Files.move(backup.toPath(), fileOf(new File(dir), uuid).toPath());
+            } catch (IOException x) {
+                Slimefun.logger().log(Level.SEVERE, x, () -> "[storage] Could not put back " + backup);
+            }
+        }
+    }
+
+    @Nonnull
+    private static File fileOf(@Nonnull File dir, @Nonnull UUID uuid) {
+        return new File(dir, uuid + ".yml");
+    }
+
+    /**
+     * What a player's files hold, or {@code null} when that makes no sense, after which the player is named and stays in the
+     * backup alone.
+     *
+     * @throws IOException
+     *             When a file cannot be read now, which another start may be able to
+     */
+    @Nullable
+    private PlayerRows readRows(@Nonnull UUID uuid) throws IOException {
+        try {
+            return new PlayerRows(readPlayerFile(new File(PLAYERS), uuid), readPlayerFile(new File(WAYPOINTS), uuid));
+        } catch (RuntimeException x) {
+            Slimefun.logger().log(Level.SEVERE, x, () -> "[storage] The data of player " + uuid + " was not migrated, it cannot be understood. " + whereItIsKept(uuid));
+            return null;
+        }
+    }
+
+    @Nonnull
+    private String whereItIsKept(@Nonnull UUID uuid) {
+        return "It is kept in " + fileOf(backupSiblingOf(PLAYERS), uuid) + " or the waypoints backup beside it. To import it, mend the file, put it back into " + PLAYERS + " or " + WAYPOINTS + " and restart";
+    }
+
+    /**
+     * Imports one player and names what the database refuses of them, which would fail alike at every start.
      *
      * @throws RuntimeException
      *             When the database itself does not work, which the next start may find mended
      */
-    private boolean migratePlayer(@Nonnull JdbcStorage playerStore, @Nonnull UUID uuid, @Nonnull File playersDir, @Nonnull File waypointsDir) {
-        String backup = new File(backupSiblingOf(playersDir.getPath()), uuid + ".yml").getPath();
-        PlayerRows rows;
+    private boolean migratePlayer(@Nonnull JdbcStorage playerStore, @Nonnull UUID uuid, @Nullable PlayerRows rows) {
+        if (rows == null) {
+            return false;
+        }
 
-        try {
-            rows = new PlayerRows(readPlayerFile(playersDir, uuid), readPlayerFile(waypointsDir, uuid));
-        } catch (RuntimeException x) {
-            Slimefun.logger().log(Level.SEVERE, x, () -> "[storage] The data of player " + uuid + " was not migrated, it cannot be read. It is kept in " + backup);
+        ImportReport report = importOnceMore(playerStore, uuid, rows);
+
+        if (report == null) {
             return false;
         }
 
         if (!rows.getUnusable().isEmpty()) {
-            Slimefun.logger().log(Level.WARNING, "[storage] Not migrated for player {0}, since no server uses such a number: {1}. The old file is kept as {2}", new Object[] { uuid, rows.getUnusable(), backup });
+            Slimefun.logger().log(Level.WARNING, "[storage] Not migrated for player {0}, since no server uses such a number: {1}. {2}", new Object[] { uuid, rows.getUnusable(), whereItIsKept(uuid) });
         }
 
-        try {
-            for (int number : playerStore.importPlayer(uuid, rows)) {
-                Slimefun.logger().log(Level.WARNING, "[storage] Backpack #{0} of player {1} was not migrated: the database already has one of that number with other contents. The old one is kept in {2}", new Object[] { number, uuid, backup });
-            }
-
-            return true;
-        } catch (IllegalStateException x) {
-            if (!isRefusedData(x.getCause())) {
-                throw x;
-            }
-
-            Slimefun.logger().log(Level.SEVERE, x, () -> "[storage] The data of player " + uuid + " was not migrated, the database refuses it. It is kept in " + backup + " and in the waypoints backup beside it");
-            return false;
+        if (!report.getRefused().isEmpty()) {
+            Slimefun.logger().log(Level.WARNING, "[storage] Not migrated for player {0}, since the database refuses it: {1}. {2}", new Object[] { uuid, report.getRefused(), whereItIsKept(uuid) });
         }
+
+        for (int number : report.getTakenBackpacks()) {
+            Slimefun.logger().log(Level.WARNING, "[storage] Backpack #{0} of player {1} was not migrated: the database already has one of that number with other contents. The old one is kept in {2}", new Object[] { number, uuid, fileOf(backupSiblingOf(PLAYERS), uuid) });
+        }
+
+        return true;
     }
 
-    /** @implNote The SQL standard keeps the classes 22 and 23 for a value that does not fit and a key that is taken. */
-    private static boolean isRefusedData(@Nullable Throwable error) {
-        String state = error instanceof SQLException ? ((SQLException) error).getSQLState() : null;
-        return state != null && (state.startsWith("22") || state.startsWith("23"));
+    /** Tries it a second time, since a connection that broke is opened anew. Returns {@code null} when the player is refused. */
+    @Nullable
+    private ImportReport importOnceMore(JdbcStorage playerStore, UUID uuid, PlayerRows rows) {
+        try {
+            return playerStore.importPlayer(uuid, rows);
+        } catch (IllegalStateException first) {
+            try {
+                return playerStore.importPlayer(uuid, rows);
+            } catch (IllegalStateException x) {
+                if (!playerStore.isWorking()) {
+                    throw x;
+                }
+
+                Slimefun.logger().log(Level.SEVERE, x, () -> "[storage] The data of player " + uuid + " was not migrated, the database refuses it. " + whereItIsKept(uuid));
+                return null;
+            }
+        }
     }
 
     /** The players with a file in the directory; a file with another name is none of ours. */
@@ -247,10 +330,10 @@ public class MigrationService {
         return players;
     }
 
-    /** What a player's file holds; one that cannot be read is named and stays in the backup alone. */
+    /** What a player's file holds; one that is no YAML is named and stays in the backup alone. */
     @Nonnull
-    private static Map<String, Object> readPlayerFile(@Nonnull File dir, @Nonnull UUID uuid) {
-        File file = new File(dir, uuid + ".yml");
+    private Map<String, Object> readPlayerFile(@Nonnull File dir, @Nonnull UUID uuid) throws IOException {
+        File file = fileOf(dir, uuid);
 
         if (!file.exists()) {
             return Collections.emptyMap();
@@ -258,8 +341,8 @@ public class MigrationService {
 
         try {
             return RawYaml.parse(RawYaml.read(file));
-        } catch (IOException | YAMLException x) {
-            Slimefun.logger().log(Level.WARNING, x, () -> "[storage] Not migrated, it cannot be read, look for it in the backup: " + file.getPath());
+        } catch (YAMLException x) {
+            Slimefun.logger().log(Level.WARNING, x, () -> "[storage] Not migrated, " + file.getPath() + " is no valid YAML. " + whereItIsKept(uuid));
             return Collections.emptyMap();
         }
     }

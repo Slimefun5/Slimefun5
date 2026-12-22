@@ -38,6 +38,7 @@ import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.libraries.keys.NamespacedKey;
 import io.github.thebusybiscuit.slimefun5.storage.backend.jdbc.JdbcBackend;
 import io.github.thebusybiscuit.slimefun5.storage.backend.jdbc.JdbcStorage;
+import io.github.thebusybiscuit.slimefun5.storage.backend.jdbc.PickyDatabase;
 import io.github.thebusybiscuit.slimefun5.storage.data.PlayerData;
 import io.github.thebusybiscuit.slimefun5.utils.FileUtils;
 
@@ -269,12 +270,117 @@ class MigrationServiceTest {
 
         List<String> log = migratePlayers("refused", 801L, storage -> {
             others.forEach(other -> Assertions.assertEquals(1, storage.loadPlayerData(other).getBackpacks().size()));
-            Assertions.assertTrue(storage.loadPlayerData(refused).getBackpacks().isEmpty(), "all of a player or nothing");
+            Assertions.assertEquals(1, storage.loadPlayerData(refused).getBackpacks().size(), "only the waypoint is refused");
         });
 
         Assertions.assertTrue(log.stream().anyMatch(line -> line.contains(refused.toString())), log.toString());
         Assertions.assertTrue(new File(PLAYERS + ".migrated-backup-801/" + refused + ".yml").exists());
         Assertions.assertTrue(new File(WAYPOINTS + ".migrated-backup-801/" + refused + ".yml").exists());
+    }
+
+    @Test
+    void testAnEntryRefusedWithAGeneralErrorCostsOnlyItself() throws Exception {
+        UUID player = UUID.randomUUID();
+        UUID other = UUID.randomUUID();
+        write(playerFile(player), "backpacks:\n  '0':\n    size: 9\n    contents: {'1': \u5bb6}\n  '1': {size: 9}\n");
+        write(waypointsFile(player), "'\u5bb6': {name: '\u5bb6', world: migration-world, x: 1, y: 2, z: 3}\nBASE: {name: Base, world: migration-world, x: 1, y: 2, z: 3}\n");
+        write(playerFile(other), "backpacks:\n  '0': {size: 9}\n");
+        PickyDatabase latin = new PickyDatabase("jdbc:h2:mem:sf_migration_latin;DB_CLOSE_DELAY=-1", value -> value.contains("\u5bb6") || value.contains("\\u5bb6"));
+
+        List<String> log = migratePlayers("latin", 805L, latin.playerStorage(), storage -> {
+            Assertions.assertEquals(Collections.singleton(1), storage.loadPlayerData(player).getBackpacks().keySet());
+            Assertions.assertEquals(1, storage.loadPlayerData(player).getWaypoints().size());
+            Assertions.assertEquals(1, storage.loadPlayerData(other).getBackpacks().size());
+        });
+
+        Assertions.assertTrue(log.stream().anyMatch(line -> line.contains(player.toString()) && line.contains("backpack #0") && line.contains("waypoint \u5bb6")), log.toString());
+    }
+
+    @Test
+    void testPlayersAreTriedAgainWhenTheDatabaseTakesNothing() throws Exception {
+        UUID player = UUID.randomUUID();
+        write(playerFile(player), "backpacks:\n  '0': {size: 9}\n");
+        JdbcBackend jdbc = new JdbcBackend("jdbc:h2:mem:sf_migration_full_meta;DB_CLOSE_DELAY=-1");
+        JdbcStorage full = new PickyDatabase("jdbc:h2:mem:sf_migration_full;DB_CLOSE_DELAY=-1", value -> true).playerStorage();
+
+        try {
+            new MigrationService(jdbc, 806L).migratePlayerDataIfNeeded(full);
+
+            Assertions.assertNull(jdbc.getMeta("migrated.players"));
+            Assertions.assertTrue(playerFile(player).exists());
+        } finally {
+            jdbc.close();
+            Files.delete(playerFile(player).toPath());
+        }
+    }
+
+    @Test
+    void testAFileThatCannotBeReadNowIsTriedAgain() throws Exception {
+        UUID player = UUID.randomUUID();
+        Assertions.assertTrue(playerFile(player).mkdirs(), "reading a directory fails like reading a locked file");
+        JdbcBackend jdbc = new JdbcBackend("jdbc:h2:mem:sf_migration_locked_meta;DB_CLOSE_DELAY=-1");
+        JdbcStorage storage = new JdbcStorage("test", "jdbc:h2:mem:sf_migration_locked;DB_CLOSE_DELAY=-1");
+
+        try {
+            new MigrationService(jdbc, 807L).migratePlayerDataIfNeeded(storage);
+            Assertions.assertNull(jdbc.getMeta("migrated.players"));
+
+            Files.delete(playerFile(player).toPath());
+            write(playerFile(player), "backpacks:\n  '0': {size: 9}\n");
+            new MigrationService(jdbc, 808L).migratePlayerDataIfNeeded(storage);
+            Assertions.assertEquals(1, storage.loadPlayerData(player).getBackpacks().size());
+        } finally {
+            jdbc.close();
+            storage.close();
+            FileUtils.deleteDirectory(new File(PLAYERS));
+        }
+    }
+
+    @Test
+    void testAMendedFileThatIsPutBackIsImportedOnce() throws Exception {
+        UUID player = UUID.randomUUID();
+        write(waypointsFile(player), "BASE: {{{");
+        JdbcBackend jdbc = new JdbcBackend("jdbc:h2:mem:sf_migration_mended_meta;DB_CLOSE_DELAY=-1");
+        JdbcStorage storage = new JdbcStorage("test", "jdbc:h2:mem:sf_migration_mended;DB_CLOSE_DELAY=-1");
+
+        try {
+            new MigrationService(jdbc, 809L).migratePlayerDataIfNeeded(storage);
+            Assertions.assertFalse(waypointsFile(player).exists());
+
+            write(waypointsFile(player), "BASE: {name: Base, world: migration-world, x: 1, y: 2, z: 3}\n");
+            new MigrationService(jdbc, 810L).migratePlayerDataIfNeeded(storage);
+            PlayerData data = storage.loadPlayerData(player);
+            Assertions.assertEquals(1, data.getWaypoints().size());
+            Assertions.assertFalse(waypointsFile(player).exists());
+            Assertions.assertTrue(new File(WAYPOINTS + ".migrated-backup-810/" + player + ".yml").exists());
+
+            data.removeWaypoint(data.getWaypoints().iterator().next());
+            storage.savePlayerData(player, data);
+            new MigrationService(jdbc, 811L).migratePlayerDataIfNeeded(storage);
+            Assertions.assertTrue(storage.loadPlayerData(player).getWaypoints().isEmpty());
+        } finally {
+            jdbc.close();
+            storage.close();
+        }
+    }
+
+    @Test
+    void testAReturnedFileStaysWhileTheDatabaseDoesNotWork() throws Exception {
+        UUID player = UUID.randomUUID();
+        JdbcBackend jdbc = new JdbcBackend("jdbc:h2:mem:sf_migration_return_meta;DB_CLOSE_DELAY=-1");
+        jdbc.setMeta("migrated.players", "1");
+        write(playerFile(player), "backpacks:\n  '0': {size: 9}\n");
+        JdbcStorage closed = new JdbcStorage("test", "jdbc:h2:mem:sf_migration_return;DB_CLOSE_DELAY=-1");
+        closed.close();
+
+        try {
+            new MigrationService(jdbc, 812L).migratePlayerDataIfNeeded(closed);
+
+            Assertions.assertTrue(playerFile(player).exists());
+        } finally {
+            jdbc.close();
+            Files.delete(playerFile(player).toPath());
+        }
     }
 
     @Test
@@ -323,9 +429,12 @@ class MigrationServiceTest {
     }
 
     private static List<String> migratePlayers(String name, long bootTimestamp, Consumer<JdbcStorage> check) {
+        return migratePlayers(name, bootTimestamp, new JdbcStorage("test", "jdbc:h2:mem:sf_migration_" + name + ";DB_CLOSE_DELAY=-1"), check);
+    }
+
+    private static List<String> migratePlayers(String name, long bootTimestamp, JdbcStorage storage, Consumer<JdbcStorage> check) {
         List<String> log = new ArrayList<>();
         JdbcBackend jdbc = new JdbcBackend("jdbc:h2:mem:sf_migration_" + name + "_meta;DB_CLOSE_DELAY=-1");
-        JdbcStorage storage = new JdbcStorage("test", "jdbc:h2:mem:sf_migration_" + name + ";DB_CLOSE_DELAY=-1");
         SimpleFormatter formatter = new SimpleFormatter();
         Slimefun.logger().setFilter(entry -> log.add(formatter.formatMessage(entry)));
 

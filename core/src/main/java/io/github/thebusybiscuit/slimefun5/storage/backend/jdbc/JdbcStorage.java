@@ -4,12 +4,12 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Savepoint;
 import java.sql.Statement;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeSet;
 import java.util.UUID;
 import java.util.logging.Level;
 
@@ -32,6 +32,7 @@ import io.github.thebusybiscuit.slimefun5.storage.Storage;
 import io.github.thebusybiscuit.slimefun5.storage.backend.BackpackYaml;
 import io.github.thebusybiscuit.slimefun5.storage.backend.RawYaml;
 import io.github.thebusybiscuit.slimefun5.storage.backend.WaypointIds;
+import io.github.thebusybiscuit.slimefun5.storage.backend.migration.ImportReport;
 import io.github.thebusybiscuit.slimefun5.storage.backend.migration.PlayerRows;
 import io.github.thebusybiscuit.slimefun5.storage.data.PlayerData;
 import io.github.thebusybiscuit.slimefun5.storage.data.StoredKeys;
@@ -234,38 +235,82 @@ public class JdbcStorage implements Storage {
 
     /**
      * Adds what the flat files hold of a player. A row that is already there is newer and stays, which matters when an
-     * earlier attempt failed and the player went on without it.
-     *
-     * @return The numbers of the backpacks left out because the database has another one of that number
+     * earlier attempt failed and the player went on without it. A backpack or waypoint the database refuses is left out
+     * alone.
      */
     @Nonnull
-    public Set<Integer> importPlayer(@Nonnull UUID uuid, @Nonnull PlayerRows rows) {
-        Set<Integer> leftOut = new TreeSet<>();
+    public ImportReport importPlayer(@Nonnull UUID uuid, @Nonnull PlayerRows rows) {
+        ImportReport report = new ImportReport();
 
         inTransaction(uuid, connection -> {
             insertMissingResearches(connection, uuid, rows.getResearches());
             Map<Integer, String> backpacks = storedBackpacks(connection, uuid);
             Set<Object> waypoints = storedIds(connection, uuid, "player_waypoint", "waypoint_id");
 
-            for (Map.Entry<Integer, PlayerRows.Backpack> backpack : rows.getBackpacks().entrySet()) {
-                String stored = backpacks.get(backpack.getKey());
+            for (Map.Entry<Integer, PlayerRows.Backpack> entry : rows.getBackpacks().entrySet()) {
+                int id = entry.getKey();
+                PlayerRows.Backpack backpack = entry.getValue();
+                String stored = backpacks.get(id);
 
                 if (stored == null) {
-                    insertBackpack(connection, uuid, backpack.getKey(), backpack.getValue().size, backpack.getValue().contents);
-                } else if (!stored.equals(backpack.getValue().contents)) {
-                    leftOut.add(backpack.getKey());
+                    insertUnlessRefused(connection, "backpack #" + id, report, () -> insertBackpack(connection, uuid, id, backpack.size, backpack.contents));
+                } else if (!stored.equals(backpack.contents)) {
+                    report.getTakenBackpacks().add(id);
                 }
             }
 
             for (Map.Entry<String, PlayerRows.Waypoint> entry : rows.getWaypoints().entrySet()) {
                 if (!waypoints.contains(entry.getKey())) {
                     PlayerRows.Waypoint waypoint = entry.getValue();
-                    insertWaypoint(connection, uuid, entry.getKey(), waypoint.name, waypoint.world, waypoint.x, waypoint.y, waypoint.z, waypoint.yaw, waypoint.pitch);
+                    insertUnlessRefused(connection, "waypoint " + entry.getKey(), report,
+                        () -> insertWaypoint(connection, uuid, entry.getKey(), waypoint.name, waypoint.world, waypoint.x, waypoint.y, waypoint.z, waypoint.yaw, waypoint.pitch));
                 }
             }
         });
 
-        return leftOut;
+        return report;
+    }
+
+    /**
+     * @implNote Whether a row is refused for its values is found out by storing a plain one, since databases report that in
+     *           states of their own. MySQL has the same general one for a character it lacks as for a full disk.
+     */
+    private void insertUnlessRefused(Connection connection, String description, ImportReport report, SqlInsert insert) throws SQLException {
+        Savepoint before = connection.setSavepoint();
+
+        try {
+            insert.run();
+        } catch (SQLException x) {
+            connection.rollback(before);
+            insertPlainRow(connection);
+            connection.rollback(before);
+            report.getRefused().add(description + " (" + x.getMessage() + ')');
+        }
+    }
+
+    private void insertPlainRow(Connection connection) throws SQLException {
+        insertWaypoint(connection, UUID.randomUUID(), "PROBE", "Probe", "probe", 0, 0, 0, 0, 0);
+    }
+
+    /** Whether the database stores what is asked of it now, so that a failure lies in the data. */
+    public boolean isWorking() {
+        synchronized (lock) {
+            try {
+                Connection connection = provider.conn();
+                connection.setAutoCommit(false);
+
+                try {
+                    insertPlainRow(connection);
+                } finally {
+                    connection.rollback();
+                    connection.setAutoCommit(true);
+                }
+
+                return true;
+            } catch (SQLException x) {
+                return false;
+            }
+        }
     }
 
     @Nonnull
@@ -438,6 +483,11 @@ public class JdbcStorage implements Storage {
         synchronized (lock) {
             provider.close();
         }
+    }
+
+    private interface SqlInsert {
+
+        void run() throws SQLException;
     }
 
     private interface SqlAction {

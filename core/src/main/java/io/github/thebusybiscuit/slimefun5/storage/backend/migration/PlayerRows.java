@@ -60,6 +60,10 @@ public final class PlayerRows {
         return unusable;
     }
 
+    public boolean isEmpty() {
+        return researches.isEmpty() && backpacks.isEmpty() && waypoints.isEmpty();
+    }
+
     @Nonnull
     public Set<Integer> getResearches() {
         return researches;
