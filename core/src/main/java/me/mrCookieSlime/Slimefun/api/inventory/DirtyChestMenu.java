@@ -195,10 +195,19 @@ public class DirtyChestMenu extends ChestMenu {
         consumeItem(slot, amount, false);
     }
 
-    /** Through {@link InventoryCompat#consumeSlot}: a menu is a real server inventory, so its stacks are live mirrors. */
+    /** Through {@link InventoryCompat#takeFromSlot}: a menu is a real server inventory, so its stacks are live mirrors. */
     public void consumeItem(int slot, int amount, boolean replaceConsumables) {
-        InventoryCompat.consumeSlot(toInventory(), slot, amount, replaceConsumables);
+        ItemStack containers = InventoryCompat.takeFromSlot(toInventory(), slot, amount, replaceConsumables);
         markDirty();
+
+        if (containers != null) {
+            handOut(containers);
+        }
+    }
+
+    /** Hands out the emptied containers that a slot still in use cannot hold. */
+    protected void handOut(@Nonnull ItemStack containers) {
+        InventoryCompat.addItem(toInventory(), containers);
     }
 
     @Override

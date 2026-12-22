@@ -172,6 +172,11 @@ public class BlockMenu extends DirtyChestMenu {
         return location;
     }
 
+    @Override
+    protected void handOut(@Nonnull ItemStack containers) {
+        Slimefun.runSync(() -> location.getWorld().dropItemNaturally(location, containers));
+    }
+
     /**
      * This method drops the contents of this {@link BlockMenu} on the ground at the given
      * {@link Location}.

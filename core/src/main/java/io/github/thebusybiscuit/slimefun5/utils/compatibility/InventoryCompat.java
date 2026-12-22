@@ -8,10 +8,14 @@ import java.util.function.Predicate;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.block.BlockState;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
@@ -36,19 +40,73 @@ public final class InventoryCompat {
      * handle and does <em>not</em> clear the backing NMS slot (fixed by Mojang in 1.11+). Consuming the last
      * item of a live container mirror there silently leaves it in place - an infinite duplication. Cloning the
      * slot, consuming the clone, then re-setting the slot rebuilds the NMS slot and behaves identically on
-     * every version. A Slimefun menu is a real server inventory too, so {@code DirtyChestMenu#consumeItem}
-     * consumes through here.
+     * every version.
+     * <p>
+     * With {@code replaceConsumables}, the emptied containers take the slot of a stack that is used up. Beside a
+     * stack that is not, they go into another slot, or onto the ground at the inventory's holder.
      */
     public static void consumeSlot(@Nonnull Inventory inventory, int slot, int amount, boolean replaceConsumables) {
+        ItemStack containers = takeFromSlot(inventory, slot, amount, replaceConsumables);
+
+        if (containers != null) {
+            addOrDrop(inventory, containers);
+        }
+    }
+
+    /**
+     * As {@link #consumeSlot(Inventory, int, int, boolean)}, but hands the emptied containers a slot still in use
+     * cannot hold to the caller.
+     *
+     * @implNote dough's {@code consumeItem} turns the whole stack into one empty bottle there, so a used honey
+     *           bottle took the fifteen beside it along.
+     *
+     * @return the containers left over, or {@code null} when there are none
+     */
+    @Nullable
+    public static ItemStack takeFromSlot(@Nonnull Inventory inventory, int slot, int amount, boolean replaceConsumables) {
         ItemStack item = inventory.getItem(slot);
 
-        if (item == null || item.getType() == Material.AIR) {
-            return;
+        if (item == null || isEmptied(item)) {
+            return null;
         }
 
-        ItemStack clone = item.clone();
-        ItemUtils.consumeItem(clone, amount, replaceConsumables);
-        inventory.setItem(slot, isEmptied(clone) ? null : clone);
+        ItemStack used = withAmount(item, Math.min(amount, item.getAmount()));
+        ItemStack containers = replaceConsumables && amount > 0 ? emptyContainerOf(used) : null;
+        int left = item.getAmount() - used.getAmount();
+
+        if (left > 0) {
+            inventory.setItem(slot, withAmount(item, left));
+            return containers;
+        }
+
+        inventory.setItem(slot, containers);
+        return null;
+    }
+
+    private static void addOrDrop(Inventory inventory, ItemStack item) {
+        Location ground = locationOf(inventory.getHolder());
+
+        for (ItemStack rest : addItem(inventory, item).values()) {
+            if (ground != null) {
+                ground.getWorld().dropItemNaturally(ground, rest);
+            }
+        }
+    }
+
+    /** Where the holder stands, or {@code null} for an inventory no block or entity holds, such as a copy. */
+    @Nullable
+    private static Location locationOf(@Nullable InventoryHolder holder) {
+        if (holder instanceof BlockState) {
+            return ((BlockState) holder).getLocation();
+        }
+
+        return holder instanceof Entity ? ((Entity) holder).getLocation() : null;
+    }
+
+    private static ItemStack withAmount(ItemStack item, int amount) {
+        ItemStack copy = item.clone();
+        copy.setAmount(amount);
+        return copy;
     }
 
     /**
@@ -101,14 +159,19 @@ public final class InventoryCompat {
             return;
         }
 
-        ItemStack clone = held.clone();
-        ItemUtils.consumeItem(clone, amount, replaceConsumables);
-        ItemStack result = isEmptied(clone) ? null : clone;
+        ItemStack used = withAmount(held, Math.min(amount, held.getAmount()));
+        ItemStack containers = replaceConsumables && amount > 0 ? emptyContainerOf(used) : null;
+        int left = held.getAmount() - used.getAmount();
+        ItemStack result = left > 0 ? withAmount(held, left) : containers;
 
         if (offHand) {
             HandCompat.setOffHand(inventory, result);
         } else {
             HandCompat.setMainHand(inventory, result);
+        }
+
+        if (left > 0 && containers != null) {
+            addOrDrop(inventory, containers);
         }
     }
 
@@ -122,16 +185,20 @@ public final class InventoryCompat {
      */
     @Nonnull
     public static Map<Integer, ItemStack> addItem(@Nonnull Inventory inventory, @Nonnull ItemStack item) {
+        return inventory.addItem(stacksOf(item));
+    }
+
+    /** {@code item} in stacks no larger than it stacks to, as four potions are four stacks. */
+    @Nonnull
+    public static ItemStack[] stacksOf(@Nonnull ItemStack item) {
         int stackSize = Math.max(1, item.getMaxStackSize());
         List<ItemStack> stacks = new ArrayList<>();
 
         for (int left = item.getAmount(); left > 0; left -= stackSize) {
-            ItemStack stack = item.clone();
-            stack.setAmount(Math.min(left, stackSize));
-            stacks.add(stack);
+            stacks.add(withAmount(item, Math.min(left, stackSize)));
         }
 
-        return inventory.addItem(stacks.toArray(new ItemStack[0]));
+        return stacks.toArray(new ItemStack[0]);
     }
 
     /** Whether a stack was fully consumed (empty type or non-positive amount) and should clear its slot. */
