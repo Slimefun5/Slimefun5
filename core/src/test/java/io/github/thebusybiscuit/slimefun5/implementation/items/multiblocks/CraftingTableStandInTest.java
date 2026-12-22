@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 
 import io.github.thebusybiscuit.slimefun5.api.MinecraftVersion;
 import io.github.thebusybiscuit.slimefun5.implementation.SlimefunItems;
+import io.github.thebusybiscuit.slimefun5.utils.compatibility.DataValues;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.LegacyDataValueStack;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.SimulatedVersion;
 
@@ -78,6 +79,29 @@ class CraftingTableStandInTest extends DispenserMachineTestSetup {
         Assertions.assertFalse(AbstractCraftingTable.standsInFor(plain, variant));
         Assertions.assertTrue(AbstractCraftingTable.standsInFor(variant, plain));
         Assertions.assertTrue(AbstractCraftingTable.standsInFor(new LegacyDataValueStack(Material.OAK_PLANKS, 0, 1), new LegacyDataValueStack(Material.OAK_PLANKS, 2, 1)));
+    }
+
+    @Test
+    void aRenamedVariantFillsACellThatNamesItsDataValueOrAny() throws ReflectiveOperationException {
+        SimulatedVersion.set(MinecraftVersion.MINECRAFT_1_12);
+        ItemStack renamed = new LegacyDataValueStack(Material.PAPER, 14, 1);
+        ItemMeta meta = renamed.getItemMeta();
+        meta.setDisplayName("Mine");
+        renamed.setItemMeta(meta);
+
+        Assertions.assertTrue(AbstractCraftingTable.standsInFor(renamed, new LegacyDataValueStack(Material.PAPER, 14, 1)));
+        Assertions.assertTrue(AbstractCraftingTable.standsInFor(renamed, new LegacyDataValueStack(Material.PAPER, DataValues.ANY, 1)));
+        Assertions.assertFalse(AbstractCraftingTable.standsInFor(renamed, new LegacyDataValueStack(Material.PAPER, 4, 1)));
+    }
+
+    @Test
+    void everyLogBelowDataValueRemovalFillsALogCell() {
+        Assertions.assertTrue(AbstractCraftingTable.isSameWoodForm("LOG", "LOG_2"));
+        Assertions.assertTrue(AbstractCraftingTable.isSameWoodForm("LOG_2", "LOG"));
+        Assertions.assertTrue(AbstractCraftingTable.isSameWoodForm("WOOD", "WOOD"));
+        Assertions.assertFalse(AbstractCraftingTable.isSameWoodForm("LOG", "WOOD"));
+        Assertions.assertTrue(AbstractCraftingTable.isSameWoodForm("BIRCH_LOG", "OAK_LOG"));
+        Assertions.assertFalse(AbstractCraftingTable.isSameWoodForm("BIRCH_LOG", "OAK_PLANKS"));
     }
 
     private void assertFills(ItemStack held, ItemStack cell) {

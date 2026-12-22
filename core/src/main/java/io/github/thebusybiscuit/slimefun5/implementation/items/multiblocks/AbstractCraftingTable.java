@@ -114,15 +114,19 @@ public abstract class AbstractCraftingTable extends MultiBlockMachine {
 
     private static final String[] WOOD_FORMS = { "_PLANKS", "_LOG", "_WOOD" };
 
-    /** Whether two materials are the same wood "form" (both planks, both logs, both wood/bark), as a recipe
-     *  written for one wood means any. */
-    private static boolean isSameWoodForm(@Nonnull Material a, @Nonnull Material b) {
+    /**
+     * Whether two materials, given by name, are the same wood "form" (both planks, both logs, both wood/bark), as a
+     * recipe written for one wood means any.
+     *
+     * @implNote Below 1.13 {@code WOOD} is every planks, and the logs are split over {@code LOG} and {@code LOG_2}.
+     */
+    static boolean isSameWoodForm(@Nonnull String a, @Nonnull String b) {
         for (String form : WOOD_FORMS) {
-            if (a.name().endsWith(form) && b.name().endsWith(form)) {
+            if (a.endsWith(form) && b.endsWith(form)) {
                 return true;
             }
         }
-        return false;
+        return a.equals("WOOD") && b.equals("WOOD") || a.startsWith("LOG") && b.startsWith("LOG");
     }
 
     /**
@@ -137,7 +141,7 @@ public abstract class AbstractCraftingTable extends MultiBlockMachine {
             return false;
         }
 
-        boolean isAccepted = isSameWoodForm(slot.getType(), cell.getType()) || slot.getType() == cell.getType() && !isDataVariant(cell);
+        boolean isAccepted = isSameWoodForm(slot.getType().name(), cell.getType().name()) || slot.getType() == cell.getType() && isSameOrPlainVariant(slot, cell);
         return isAccepted && asksForNothingSpecial(cell);
     }
 
@@ -152,14 +156,12 @@ public abstract class AbstractCraftingTable extends MultiBlockMachine {
     }
 
     /**
-     * Whether a cell names one variant of its material by a data value, as red wool does below 1.13.
+     * Whether the cell names no variant of its material by a data value, as red wool does below 1.13, or the slot's own.
      *
-     * @implNote Data value 0 is what a recipe that means the material itself carries, so it is no variant. Below
-     *           1.13 {@code WOOD} and {@code LOG} are every planks and log, so theirs stay interchangeable.
+     * @implNote Data value 0 is what a recipe that means the material itself carries, so it names no variant.
      */
-    private static boolean isDataVariant(@Nonnull ItemStack cell) {
-        String material = cell.getType().name();
-        return DataValues.carryIdentity() && !material.equals("WOOD") && !material.startsWith("LOG") && cell.getType().getMaxDurability() == 0 && cell.getDurability() != 0;
+    private static boolean isSameOrPlainVariant(@Nonnull ItemStack slot, @Nonnull ItemStack cell) {
+        return !DataValues.carryIdentity() || cell.getDurability() == 0 || DataValues.match(slot, cell);
     }
 
     /**
