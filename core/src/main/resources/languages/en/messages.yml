@@ -205,6 +205,7 @@ guide:
   research:
     unlock: '&a> Click to unlock'
     cost: '&7Cost: &b%levels% Level(s)'
+    cost-money: '&7Cost: &b%price%'
 
   recipe:
     error: '&4We are somehow unable to show you this Recipe :/'
@@ -815,6 +816,7 @@ messages:
   multiblock-assembled: '&a✔ Assembled: %machine%'
   not-researched: '&4You do not have enough knowledge to understand this. &cYou will need to unlock &f"%item%&f"'
   not-enough-xp: '&4You do not have enough XP to unlock this'
+  not-enough-money: '&4You do not have enough money to unlock this'
   unlocked: '&bYou have unlocked &7"%research%"'
   only-players: '&4This command is only for Players'
   unknown-player: '&4Unknown Player: &c%player%'

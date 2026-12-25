@@ -244,6 +244,8 @@ public class Research implements Keyed {
                 if (!event.isCancelled()) {
                     if (this.canUnlock(player)) {
                         guide.unlockItem(player, sfItem, pl -> guide.openItemGroup(profile, itemGroup, page));
+                    } else if (Slimefun.getIntegrations().isEconomyResearchEnabled()) {
+                        Slimefun.getLocalization().sendMessage(player, "messages.not-enough-money", true);
                     } else {
                         Slimefun.getLocalization().sendMessage(player, "messages.not-enough-xp", true);
                     }
@@ -265,8 +267,15 @@ public class Research implements Keyed {
             return true;
         }
 
-        boolean creativeResearch = p.getGameMode() == GameMode.CREATIVE && Slimefun.getRegistry().isFreeCreativeResearchingEnabled();
-        return creativeResearch || p.getLevel() >= cost;
+        if (p.getGameMode() == GameMode.CREATIVE && Slimefun.getRegistry().isFreeCreativeResearchingEnabled()) {
+            return true;
+        }
+
+        if (Slimefun.getIntegrations().isEconomyResearchEnabled()) {
+            return Slimefun.getIntegrations().getVaultIntegration().hasBalance(p, cost);
+        }
+
+        return p.getLevel() >= cost;
     }
 
     /**

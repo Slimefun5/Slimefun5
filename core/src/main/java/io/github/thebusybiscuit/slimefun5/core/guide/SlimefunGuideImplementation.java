@@ -70,7 +70,14 @@ public interface SlimefunGuideImplementation {
         if (p.getGameMode() == GameMode.CREATIVE && Slimefun.getRegistry().isFreeCreativeResearchingEnabled()) {
             research.unlock(p, true, callback);
         } else {
-            p.setLevel(p.getLevel() - research.getCost());
+            if (Slimefun.getIntegrations().isEconomyResearchEnabled()) {
+                if (!Slimefun.getIntegrations().getVaultIntegration().withdraw(p, research.getCost())) {
+                    Slimefun.getLocalization().sendMessage(p, "messages.not-enough-money", true);
+                    return;
+                }
+            } else {
+                p.setLevel(p.getLevel() - research.getCost());
+            }
 
             boolean skipLearningAnimation = Slimefun.getRegistry().isLearningAnimationDisabled() || !SlimefunGuideSettings.hasLearningAnimationEnabled(p);
             research.unlock(p, skipLearningAnimation, callback);
