@@ -774,6 +774,7 @@ guide:
     - '&7⇨ &eלחץ כדי להגדיר'
   research:
     cost: '&7עלות: &b%levels% רמה/ות'
+    cost-money: '&7עלות: &b%price%'
     unlock: '&a> לחץ כדי לפתוח נעילה'
   search:
     inventory: '%item% מחפש עבור: '
@@ -1129,6 +1130,7 @@ messages:
   not-enough-xp: '&4אין לך מספיק נקודות ניסיון
 
     כדי לפתוח את זה '
+  not-enough-money: '&4אין לך מספיק כסף לפתוח את זה'
   not-online: '&4%player% &cלא מחובר!'
   not-researched: '&4אין לך מספיק ידע להבין זאת. &c אתה צריך לשחרר את &f"%item%&f"'
   only-players: '&4 פקודה זו מיועדת רק לשחקנים'

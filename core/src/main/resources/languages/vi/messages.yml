@@ -770,6 +770,7 @@ guide:
     - '&7⇨ &eNhấn để đặt'
   research:
     cost: '&7Chi phí: &b%levels% Cấp Độ'
+    cost-money: '&7Chi phí: &b%price%'
     unlock: '&a> Nhấn để mở khóa'
   search:
     inventory: 'Đang tìm: %item%'
@@ -1115,6 +1116,7 @@ messages:
   no-pvp: '&cBạn không thể đánh nhau ở đây!'
   no-tome-yourself: '&cBạn không thể sử dụng &4Bộ kiến thức &ccho chính bạn...'
   not-enough-xp: '&4Bạn không có đủ kinh nghiệm để mở khóa'
+  not-enough-money: '&4Bạn không có đủ tiền để mở khóa'
   not-online: '&4%player% &cđang không trực tuyến!'
   not-researched: '&4Bạn chưa có đủ kiến thức để hiểu điều này. &cBạn cần mở khóa &f"%item%&f"'
   only-players: '&4Lệnh này chỉ dành cho người chơi'

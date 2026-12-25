@@ -772,6 +772,7 @@ guide:
     - '&7⇨ &e点击设置'
   research:
     cost: '&7花费: &b%levels% 级'
+    cost-money: '&7花费: &b%price%'
     unlock: '&a> 点击解锁'
   search:
     inventory: '正在搜索: %item%'
@@ -1121,6 +1122,7 @@ messages:
   no-pvp: '&c你不能在这里攻击其他玩家!'
   no-tome-yourself: '&c你不能对你自己使用 &4学识巨著 &c...'
   not-enough-xp: '&4你没有足够的经验来解锁这个研究'
+  not-enough-money: '&4你没有足够的钱来解锁这个研究'
   not-online: '&4%player% &c不在线'
   not-researched: '&4你的知识还不足以理解这个物品. &c你需要先解锁 &f"%item%"&f'
   only-players: '&4这个指令只能在游戏内使用'

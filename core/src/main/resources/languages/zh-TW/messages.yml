@@ -770,6 +770,7 @@ guide:
     - '&7⇨ &e點擊設定'
   research:
     cost: '&7消耗：&b%levels% 級經驗'
+    cost-money: '&7消耗：&b%price%'
     unlock: '&a> 點擊解鎖'
   search:
     inventory: 正在搜尋：%item%
@@ -1119,6 +1120,7 @@ messages:
   no-pvp: '&c哈囉，你不能在這裡攻擊其他玩家！'
   no-tome-yourself: '&c你不能對自己使用 &4學識共享之書 &c……'
   not-enough-xp: '&4你沒有足夠的經驗來解鎖這個研究'
+  not-enough-money: '&4你沒有足夠的錢來解鎖這個研究'
   not-online: '&4%player% &c不在線'
   not-researched: '&4你的知識還不足以理解這個物品. &c你需要先解鎖 &f"%item%"&f'
   only-players: '&4該指令只能在遊戲內使用'

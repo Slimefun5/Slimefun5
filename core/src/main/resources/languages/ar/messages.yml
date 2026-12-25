@@ -770,6 +770,7 @@ guide:
     - '&7⇨ &eانقر للتعيين'
   research:
     cost: '&7التكلفة: &b%levels% مستوى (مستويات)'
+    cost-money: '&7التكلفة: &b%price%'
     unlock: '&a> انقر للفتح'
   search:
     inventory: 'البحث عن: %item%'
@@ -1119,6 +1120,7 @@ messages:
   no-pvp: '&cلا يمكنك المبارزة هنا!'
   no-tome-yourself: '&cلا يمكنك إستعمال &4القاموس &cعلى نفسك...'
   not-enough-xp: '&4ليس لديك خبرة لفتح هذا'
+  not-enough-money: '&4ليس لديك مال كافٍ لفتح هذا'
   not-online: '&4%player% &cغير متصل!'
   not-researched: '&4ليس لديك معرفة كافية لفهم هذا. &cستحتاج إلى فتح &f"%item%&f"'
   only-players: '&4هذا الأمر لللاعبين فقط'

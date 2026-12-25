@@ -770,6 +770,7 @@ guide:
     - '&7⇨ &eKlik for at angive'
   research:
     cost: '&7Pris: &b%levels% niveau(er)'
+    cost-money: '&7Pris: &b%price%'
     unlock: '&a> Klik for at låse op'
   search:
     inventory: 'Søger efter: %item%'
@@ -1120,6 +1121,7 @@ messages:
   no-pvp: '&cDu kan ikke pvp''e herinde!'
   no-tome-yourself: '&cDu kan ikke bruge &4Vidensbogen &cpå dig selv...'
   not-enough-xp: '&4Du har ikke nok XP til at låse op for dette'
+  not-enough-money: '&4Du har ikke nok penge til at låse op for dette'
   not-online: '&4%player% &cer ikke online!'
   not-researched: '&4Du har ikke tilstrækkelig viden til at forstå dette. &cDu er nød til at låse op for &f"%item%&f"'
   only-players: '&4Denne kommando er kun for spillere'
