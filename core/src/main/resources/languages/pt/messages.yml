@@ -770,6 +770,7 @@ guide:
     - '&7⇨ &eClica para definir'
   research:
     cost: '&7Custo: &b%levels% Nível(eis)'
+    cost-money: '&7Custo: &b%price%'
     unlock: '&a> Clica para desbloquear'
   search:
     inventory: 'À procura de: %item%'
@@ -1119,6 +1120,7 @@ messages:
   no-pvp: '&cNão podes fazer pvp aqui!'
   no-tome-yourself: '&cNão podes usar o &4Tomo do Conhecimento &cem ti mesmo...'
   not-enough-xp: '&4Não tens XP suficiente para desbloquear isto'
+  not-enough-money: '&4Não tens dinheiro suficiente para desbloquear isto'
   not-online: '&4%player% &cnão está online!'
   not-researched: '&4Não tens conhecimento suficiente para entender isto. &cVais precisar de desbloquear &f"%item%&f"'
   only-players: '&4Este comando é apenas para Jogadores'

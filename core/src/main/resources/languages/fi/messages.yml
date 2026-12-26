@@ -32,6 +32,7 @@ guide:
   research:
     unlock: '&a> Klikkaa avataksesi'
     cost: '&7Hinta: &b%levels% tasoa'
+    cost-money: '&7Hinta: &b%price%'
   recipe:
     error: '&4Emme jostain syystä pysty näyttämään tätä reseptiä :/'
     needs-unlock: '&fTäytyy avata täällä: %group%'
@@ -806,6 +807,7 @@ messages:
   multiblock-assembled: '&a✔ Koottu: %machine%'
   not-researched: '&4Sinulla ei ole tarpeeksi tietoa ymmärtääksesi tätä. &cSinun täytyy avata &f"%item%&f"'
   not-enough-xp: '&4Sinulla ei ole tarpeeksi kokemuspisteitä avataksesi tämän'
+  not-enough-money: '&4Sinulla ei ole tarpeeksi rahaa avataksesi tämän'
   unlocked: '&bOlet avannut &7"%research%"'
   only-players: '&4Tämä komento on vain pelaajille'
   unknown-player: '&4Tuntematon pelaaja: &c%player%'

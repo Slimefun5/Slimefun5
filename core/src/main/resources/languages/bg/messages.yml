@@ -770,6 +770,7 @@ guide:
     - '&7⇨ &eНатиснете, за да зададете'
   research:
     cost: '&7Цена: &b%levels% Ниво(а)'
+    cost-money: '&7Цена: &b%price%'
     unlock: '&a> Натиснете, за да отключите'
   search:
     inventory: 'Търсене за: %item%'
@@ -1119,6 +1120,7 @@ messages:
   no-pvp: '&cНе може да се биете тук!'
   no-tome-yourself: '&cНе може да използвате &4Tome of Knowledge &cвърху себе си...'
   not-enough-xp: '&4Нямате достатъчно XP, за да отключите това'
+  not-enough-money: '&4Нямате достатъчно пари, за да отключите това'
   not-online: '&4%player% &cне е онлайн!'
   not-researched: '&4Нямате достатъчно познания, за да разберете това. &cЩе трябва да отключите &f"%item%&f"'
   only-players: '&4Тази команда е само за Играчи'

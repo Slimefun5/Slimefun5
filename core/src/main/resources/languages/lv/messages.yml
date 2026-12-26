@@ -770,6 +770,7 @@ guide:
     - '&7⇨ &eSpied, lai iestatītu'
   research:
     cost: '&7Cena: &b%levels% līmenis(-ņi)'
+    cost-money: '&7Cena: &b%price%'
     unlock: '&a> Spied, lai atslēgtu'
   search:
     inventory: 'Tiek meklēts: %item%'
@@ -1119,6 +1120,7 @@ messages:
   no-pvp: '&cŠeit nedrīkst cīnīties!'
   no-tome-yourself: '&cTu nevari lietot &4Zināšanu sējumu &cpats uz sevis...'
   not-enough-xp: '&4Tev nav pietiekami daudz XP, lai šo atklātu'
+  not-enough-money: '&4Tev nav pietiekami daudz naudas, lai šo atklātu'
   not-online: '&4%player%&c nav pieslēdzies!'
   not-researched: '&4Tev nepietiek zināšanu, lai to saprastu. &cTev būs jāatslēdz &f"%item%&f"'
   only-players: '&4Šī komanda ir pieejama tikai spēlētājiem'

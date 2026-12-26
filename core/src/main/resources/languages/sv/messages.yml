@@ -770,6 +770,7 @@ guide:
     - '&7⇨ &eKlicka för att ställa in'
   research:
     cost: '&7Kostnad: &b%levels% Nivå(er)'
+    cost-money: '&7Kostnad: &b%price%'
     unlock: '&a> Klicka för att låsa upp'
   search:
     inventory: 'Söker efter: %item%'
@@ -1119,6 +1120,7 @@ messages:
   no-pvp: '&cDu kan inte slåss här!'
   no-tome-yourself: '&cDu kan inte använda &4Tome of Knowledge &cpå dig själv'
   not-enough-xp: '&4Du har inte tillräckligt mycket XP för att låsa upp detta'
+  not-enough-money: '&4Du har inte tillräckligt mycket pengar för att låsa upp detta'
   not-online: '&4%player% &cär inte online!'
   not-researched: '&4Du har inte tillräckligt med kunskap för att förstå detta. &cDu behöver låsa upp &f"%item%&f"'
   only-players: '&4Detta kommando är endast för spelare'

@@ -770,6 +770,7 @@ guide:
     - '&7⇨ &eクリックして設定'
   research:
     cost: '&7コスト: &b%levels%レベル'
+    cost-money: '&7コスト: &b%price%'
     unlock: '&a> クリックして解放'
   search:
     inventory: '検索結果: %item%'
@@ -1119,6 +1120,7 @@ messages:
   no-pvp: '&cpvpが許可されているワールドでのみ利用できます'
   no-tome-yourself: '&c自身の&4Tome of Knowledge&cは使えません'
   not-enough-xp: '&4リサーチの遂行に必要な経験値が足りません'
+  not-enough-money: '&4これをアンロックするのに十分なお金がありません'
   not-online: '&4%player% &cはオンラインではありません！'
   not-researched: '&4あなたにはこれを理解する知識が足りません。&f"%item%&f" &cのロックを解除してください。'
   only-players: '&4プレイヤー専用コマンドです'

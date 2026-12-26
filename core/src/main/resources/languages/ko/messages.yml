@@ -822,6 +822,7 @@ guide:
     - '&7⇨ &e클릭하여 설정'
   research:
     cost: '&7비용: &b%levels% 레벨'
+    cost-money: '&7비용: &b%price%'
     unlock: '&a> 클릭하여 잠금 해제'
   search:
     inventory: '검색중: %item%'
@@ -1198,6 +1199,7 @@ messages:
   not-enough-xp: '&4XP가 부족하여 이 잠금을 해제할 수 없습니다.
 
     '
+  not-enough-money: '&4돈이 부족하여 이 잠금을 해제할 수 없습니다'
   not-online: '&4%player% &cis가 온라인 상태가 아닙니다!'
   not-researched: '&4이것을 이해할 만한 지식이 부족합니다. &c&f"%item%&f"을(를) 잠금 해제해야 합니다'
   only-players: '&4이 명령은 플레이어 전용입니다.'

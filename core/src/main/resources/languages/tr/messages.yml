@@ -770,6 +770,7 @@ guide:
     - '&7⇨ &eAyarlamak için tıklayın'
   research:
     cost: '&7Maliyet: &b%levels% Seviye'
+    cost-money: '&7Maliyet: &b%price%'
     unlock: '&a> Kilidini açmak için tıklayın'
   search:
     inventory: 'Eşya aranıyor: %item%'
@@ -1119,6 +1120,7 @@ messages:
   no-pvp: '&cBurada pvp yapamazsınız!'
   no-tome-yourself: '&4Tome of Knowledge &cı kendin için kullanamazsın...'
   not-enough-xp: '&4Bunun kilidini açmak için yeterli XP niz yok'
+  not-enough-money: '&4Bunun kilidini açmak için yeterli paranız yok'
   not-online: '&4%player% &coyunda değil!'
   not-researched: '&4Bunu anlamak için yeterli bilginiz yok. &cŞunun kilidini açmanız gerekiyor: &f"%item%&f"'
   only-players: '&4Bu komut yalnızca oyuncular için'

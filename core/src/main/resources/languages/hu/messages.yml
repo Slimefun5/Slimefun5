@@ -770,6 +770,7 @@ guide:
     - '&7⇨ &eKattints a beállításhoz'
   research:
     cost: '&7Ár: &b%levels% szint'
+    cost-money: '&7Ár: &b%price%'
     unlock: '&a> Kattints a feloldáshoz'
   search:
     inventory: 'Keresés erre: %item%'
@@ -1119,6 +1120,7 @@ messages:
   no-pvp: '&cA pvp itt nem engedélyezett!'
   no-tome-yourself: '&cNem használhatod a &4Tome of Knowledge&c-t magadon...'
   not-enough-xp: '&4Nincs elég XP-d ennek a feloldásához'
+  not-enough-money: '&4Nincs elég pénzed ennek a feloldásához'
   not-online: '&4%player% &cjelenleg nem elérhető!'
   not-researched: '&4Nincs elég tudásod, hogy megértsd ezt.&cFel kel még oldanod ezt a tárgyat: &f"%item%&f"'
   only-players: '&4Ezt a parancsot csak játékosok használhatják'

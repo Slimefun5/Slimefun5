@@ -69,6 +69,8 @@ public final class SlimefunRegistry {
     private boolean freeCreativeResearches;
     private boolean researchFireworks;
     private boolean disableLearningAnimation;
+    private boolean enableVaultEconomy;
+    private double economyPriceMultiplier;
     private boolean logDuplicateBlockEntries;
     private boolean talismanActionBarMessages;
 
@@ -118,6 +120,17 @@ public final class SlimefunRegistry {
         freeCreativeResearches = cfg.getBoolean("researches.free-in-creative-mode");
         researchFireworks = cfg.getBoolean("researches.enable-fireworks");
         disableLearningAnimation = cfg.getBoolean("researches.disable-learning-animation");
+        enableVaultEconomy = cfg.getBoolean("researches.enable-vault-economy");
+
+        double multiplier = cfg.contains("researches.economy-price-multiplier") ? cfg.getDouble("researches.economy-price-multiplier") : 1000.0;
+
+        if (!Double.isFinite(multiplier) || multiplier < 0) {
+            Slimefun.logger().warning("Invalid researches.economy-price-multiplier, falling back to 1000.0");
+            multiplier = 1000.0;
+        }
+
+        economyPriceMultiplier = multiplier;
+
         logDuplicateBlockEntries = cfg.getBoolean("options.log-duplicate-block-entries");
         talismanActionBarMessages = cfg.getBoolean("talismans.use-actionbar");
     }
@@ -229,6 +242,24 @@ public final class SlimefunRegistry {
      */
     public boolean isLearningAnimationDisabled() {
         return disableLearningAnimation;
+    }
+
+    /**
+     * Returns whether research can be paid for with a Vault-compatible economy.
+     *
+     * @return Whether Vault economy research is enabled
+     */
+    public boolean isVaultEconomyEnabled() {
+        return enableVaultEconomy;
+    }
+
+    /**
+     * Returns the multiplier applied to a research's XP level cost to get its price in server currency.
+     *
+     * @return The economy price multiplier
+     */
+    public double getEconomyPriceMultiplier() {
+        return economyPriceMultiplier;
     }
 
     /**

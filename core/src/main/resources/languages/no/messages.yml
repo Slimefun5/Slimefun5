@@ -770,6 +770,7 @@ guide:
     - '&7⇨ &eKlikk for å angi'
   research:
     cost: '&7Kostnad: &b%levels% nivå(er)'
+    cost-money: '&7Kostnad: &b%price%'
     unlock: '&a> Klikk for å låse opp'
   search:
     inventory: 'Søker etter: %item%'
@@ -1119,6 +1120,7 @@ messages:
   no-pvp: '&cDu kan ikke drive PvP her!'
   no-tome-yourself: '&cDu kan ikke bruke &4Kunnskapsdelingstomen &cpå deg selv...'
   not-enough-xp: '&4Du har ikke nok XP til å låse opp dette'
+  not-enough-money: '&4Du har ikke nok penger til å låse opp dette'
   not-online: '&4%player% &cer ikke pålogget!'
   not-researched: '&4Du har ikke nok kunnskap til å forstå dette. &cDu må låse opp &f"%item%&f"'
   only-players: '&4Denne kommandoen er kun for spillere'

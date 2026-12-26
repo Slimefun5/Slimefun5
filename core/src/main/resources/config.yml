@@ -193,6 +193,12 @@ researches:
   enable-fireworks: true
   # Skip the "learning" animation (particles/title) shown when unlocking a research. Values: true | false
   disable-learning-animation: false
+  # Pay for research with a Vault-compatible economy instead of XP levels. Requires Vault and a
+  # registered economy provider; if either is missing, XP levels are used. Values: true | false
+  enable-vault-economy: false
+  # Multiplier applied to a research's XP level cost to get its price in server currency.
+  # Values: any number >= 0 (e.g. 1000.0 turns a 5-level research into 5000).
+  economy-price-multiplier: 1000.0
 
 # Block-loading and machine-ticking timings. ("URID" is a legacy section name carried over from
 # upstream Slimefun and has no documented meaning - the keys below control tickers and load logging.)

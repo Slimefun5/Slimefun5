@@ -56,6 +56,7 @@ public class IntegrationsManager {
     private boolean isClearLagInstalled = false;
     private boolean isItemsAdderInstalled = false;
     private boolean isOrebfuscatorInstalled = false;
+    private VaultIntegration vaultIntegration;
 
     /**
      * This initializes the {@link IntegrationsManager}
@@ -115,6 +116,20 @@ public class IntegrationsManager {
 
         if (isPluginInstalled("Orebfuscator")) {
             isOrebfuscatorInstalled = register("Orebfuscator", () -> new OrebfuscatorIntegration(plugin).register());
+        }
+
+        // Vault economy (research costs): only usable when an economy provider is registered too.
+        if (isPluginInstalled("Vault")) {
+            try {
+                VaultIntegration integration = new VaultIntegration();
+                if (integration.isAvailable()) {
+                    vaultIntegration = integration;
+                } else {
+                    Slimefun.logger().warning("Vault is installed but no economy provider is registered; research costs will be paid in XP levels.");
+                }
+            } catch (Exception | LinkageError x) {
+                logError("Vault", x);
+            }
         }
 
         // Detection-only hooks (no listener to register): ItemsAdder is queried on demand below.
@@ -301,5 +316,24 @@ public class IntegrationsManager {
 
     public boolean isOrebfuscatorInstalled() {
         return isOrebfuscatorInstalled;
+    }
+
+    /**
+     * Returns whether research costs are currently paid in server currency.
+     * Requires both the config option and an available Vault economy provider.
+     *
+     * @return Whether research uses Vault economy
+     */
+    public boolean isEconomyResearchEnabled() {
+        return vaultIntegration != null && Slimefun.getRegistry().isVaultEconomyEnabled();
+    }
+
+    /**
+     * Returns the Vault economy integration, if one is available.
+     *
+     * @return The Vault integration, or null
+     */
+    public VaultIntegration getVaultIntegration() {
+        return vaultIntegration;
     }
 }
