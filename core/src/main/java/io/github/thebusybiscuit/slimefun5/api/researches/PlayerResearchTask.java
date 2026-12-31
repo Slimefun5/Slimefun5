@@ -1,5 +1,6 @@
 package io.github.thebusybiscuit.slimefun5.api.researches;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 import javax.annotation.Nonnull;
@@ -65,18 +66,23 @@ public class PlayerResearchTask implements Consumer<PlayerProfile> {
             return;
         }
 
-        ResearchUnlockEvent event = new ResearchUnlockEvent(p, research);
-        Bukkit.getPluginManager().callEvent(event);
+        if (!releaseUnless(p, () -> isAccepted(p))) {
+            return;
+        }
 
-        if (event.isCancelled()) {
-            release(p);
-        } else if (isInstant) {
+        if (isInstant) {
             Slimefun.runSync(() -> unlockInstantly(p, profile));
         } else if (Bukkit.isPrimaryThread()) {
             startLearning(p, profile);
         } else {
             Slimefun.runSync(() -> startLearning(p, profile));
         }
+    }
+
+    private boolean isAccepted(@Nonnull Player p) {
+        ResearchUnlockEvent event = new ResearchUnlockEvent(p, research);
+        Bukkit.getPluginManager().callEvent(event);
+        return !event.isCancelled();
     }
 
     /**
@@ -93,6 +99,20 @@ public class PlayerResearchTask implements Consumer<PlayerProfile> {
         }
     }
 
+    private boolean releaseUnless(@Nonnull Player p, @Nonnull BooleanSupplier step) {
+        boolean isSuccessful = false;
+
+        try {
+            isSuccessful = step.getAsBoolean();
+        } finally {
+            if (!isSuccessful) {
+                release(p);
+            }
+        }
+
+        return isSuccessful;
+    }
+
     private boolean needsReservation() {
         return isPaid || !isInstant;
     }
@@ -102,33 +122,21 @@ public class PlayerResearchTask implements Consumer<PlayerProfile> {
     }
 
     private void unlockInstantly(@Nonnull Player p, @Nonnull PlayerProfile profile) {
-        try {
-            if (pay(p, profile)) {
-                unlockResearch(p, profile);
-            }
-        } finally {
-            release(p);
+        if (releaseUnless(p, () -> pay(p, profile))) {
+            unlockResearch(p, profile);
         }
     }
 
     private void startLearning(@Nonnull Player p, @Nonnull PlayerProfile profile) {
-        if (!pay(p, profile)) {
-            release(p);
+        if (!releaseUnless(p, () -> pay(p, profile))) {
             return;
         }
 
-        Slimefun.runSync(() -> finishLearning(p, profile), (RESEARCH_PROGRESS.length + 1) * 20L);
+        Slimefun.getRegistry().getPendingResearches().put(profile, research);
+        Slimefun.runSync(() -> unlockResearch(p, profile), (RESEARCH_PROGRESS.length + 1) * 20L);
         Slimefun.getLocalization().sendMessage(p, "messages.research.start", true, msg -> msg.replace(PLACEHOLDER, research.getName(p)));
         sendProgress(p, 0, 5L);
         sendUpdateMessage(p);
-    }
-
-    private void finishLearning(@Nonnull Player p, @Nonnull PlayerProfile profile) {
-        try {
-            unlockResearch(p, profile);
-        } finally {
-            release(p);
-        }
     }
 
     private void sendUpdateMessage(@Nonnull Player p) {
@@ -146,6 +154,12 @@ public class PlayerResearchTask implements Consumer<PlayerProfile> {
 
     private void unlockResearch(@Nonnull Player p, @Nonnull PlayerProfile profile) {
         profile.setResearched(research, true);
+
+        if (!isInstant) {
+            Slimefun.getRegistry().getPendingResearches().remove(profile);
+        }
+
+        release(p);
         Slimefun.getLocalization().sendMessage(p, "messages.unlocked", true, msg -> msg.replace(PLACEHOLDER, research.getName(p)));
         onFinish(p);
 

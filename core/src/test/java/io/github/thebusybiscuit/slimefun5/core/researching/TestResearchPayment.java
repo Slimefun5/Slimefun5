@@ -2,7 +2,11 @@ package io.github.thebusybiscuit.slimefun5.core.researching;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Stream;
 
 import org.bukkit.Material;
 import org.bukkit.event.EventHandler;
@@ -15,7 +19,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
@@ -34,6 +40,8 @@ import io.github.thebusybiscuit.slimefun5.core.services.AutoSavingService;
 import io.github.thebusybiscuit.slimefun5.core.services.LocalizationService;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
 import io.github.thebusybiscuit.slimefun5.libraries.keys.NamespacedKey;
+import io.github.thebusybiscuit.slimefun5.storage.Storage;
+import io.github.thebusybiscuit.slimefun5.storage.data.PlayerData;
 import io.github.thebusybiscuit.slimefun5.test.TestUtilities;
 import io.github.thebusybiscuit.slimefun5.test.mocks.MockEconomy;
 import io.github.thebusybiscuit.slimefun5.utils.compatibility.SimulatedVersion;
@@ -75,8 +83,11 @@ class TestResearchPayment {
 
     @AfterEach
     void unload() throws Exception {
-        // Any other version would save the profiles to the disk.
-        SimulatedVersion.set(MinecraftVersion.UNIT_TEST);
+        if (plugin.isEnabled()) {
+            // Any other version would save the profiles to the disk.
+            SimulatedVersion.set(MinecraftVersion.UNIT_TEST);
+        }
+
         MockBukkit.unmock();
     }
 
@@ -120,10 +131,20 @@ class TestResearchPayment {
 
     private LocalizationService mockLocalization() throws ReflectiveOperationException {
         LocalizationService localization = Mockito.mock(LocalizationService.class);
-        Field field = Slimefun.class.getDeclaredField("local");
-        field.setAccessible(true);
-        field.set(plugin, localization);
+        setField("local", localization);
         return localization;
+    }
+
+    private void setField(String name, Object value) throws ReflectiveOperationException {
+        Field field = Slimefun.class.getDeclaredField(name);
+        field.setAccessible(true);
+        field.set(plugin, value);
+    }
+
+    private Research registerSecondResearch() {
+        Research second = new Research(new NamespacedKey(plugin, "second_research"), 9002, "Second Research", 1);
+        second.register();
+        return second;
     }
 
     private void click() {
@@ -225,12 +246,18 @@ class TestResearchPayment {
         assertUnlocksAfterwards(true);
     }
 
+    static Stream<Arguments> getFailures() {
+        Throwable exception = new IllegalStateException("The database is gone");
+        Throwable error = new NoClassDefFoundError("The economy was built for another version");
+        return Stream.of(Arguments.of(exception, true), Arguments.of(exception, false), Arguments.of(error, true), Arguments.of(error, false));
+    }
+
     @ParameterizedTest
     @DisplayName("Test an economy that throws gives no research")
-    @ValueSource(booleans = { true, false })
-    void testThrowingEconomy(boolean isAnimated) throws Exception {
+    @MethodSource("getFailures")
+    void testThrowingEconomy(Throwable failure, boolean isAnimated) throws Exception {
         start(true, isAnimated);
-        economy.fail(new IllegalStateException("The database is gone"));
+        economy.fail(failure);
 
         Assertions.assertDoesNotThrow(this::click);
         finish();
@@ -295,6 +322,210 @@ class TestResearchPayment {
 
         Assertions.assertTrue(PlayerProfile.find(player).isPresent(), "the profile was dropped while its research was pending");
         assertPaidOnce(isEconomyEnabled);
+    }
+
+    @ParameterizedTest
+    @DisplayName("Test a second research is refused while the first is pending")
+    @CsvSource({ "true,true", "true,false", "false,true", "false,false" })
+    void testSecondResearch(boolean isEconomyEnabled, boolean isAnimated) throws Exception {
+        start(isEconomyEnabled, isAnimated);
+        Research second = registerSecondResearch();
+
+        click();
+        second.purchase(player, true, null);
+        finish();
+
+        assertPaidOnce(isEconomyEnabled);
+        Assertions.assertFalse(profile.hasUnlocked(second));
+    }
+
+    @ParameterizedTest
+    @DisplayName("Test free unlocks do not wait for each other")
+    @ValueSource(booleans = { true, false })
+    void testFreeUnlocks(boolean isAnimated) throws Exception {
+        start(true, isAnimated);
+        Research second = registerSecondResearch();
+
+        second.unlock(player, true);
+        research.unlock(player, true);
+        Assertions.assertFalse(isPending(), "a free instant unlock blocks others");
+        finish();
+
+        Assertions.assertTrue(profile.hasUnlocked(research));
+        Assertions.assertTrue(profile.hasUnlocked(second));
+        Assertions.assertEquals(BALANCE, economy.getBalance());
+        Assertions.assertEquals(LEVEL, player.getLevel());
+    }
+
+    @ParameterizedTest
+    @DisplayName("Test a research given before the payment is not paid for")
+    @ValueSource(booleans = { true, false })
+    void testGivenBeforePayment(boolean isEconomyEnabled) throws Exception {
+        start(isEconomyEnabled, false);
+
+        click();
+        profile.setResearched(research, true);
+        finish();
+
+        Assertions.assertEquals(BALANCE, economy.getBalance());
+        Assertions.assertEquals(LEVEL, player.getLevel());
+        Assertions.assertFalse(isPending());
+    }
+
+    @ParameterizedTest
+    @DisplayName("Test whoever spent it all before the payment gets no research")
+    @ValueSource(booleans = { true, false })
+    void testSpentBeforePayment(boolean isEconomyEnabled) throws Exception {
+        start(isEconomyEnabled, false);
+
+        click();
+        economy.setBalance(PRICE - 1);
+        player.setLevel(COST - 1);
+        finish();
+
+        Assertions.assertFalse(profile.hasUnlocked(research));
+        Assertions.assertEquals(PRICE - 1, economy.getBalance());
+        Assertions.assertEquals(COST - 1, player.getLevel());
+        Assertions.assertFalse(isPending());
+    }
+
+    @ParameterizedTest
+    @DisplayName("Test the callback may start the next unlock")
+    @ValueSource(booleans = { true, false })
+    void testPurchaseInCallback(boolean isAnimated) throws Exception {
+        start(true, isAnimated);
+        Research second = registerSecondResearch();
+
+        research.purchase(player, !isAnimated, p -> second.purchase(p, true, null));
+        finish();
+
+        Assertions.assertTrue(profile.hasUnlocked(second));
+        Assertions.assertEquals(BALANCE - PRICE - 1000, economy.getBalance());
+        Assertions.assertFalse(isPending());
+    }
+
+    @ParameterizedTest
+    @DisplayName("Test a callback that throws leaves nothing pending")
+    @ValueSource(booleans = { true, false })
+    void testThrowingCallback(boolean isAnimated) throws Exception {
+        start(true, isAnimated);
+        research.purchase(player, !isAnimated, p -> {
+            throw new IllegalStateException("A broken callback");
+        });
+
+        Assertions.assertThrows(IllegalStateException.class, this::finish);
+
+        assertPaidOnce(true);
+    }
+
+    @ParameterizedTest
+    @DisplayName("Test an event that throws leaves nothing pending")
+    @ValueSource(booleans = { true, false })
+    void testThrowingEvent(boolean isAnimated) throws Exception {
+        start(true, isAnimated);
+        server.getPluginManager().registerEvents(new Listener() {
+
+            @EventHandler
+            public void onUnlock(ResearchUnlockEvent e) {
+                throw new IllegalStateException("A broken listener");
+            }
+        }, plugin);
+
+        Assertions.assertThrows(IllegalStateException.class, this::click);
+
+        assertUntouched();
+    }
+
+    @Test
+    @DisplayName("Test an unlock started off the main thread is paid on it")
+    void testAsyncPurchase() throws Exception {
+        start(true, true);
+        Thread thread = new Thread(() -> research.purchase(player, false, null));
+
+        thread.start();
+        thread.join();
+        Assertions.assertEquals(BALANCE, economy.getBalance(), "money was taken off the main thread");
+        finish();
+        finish();
+
+        assertPaidOnce(true);
+    }
+
+    @ParameterizedTest
+    @DisplayName("Test a stop during the animation gives what was paid for")
+    @ValueSource(booleans = { true, false })
+    void testStopDuringAnimation(boolean isEconomyEnabled) throws Exception {
+        start(isEconomyEnabled, true);
+        Set<Research> saved = new HashSet<>();
+        Storage storage = Mockito.mock(Storage.class);
+        Mockito.doAnswer(call -> saved.addAll(call.<PlayerData> getArgument(1).getResearches())).when(storage).savePlayerData(Mockito.eq(player.getUniqueId()), Mockito.any());
+        setField("playerStorage", storage);
+
+        click();
+        server.getPluginManager().disablePlugin(plugin);
+
+        Assertions.assertTrue(saved.contains(research), "the research was not saved");
+        Assertions.assertEquals(isEconomyEnabled ? BALANCE - PRICE : BALANCE, economy.getBalance());
+        Assertions.assertEquals(isEconomyEnabled ? LEVEL : LEVEL - COST, player.getLevel());
+    }
+
+    @Test
+    @DisplayName("Test the profile is kept when the animation ends while it is saved")
+    void testAnimationEndsDuringSave() throws Exception {
+        start(true, true);
+        boolean[] isEnding = { false };
+        Field field = Slimefun.getRegistry().getClass().getDeclaredField("researchingPlayers");
+        field.setAccessible(true);
+        field.set(Slimefun.getRegistry(), new HashSet<UUID>() {
+
+            @Override
+            public boolean contains(Object o) {
+                if (isEnding[0]) {
+                    isEnding[0] = false;
+                    finish();
+                }
+
+                return super.contains(o);
+            }
+        });
+
+        click();
+        player.disconnect();
+        profile.markForDeletion();
+        isEnding[0] = true;
+        saveAllPlayers();
+
+        Assertions.assertTrue(profile.hasUnlocked(research));
+        Assertions.assertTrue(PlayerProfile.find(player).isPresent(), "the profile was dropped unsaved");
+    }
+
+    @Test
+    @DisplayName("Test the economy which replaced another is charged")
+    void testReplacedEconomy() throws Exception {
+        start(true, false);
+        Slimefun.getIntegrations().getVaultIntegration();
+        MockEconomy replacement = new MockEconomy(BALANCE);
+        economy.unregister(plugin);
+        replacement.register(plugin);
+
+        click();
+        finish();
+
+        Assertions.assertTrue(profile.hasUnlocked(research));
+        Assertions.assertEquals(BALANCE, economy.getBalance());
+        Assertions.assertEquals(BALANCE - PRICE, replacement.getBalance());
+    }
+
+    @ParameterizedTest
+    @DisplayName("Test levels are only counted as spent when they are the price")
+    @ValueSource(booleans = { true, false })
+    void testStats(boolean isEconomyEnabled) throws Exception {
+        start(isEconomyEnabled, false);
+        LocalizationService localization = mockLocalization();
+
+        profile.sendStats(player);
+
+        Mockito.verify(localization, Mockito.times(isEconomyEnabled ? 0 : 1)).sendMessage(Mockito.eq(player), Mockito.eq("commands.stats.xp-spent"), Mockito.eq(false), Mockito.any());
     }
 
     @Test

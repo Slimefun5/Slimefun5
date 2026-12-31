@@ -66,8 +66,9 @@ public class AutoSavingService {
                 );
             }
 
-            // Safe to evict only once saved, or what a save left behind would be gone.
-            if (!profile.isDirty() && !profile.getPlayerData().isIncomplete() && profile.isMarkedForDeletion() && profile.getPlayer() == null && !isResearching(profile)) {
+            // Safe to evict only once saved, or what a save left behind would be gone. A research that ends
+            // makes the profile dirty before its mark is removed, so the mark is asked for first.
+            if (!isResearching(profile) && !profile.isDirty() && !profile.getPlayerData().isIncomplete() && profile.isMarkedForDeletion() && profile.getPlayer() == null) {
                 iterator.remove();
 
                 Debug.log(TestCase.PLAYER_PROFILE_DATA, "Removed data from memory for {}",

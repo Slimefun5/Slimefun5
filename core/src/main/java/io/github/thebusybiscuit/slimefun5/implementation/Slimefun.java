@@ -650,6 +650,9 @@ public class Slimefun extends JavaPlugin implements SlimefunAddon {
         // Kill our Profiler Threads
         profiler.kill();
 
+        // The tasks which would have given these are cancelled
+        registry.getPendingResearches().forEach((profile, research) -> profile.setResearched(research, true));
+
         // Save all Player Profiles that are still in memory
         PlayerProfile.iterator().forEachRemaining(PlayerProfile::saveChanges);
 

@@ -65,6 +65,7 @@ public final class SlimefunRegistry {
     private final List<Research> researches = new LinkedList<>();
     private final List<String> researchRanks = new ArrayList<>();
     private final Set<UUID> researchingPlayers = Collections.synchronizedSet(new HashSet<>());
+    private final Map<PlayerProfile, Research> pendingResearches = new ConcurrentHashMap<>();
 
     // TODO: Move this all into a proper "config cache" class
     private boolean automaticallyLoadItems;
@@ -217,6 +218,17 @@ public final class SlimefunRegistry {
     @Nonnull
     public Set<UUID> getCurrentlyResearchingPlayers() {
         return researchingPlayers;
+    }
+
+    /**
+     * This method returns every {@link Research} whose learning animation is running. Its price is already
+     * taken, but it is only given once the animation ends.
+     *
+     * @return A {@link Map} of the pending {@link Research} for each {@link PlayerProfile}
+     */
+    @Nonnull
+    public Map<PlayerProfile, Research> getPendingResearches() {
+        return pendingResearches;
     }
 
     @Nonnull
