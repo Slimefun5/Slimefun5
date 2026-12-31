@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import io.github.thebusybiscuit.slimefun5.api.player.PlayerProfile;
 import io.github.thebusybiscuit.slimefun5.api.researches.Research;
@@ -53,6 +55,28 @@ class TestProfileResearches {
         Assertions.assertTrue(profile.isDirty());
 
         Assertions.assertTrue(profile.hasUnlocked(research));
+    }
+
+    @ParameterizedTest
+    @DisplayName("Test a save while a Research is set leaves the profile unsaved")
+    @ValueSource(booleans = { true, false })
+    void testSaveWhileSettingResearch(boolean isUnlocked) throws InterruptedException {
+        PlayerProfile profile = TestUtilities.awaitProfile(server.addPlayer());
+        Research research = new Research(new NamespacedKey(plugin, "saved_while_set"), 270, "Test", 100) {
+
+            @Override
+            public int hashCode() {
+                // The Set of researches asks for this right before it changes.
+                profile.saveChanges();
+                return 270;
+            }
+        };
+
+        profile.setResearched(research, !isUnlocked);
+        profile.save();
+        profile.setResearched(research, isUnlocked);
+
+        Assertions.assertTrue(profile.isDirty());
     }
 
     @Test

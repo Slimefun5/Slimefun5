@@ -181,13 +181,14 @@ public class PlayerProfile {
      */
     public void setResearched(@Nonnull Research research, boolean unlock) {
         Validate.notNull(research, "Research must not be null!");
-        dirty = true;
 
         if (unlock) {
             data.addResearch(research);
         } else {
             data.removeResearch(research);
         }
+
+        markDirty();
     }
 
     /**

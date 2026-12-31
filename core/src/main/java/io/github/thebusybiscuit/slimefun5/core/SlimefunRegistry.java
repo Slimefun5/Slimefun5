@@ -221,8 +221,8 @@ public final class SlimefunRegistry {
     }
 
     /**
-     * This method returns every {@link Research} whose learning animation is running. Its price is already
-     * taken, but it is only given once the animation ends.
+     * This method returns every {@link Research} whose learning animation is running. If it has a price,
+     * that is already taken, but the {@link Research} is only given once the animation ends.
      *
      * @return A {@link Map} of the pending {@link Research} for each {@link PlayerProfile}
      */

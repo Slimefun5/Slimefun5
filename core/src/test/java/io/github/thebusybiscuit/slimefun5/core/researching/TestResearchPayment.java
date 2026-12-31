@@ -170,7 +170,7 @@ class TestResearchPayment {
     }
 
     private boolean isPending() {
-        return Slimefun.getRegistry().getCurrentlyResearchingPlayers().contains(player.getUniqueId());
+        return Slimefun.getRegistry().getCurrentlyResearchingPlayers().contains(player.getUniqueId()) || !Slimefun.getRegistry().getPendingResearches().isEmpty();
     }
 
     private void assertUnlocksAfterwards(boolean isEconomyEnabled) {
