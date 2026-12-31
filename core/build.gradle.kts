@@ -92,7 +92,9 @@ dependencies {
 
     compileOnly("com.google.code.findbugs:jsr305:3.0.2")
     // Vault economy API (Java 8 compatible, not bundled). Only loaded when Vault is installed.
-    compileOnly("com.github.MilkBowl:VaultAPI:1.7")
+    compileOnly("com.github.MilkBowl:VaultAPI:1.7") {
+        isTransitive = false
+    }
     // Compile against the oldest Bukkit API (1.8.8); newer APIs go through the stubs module + reflection.
     compileOnly("org.spigotmc:spigot-api:1.8.8-R0.1-SNAPSHOT")
     // Compile-only stubs of post-1.8 org.bukkit types; not shaded, real classes used at runtime.
