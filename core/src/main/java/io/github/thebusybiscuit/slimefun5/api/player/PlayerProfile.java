@@ -380,7 +380,10 @@ public class PlayerProfile {
             .replace("%percent%", String.valueOf(progress))
             .replace("%unlocked%", String.valueOf(unlockedResearches))
             .replace("%total%", String.valueOf(allResearches)));
-        Slimefun.getLocalization().sendMessage(sender, "commands.stats.xp-spent", false, msg -> msg.replace("%levels%", String.valueOf(levels)));
+
+        if (Slimefun.getIntegrations().getVaultIntegration() == null) {
+            Slimefun.getLocalization().sendMessage(sender, "commands.stats.xp-spent", false, msg -> msg.replace("%levels%", String.valueOf(levels)));
+        }
     }
 
     /**
