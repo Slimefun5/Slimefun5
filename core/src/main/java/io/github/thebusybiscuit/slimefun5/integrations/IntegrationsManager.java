@@ -64,7 +64,7 @@ public class IntegrationsManager {
     private boolean isItemsAdderInstalled = false;
     private boolean isOrebfuscatorInstalled = false;
     private boolean isVaultInstalled = false;
-    private VaultIntegration vaultIntegration;
+    private volatile VaultIntegration vaultIntegration;
 
     /**
      * This initializes the {@link IntegrationsManager}
@@ -338,7 +338,8 @@ public class IntegrationsManager {
             return null;
         }
 
-        vaultIntegration = VaultIntegration.find(vaultIntegration);
-        return vaultIntegration;
+        VaultIntegration current = VaultIntegration.find(vaultIntegration);
+        vaultIntegration = current;
+        return current;
     }
 }

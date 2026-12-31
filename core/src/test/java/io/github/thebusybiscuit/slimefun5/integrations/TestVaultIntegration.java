@@ -143,13 +143,22 @@ class TestVaultIntegration {
     }
 
     @Test
-    @DisplayName("Test the reason of a refused payment is logged")
+    @DisplayName("Test each reason of a refused payment is logged once")
     void testRefusalIsLogged() {
         VaultIntegration integration = startWithEconomy();
         economy.refuse("The bank is closed");
 
-        Assertions.assertFalse(integration.withdraw(server.addPlayer(), 5));
+        PlayerMock player = server.addPlayer();
+
+        for (int i = 0; i < 3; i++) {
+            Assertions.assertFalse(integration.withdraw(player, 5));
+        }
+
         Assertions.assertEquals(1, countWarnings("The bank is closed"));
+
+        economy.refuse("The account is frozen");
+        Assertions.assertFalse(integration.withdraw(player, 5));
+        Assertions.assertEquals(1, countWarnings("The account is frozen"));
     }
 
     private class WarningCapture extends Handler {

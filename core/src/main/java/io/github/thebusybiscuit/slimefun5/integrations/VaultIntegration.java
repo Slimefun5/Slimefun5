@@ -1,8 +1,8 @@
 package io.github.thebusybiscuit.slimefun5.integrations;
 
 import java.math.BigDecimal;
-import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 
 import javax.annotation.Nonnull;
@@ -24,7 +24,8 @@ import net.milkbowl.vault.economy.EconomyResponse;
 public class VaultIntegration {
 
     private final Economy economy;
-    private final Set<String> loggedFailures = new HashSet<>();
+    private final Set<String> loggedFailures = ConcurrentHashMap.newKeySet();
+    private final Set<String> loggedRefusals = ConcurrentHashMap.newKeySet();
 
     private VaultIntegration(@Nonnull Economy economy) {
         this.economy = economy;
@@ -112,7 +113,7 @@ public class VaultIntegration {
                 return true;
             }
 
-            Slimefun.logger().log(Level.WARNING, () -> "The economy refused to take " + toPlainNumber(price) + " from " + player.getName() + " for a research: " + response.errorMessage);
+            logRefusal(player, price, String.valueOf(response.errorMessage));
         } catch (Exception | LinkageError x) {
             logFailure("take money", x);
         }
@@ -146,6 +147,12 @@ public class VaultIntegration {
 
     private @Nonnull String toPlainNumber(double price) {
         return BigDecimal.valueOf(price).stripTrailingZeros().toPlainString();
+    }
+
+    private void logRefusal(@Nonnull OfflinePlayer player, double price, @Nonnull String reason) {
+        if (loggedRefusals.add(reason)) {
+            Slimefun.logger().log(Level.WARNING, () -> "The economy refused to take " + toPlainNumber(price) + " from " + player.getName() + " for a research: " + reason + ". Further refusals for this reason are not logged.");
+        }
     }
 
     private void logFailure(@Nonnull String action, @Nonnull Throwable failure) {

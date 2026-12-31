@@ -1,6 +1,6 @@
 package io.github.thebusybiscuit.slimefun5.test.mocks;
 
-import java.util.function.Supplier;
+import java.util.concurrent.Callable;
 
 import javax.annotation.Nonnull;
 
@@ -21,7 +21,7 @@ public class MockEconomy {
     private final Economy provider = Mockito.mock(Economy.class);
     private double balance;
     private String refusal;
-    private RuntimeException failure;
+    private Throwable failure;
 
     public MockEconomy(double balance) {
         this.balance = balance;
@@ -31,12 +31,12 @@ public class MockEconomy {
         Mockito.when(provider.withdrawPlayer(Mockito.any(OfflinePlayer.class), Mockito.anyDouble())).thenAnswer(call -> answer(() -> withdraw(call.getArgument(1))));
     }
 
-    private <T> T answer(Supplier<T> answer) {
+    private <T> T answer(Callable<T> answer) throws Throwable {
         if (failure != null) {
             throw failure;
         }
 
-        return answer.get();
+        return answer.call();
     }
 
     private EconomyResponse withdraw(double amount) {
@@ -52,13 +52,17 @@ public class MockEconomy {
         refusal = reason;
     }
 
-    public void fail(RuntimeException exception) {
-        failure = exception;
+    public void fail(Throwable reason) {
+        failure = reason;
     }
 
     public void recover() {
         refusal = null;
         failure = null;
+    }
+
+    public void setBalance(double balance) {
+        this.balance = balance;
     }
 
     public double getBalance() {
