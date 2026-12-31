@@ -329,6 +329,7 @@ tasks {
         include("**/TestChatUtils*")
         include("**/ItemIdentityForgeryTest*")
         include("**/TestItemStackWrapper*")
+        include("**/TestEconomyPriceMultiplier*")
     }
 
     processResources {

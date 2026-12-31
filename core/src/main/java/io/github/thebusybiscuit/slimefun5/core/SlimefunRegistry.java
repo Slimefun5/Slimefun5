@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Level;
 
 import javax.annotation.Nonnull;
 
@@ -51,6 +52,8 @@ import me.mrCookieSlime.Slimefun.api.inventory.UniversalBlockMenu;
  *
  */
 public final class SlimefunRegistry {
+
+    private static final double DEFAULT_ECONOMY_PRICE_MULTIPLIER = 1000.0;
 
     private final Map<String, SlimefunItem> slimefunIds = new HashMap<>();
     private final List<SlimefunItem> slimefunItems = new ArrayList<>();
@@ -121,18 +124,24 @@ public final class SlimefunRegistry {
         researchFireworks = cfg.getBoolean("researches.enable-fireworks");
         disableLearningAnimation = cfg.getBoolean("researches.disable-learning-animation");
         enableVaultEconomy = cfg.getBoolean("researches.enable-vault-economy");
-
-        double multiplier = cfg.contains("researches.economy-price-multiplier") ? cfg.getDouble("researches.economy-price-multiplier") : 1000.0;
-
-        if (!Double.isFinite(multiplier) || multiplier < 0) {
-            Slimefun.logger().warning("Invalid researches.economy-price-multiplier, falling back to 1000.0");
-            multiplier = 1000.0;
-        }
-
-        economyPriceMultiplier = multiplier;
-
+        economyPriceMultiplier = readEconomyPriceMultiplier(cfg);
         logDuplicateBlockEntries = cfg.getBoolean("options.log-duplicate-block-entries");
         talismanActionBarMessages = cfg.getBoolean("talismans.use-actionbar");
+    }
+
+    private double readEconomyPriceMultiplier(@Nonnull Config cfg) {
+        Object value = cfg.getValue("researches.economy-price-multiplier");
+
+        if (value instanceof Number) {
+            double multiplier = ((Number) value).doubleValue();
+
+            if (multiplier >= 0 && Double.isFinite(multiplier * Integer.MAX_VALUE)) {
+                return multiplier;
+            }
+        }
+
+        Slimefun.logger().log(Level.WARNING, () -> "researches.economy-price-multiplier is \"" + value + "\", which is no usable number. Using " + DEFAULT_ECONOMY_PRICE_MULTIPLIER + " instead.");
+        return DEFAULT_ECONOMY_PRICE_MULTIPLIER;
     }
 
     /**
