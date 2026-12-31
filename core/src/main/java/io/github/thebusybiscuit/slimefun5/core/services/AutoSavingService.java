@@ -67,7 +67,7 @@ public class AutoSavingService {
             }
 
             // Safe to evict only once saved, or what a save left behind would be gone.
-            if (!profile.isDirty() && !profile.getPlayerData().isIncomplete() && profile.isMarkedForDeletion() && profile.getPlayer() == null) {
+            if (!profile.isDirty() && !profile.getPlayerData().isIncomplete() && profile.isMarkedForDeletion() && profile.getPlayer() == null && !isResearching(profile)) {
                 iterator.remove();
 
                 Debug.log(TestCase.PLAYER_PROFILE_DATA, "Removed data from memory for {}",
@@ -79,6 +79,10 @@ public class AutoSavingService {
         if (players > 0) {
             Slimefun.logger().log(Level.INFO, "Auto-saved all player data for {0} player(s)!", players);
         }
+    }
+
+    private boolean isResearching(@Nonnull PlayerProfile profile) {
+        return Slimefun.getRegistry().getCurrentlyResearchingPlayers().contains(profile.getUUID());
     }
 
     /**

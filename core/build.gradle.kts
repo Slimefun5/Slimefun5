@@ -336,6 +336,7 @@ tasks {
         include("**/TestResearchUnlocking*")
         include("**/TestProfileResearches*")
         include("**/TestEconomyPriceMultiplier*")
+        include("**/TestResearchPayment*")
         include("**/TestVaultIntegration*")
     }
 

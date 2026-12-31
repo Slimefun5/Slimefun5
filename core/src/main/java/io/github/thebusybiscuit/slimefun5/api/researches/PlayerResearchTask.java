@@ -33,6 +33,7 @@ public class PlayerResearchTask implements Consumer<PlayerProfile> {
 
     private final Research research;
     private final boolean isInstant;
+    private final boolean isPaid;
     private final Consumer<Player> callback;
 
     /**
@@ -42,65 +43,105 @@ public class PlayerResearchTask implements Consumer<PlayerProfile> {
      *            The {@link Research} to unlock
      * @param isInstant
      *            Whether to unlock this {@link Research} instantaneously
+     * @param isPaid
+     *            Whether the {@link Player} pays for this {@link Research}
      * @param callback
      *            The callback to run when the task has completed
      */
-    PlayerResearchTask(@Nonnull Research research, boolean isInstant, @Nullable Consumer<Player> callback) {
+    PlayerResearchTask(@Nonnull Research research, boolean isInstant, boolean isPaid, @Nullable Consumer<Player> callback) {
         Validate.notNull(research, "The Research must not be null");
 
         this.research = research;
         this.isInstant = isInstant;
+        this.isPaid = isPaid;
         this.callback = callback;
     }
 
     @Override
     public void accept(PlayerProfile profile) {
-        if (!profile.hasUnlocked(research)) {
-            Player p = profile.getPlayer();
+        Player p = profile.getPlayer();
 
-            if (p == null) {
-                return;
+        if (p == null || profile.hasUnlocked(research) || !reserve(p)) {
+            return;
+        }
+
+        ResearchUnlockEvent event = new ResearchUnlockEvent(p, research);
+        Bukkit.getPluginManager().callEvent(event);
+
+        if (event.isCancelled()) {
+            release(p);
+        } else if (isInstant) {
+            Slimefun.runSync(() -> unlockInstantly(p, profile));
+        } else if (Bukkit.isPrimaryThread()) {
+            startLearning(p, profile);
+        } else {
+            Slimefun.runSync(() -> startLearning(p, profile));
+        }
+    }
+
+    /**
+     * Marks the {@link Player} as researching. An instant unlock that costs nothing needs no mark, as a command
+     * may give many researches at once.
+     */
+    private boolean reserve(@Nonnull Player p) {
+        return !needsReservation() || Slimefun.getRegistry().getCurrentlyResearchingPlayers().add(p.getUniqueId());
+    }
+
+    private void release(@Nonnull Player p) {
+        if (needsReservation()) {
+            Slimefun.getRegistry().getCurrentlyResearchingPlayers().remove(p.getUniqueId());
+        }
+    }
+
+    private boolean needsReservation() {
+        return isPaid || !isInstant;
+    }
+
+    private boolean pay(@Nonnull Player p, @Nonnull PlayerProfile profile) {
+        return !isPaid || p.isOnline() && !profile.hasUnlocked(research) && ResearchPayment.charge(p, research);
+    }
+
+    private void unlockInstantly(@Nonnull Player p, @Nonnull PlayerProfile profile) {
+        try {
+            if (pay(p, profile)) {
+                unlockResearch(p, profile);
             }
+        } finally {
+            release(p);
+        }
+    }
 
-            if (!isInstant) {
-                Slimefun.runSync(() -> {
-                    SoundEffect.PLAYER_RESEARCHING_SOUND.playFor(p);
-                    Slimefun.getLocalization().sendMessage(p, "messages.research.progress", true, msg -> msg.replace(PLACEHOLDER, research.getName(p)).replace("%progress%", "0%"));
-                }, 5L);
-            }
+    private void startLearning(@Nonnull Player p, @Nonnull PlayerProfile profile) {
+        if (!pay(p, profile)) {
+            release(p);
+            return;
+        }
 
-            ResearchUnlockEvent event = new ResearchUnlockEvent(p, research);
-            Bukkit.getPluginManager().callEvent(event);
+        Slimefun.runSync(() -> finishLearning(p, profile), (RESEARCH_PROGRESS.length + 1) * 20L);
+        Slimefun.getLocalization().sendMessage(p, "messages.research.start", true, msg -> msg.replace(PLACEHOLDER, research.getName(p)));
+        sendProgress(p, 0, 5L);
+        sendUpdateMessage(p);
+    }
 
-            if (!event.isCancelled()) {
-                if (isInstant) {
-                    Slimefun.runSync(() -> unlockResearch(p, profile));
-                } else if (Slimefun.getRegistry().getCurrentlyResearchingPlayers().add(p.getUniqueId())) {
-                    Slimefun.getLocalization().sendMessage(p, "messages.research.start", true, msg -> msg.replace(PLACEHOLDER, research.getName(p)));
-                    sendUpdateMessage(p);
-
-                    Slimefun.runSync(() -> {
-                        unlockResearch(p, profile);
-                        Slimefun.getRegistry().getCurrentlyResearchingPlayers().remove(p.getUniqueId());
-                    }, (RESEARCH_PROGRESS.length + 1) * 20L);
-                }
-            }
+    private void finishLearning(@Nonnull Player p, @Nonnull PlayerProfile profile) {
+        try {
+            unlockResearch(p, profile);
+        } finally {
+            release(p);
         }
     }
 
     private void sendUpdateMessage(@Nonnull Player p) {
-        for (int i = 1; i < RESEARCH_PROGRESS.length + 1; i++) {
-            int index = i;
-
-            Slimefun.runSync(() -> {
-                SoundEffect.PLAYER_RESEARCHING_SOUND.playFor(p);
-
-                Slimefun.getLocalization().sendMessage(p, "messages.research.progress", true, msg -> {
-                    String progress = RESEARCH_PROGRESS[index - 1] + "%";
-                    return msg.replace(PLACEHOLDER, research.getName(p)).replace("%progress%", progress);
-                });
-            }, i * 20L);
+        for (int i = 0; i < RESEARCH_PROGRESS.length; i++) {
+            sendProgress(p, RESEARCH_PROGRESS[i], (i + 1) * 20L);
         }
+    }
+
+    private void sendProgress(@Nonnull Player p, int percentage, long delay) {
+        Slimefun.runSync(() -> {
+            SoundEffect.PLAYER_RESEARCHING_SOUND.playFor(p);
+            Slimefun.getLocalization().sendMessage(p, "messages.research.progress", true, msg -> msg.replace(PLACEHOLDER, research.getName(p)).replace("%progress%", percentage + "%"));
+        }, delay);
     }
 
     private void unlockResearch(@Nonnull Player p, @Nonnull PlayerProfile profile) {

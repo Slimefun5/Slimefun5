@@ -28,7 +28,6 @@ import io.github.thebusybiscuit.slimefun5.api.player.PlayerProfile;
 import io.github.thebusybiscuit.slimefun5.core.guide.SlimefunGuideImplementation;
 import io.github.thebusybiscuit.slimefun5.core.services.localization.Language;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
-import io.github.thebusybiscuit.slimefun5.integrations.VaultIntegration;
 import io.github.thebusybiscuit.slimefun5.implementation.setup.ResearchSetup;
 
 /**
@@ -245,10 +244,8 @@ public class Research implements Keyed {
                 if (!event.isCancelled()) {
                     if (this.canUnlock(player)) {
                         guide.unlockItem(player, sfItem, pl -> guide.openItemGroup(profile, itemGroup, page));
-                    } else if (Slimefun.getIntegrations().getVaultIntegration() != null) {
-                        Slimefun.getLocalization().sendMessage(player, "messages.not-enough-money", true);
                     } else {
-                        Slimefun.getLocalization().sendMessage(player, "messages.not-enough-xp", true);
+                        ResearchPayment.sendCannotAfford(player);
                     }
                 }
             }
@@ -272,8 +269,7 @@ public class Research implements Keyed {
             return true;
         }
 
-        VaultIntegration vault = Slimefun.getIntegrations().getVaultIntegration();
-        return vault != null ? vault.hasBalance(p, cost) : p.getLevel() >= cost;
+        return ResearchPayment.canAfford(p, this);
     }
 
     /**
@@ -299,7 +295,23 @@ public class Research implements Keyed {
      *            A callback which will be run when the {@link Research} animation completed
      */
     public void unlock(@Nonnull Player p, boolean isInstant, @Nullable Consumer<Player> callback) {
-        PlayerProfile.get(p, new PlayerResearchTask(this, isInstant, callback));
+        PlayerProfile.get(p, new PlayerResearchTask(this, isInstant, false, callback));
+    }
+
+    /**
+     * Unlocks this {@link Research} for its price, in XP levels or in money. The price is taken once the
+     * {@link ResearchUnlockEvent} was accepted, and nothing happens while the {@link Player} is already
+     * unlocking a {@link Research}.
+     *
+     * @param p
+     *            The {@link Player} who pays for this {@link Research}
+     * @param isInstant
+     *            Whether to unlock this {@link Research} instantly
+     * @param callback
+     *            A callback which will be run when the {@link Research} was unlocked
+     */
+    public void purchase(@Nonnull Player p, boolean isInstant, @Nullable Consumer<Player> callback) {
+        PlayerProfile.get(p, new PlayerResearchTask(this, isInstant, true, callback));
     }
 
     /**
