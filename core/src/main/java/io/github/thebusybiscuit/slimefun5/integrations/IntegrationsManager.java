@@ -3,6 +3,7 @@ package io.github.thebusybiscuit.slimefun5.integrations;
 import java.util.logging.Level;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import org.bukkit.Bukkit;
@@ -35,6 +36,12 @@ import io.github.thebusybiscuit.slimefun5.utils.compatibility.ReflectionCompat;
 public class IntegrationsManager {
 
     /**
+     * How long an economy may take to register before its absence is logged. Some only do so once their
+     * accounts are loaded.
+     */
+    private static final long ECONOMY_REGISTRATION_TICKS = 30 * 20L;
+
+    /**
      * This is our instance of {@link Slimefun}.
      */
     protected final Slimefun plugin;
@@ -56,6 +63,7 @@ public class IntegrationsManager {
     private boolean isClearLagInstalled = false;
     private boolean isItemsAdderInstalled = false;
     private boolean isOrebfuscatorInstalled = false;
+    private boolean isVaultInstalled = false;
     private VaultIntegration vaultIntegration;
 
     /**
@@ -104,8 +112,8 @@ public class IntegrationsManager {
         }
 
         // Java-8 universal port: these soft-dependency hooks are re-added via reflection so they stay
-        // optional and JVM-version-agnostic. Each hook references no third-party type in its bytecode
-        // and is only registered when its plugin is actually present.
+        // optional and JVM-version-agnostic. Each hook is only registered when its plugin is actually
+        // present. Vault needs no reflection: its API is Java 8, and only VaultIntegration refers to it.
         if (isPluginInstalled("ClearLag")) {
             isClearLagInstalled = register("ClearLag", () -> new ClearLagIntegration(plugin).register());
         }
@@ -118,18 +126,12 @@ public class IntegrationsManager {
             isOrebfuscatorInstalled = register("Orebfuscator", () -> new OrebfuscatorIntegration(plugin).register());
         }
 
-        // Vault economy (research costs): only usable when an economy provider is registered too.
         if (isPluginInstalled("Vault")) {
-            try {
-                VaultIntegration integration = new VaultIntegration();
-                if (integration.isAvailable()) {
-                    vaultIntegration = integration;
-                } else {
-                    Slimefun.logger().warning("Vault is installed but no economy provider is registered; research costs will be paid in XP levels.");
-                }
-            } catch (Exception | LinkageError x) {
-                logError("Vault", x);
-            }
+            isVaultInstalled = register("Vault", () -> vaultIntegration = VaultIntegration.find(null));
+        }
+
+        if (Slimefun.getRegistry().isVaultEconomyEnabled()) {
+            plugin.getServer().getScheduler().runTaskLater(plugin, this::warnAboutMissingEconomy, ECONOMY_REGISTRATION_TICKS);
         }
 
         // Detection-only hooks (no listener to register): ItemsAdder is queried on demand below.
@@ -140,6 +142,13 @@ public class IntegrationsManager {
         // without the Java-17 API on the compile classpath). They remain detected but inactive.
         isWorldEditInstalled = isPluginInstalled("WorldEdit");
         isPlaceholderAPIInstalled = isPluginInstalled("PlaceholderAPI");
+    }
+
+    private void warnAboutMissingEconomy() {
+        if (getVaultIntegration() == null) {
+            String reason = isVaultInstalled ? "no economy is registered with Vault" : "Vault is not installed";
+            Slimefun.logger().log(Level.WARNING, () -> "researches.enable-vault-economy is on, but " + reason + ". Researches cost XP levels until an economy is there.");
+        }
     }
 
     /**
@@ -319,21 +328,17 @@ public class IntegrationsManager {
     }
 
     /**
-     * Returns whether research costs are currently paid in server currency.
-     * Requires both the config option and an available Vault economy provider.
+     * Returns the {@link VaultIntegration} researches are paid through. The economy is looked up on every
+     * call, as it may be registered or removed at any time.
      *
-     * @return Whether research uses Vault economy
+     * @return The {@link VaultIntegration}, or null if researches cost XP levels
      */
-    public boolean isEconomyResearchEnabled() {
-        return vaultIntegration != null && Slimefun.getRegistry().isVaultEconomyEnabled();
-    }
+    public @Nullable VaultIntegration getVaultIntegration() {
+        if (!isVaultInstalled || !Slimefun.getRegistry().isVaultEconomyEnabled()) {
+            return null;
+        }
 
-    /**
-     * Returns the Vault economy integration, if one is available.
-     *
-     * @return The Vault integration, or null
-     */
-    public VaultIntegration getVaultIntegration() {
+        vaultIntegration = VaultIntegration.find(vaultIntegration);
         return vaultIntegration;
     }
 }

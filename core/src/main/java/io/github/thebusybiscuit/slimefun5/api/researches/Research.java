@@ -28,6 +28,7 @@ import io.github.thebusybiscuit.slimefun5.api.player.PlayerProfile;
 import io.github.thebusybiscuit.slimefun5.core.guide.SlimefunGuideImplementation;
 import io.github.thebusybiscuit.slimefun5.core.services.localization.Language;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
+import io.github.thebusybiscuit.slimefun5.integrations.VaultIntegration;
 import io.github.thebusybiscuit.slimefun5.implementation.setup.ResearchSetup;
 
 /**
@@ -244,7 +245,7 @@ public class Research implements Keyed {
                 if (!event.isCancelled()) {
                     if (this.canUnlock(player)) {
                         guide.unlockItem(player, sfItem, pl -> guide.openItemGroup(profile, itemGroup, page));
-                    } else if (Slimefun.getIntegrations().isEconomyResearchEnabled()) {
+                    } else if (Slimefun.getIntegrations().getVaultIntegration() != null) {
                         Slimefun.getLocalization().sendMessage(player, "messages.not-enough-money", true);
                     } else {
                         Slimefun.getLocalization().sendMessage(player, "messages.not-enough-xp", true);
@@ -271,11 +272,8 @@ public class Research implements Keyed {
             return true;
         }
 
-        if (Slimefun.getIntegrations().isEconomyResearchEnabled()) {
-            return Slimefun.getIntegrations().getVaultIntegration().hasBalance(p, cost);
-        }
-
-        return p.getLevel() >= cost;
+        VaultIntegration vault = Slimefun.getIntegrations().getVaultIntegration();
+        return vault != null ? vault.hasBalance(p, cost) : p.getLevel() >= cost;
     }
 
     /**

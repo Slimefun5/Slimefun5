@@ -104,6 +104,9 @@ dependencies {
     // The packet-translation service cannot even be loaded without Netty, and the checks' tests build one.
     testRuntimeOnly("io.netty:netty-all:4.0.23.Final")
 
+    testImplementation("com.github.MilkBowl:VaultAPI:1.7") {
+        isTransitive = false
+    }
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
@@ -329,7 +332,11 @@ tasks {
         include("**/TestChatUtils*")
         include("**/ItemIdentityForgeryTest*")
         include("**/TestItemStackWrapper*")
+        include("**/TestResearches*")
+        include("**/TestResearchUnlocking*")
+        include("**/TestProfileResearches*")
         include("**/TestEconomyPriceMultiplier*")
+        include("**/TestVaultIntegration*")
     }
 
     processResources {

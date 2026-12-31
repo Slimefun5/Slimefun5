@@ -15,6 +15,7 @@ import io.github.thebusybiscuit.slimefun5.api.player.PlayerProfile;
 import io.github.thebusybiscuit.slimefun5.api.researches.Research;
 import io.github.thebusybiscuit.slimefun5.core.guide.options.SlimefunGuideSettings;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
+import io.github.thebusybiscuit.slimefun5.integrations.VaultIntegration;
 import io.github.thebusybiscuit.slimefun5.implementation.guide.SurvivalSlimefunGuide;
 
 /**
@@ -70,8 +71,10 @@ public interface SlimefunGuideImplementation {
         if (p.getGameMode() == GameMode.CREATIVE && Slimefun.getRegistry().isFreeCreativeResearchingEnabled()) {
             research.unlock(p, true, callback);
         } else {
-            if (Slimefun.getIntegrations().isEconomyResearchEnabled()) {
-                if (!Slimefun.getIntegrations().getVaultIntegration().withdraw(p, research.getCost())) {
+            VaultIntegration vault = Slimefun.getIntegrations().getVaultIntegration();
+
+            if (vault != null) {
+                if (!vault.withdraw(p, research.getCost())) {
                     Slimefun.getLocalization().sendMessage(p, "messages.not-enough-money", true);
                     return;
                 }

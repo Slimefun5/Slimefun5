@@ -69,6 +69,7 @@ import io.github.thebusybiscuit.slimefun5.core.multiblocks.MultiBlockMachine;
 import io.github.thebusybiscuit.slimefun5.core.services.localization.ItemTranslationService;
 import io.github.thebusybiscuit.slimefun5.core.services.sounds.SoundEffect;
 import io.github.thebusybiscuit.slimefun5.implementation.Slimefun;
+import io.github.thebusybiscuit.slimefun5.integrations.VaultIntegration;
 import io.github.thebusybiscuit.slimefun5.core.guide.variants.VariantDisplayMarker;
 import io.github.thebusybiscuit.slimefun5.core.guide.variants.VariantGroup;
 import io.github.thebusybiscuit.slimefun5.implementation.tasks.AsyncRecipeChoiceTask;
@@ -996,6 +997,17 @@ public class SurvivalSlimefunGuide implements SlimefunGuideImplementation {
         }
     }
 
+    @ParametersAreNonnullByDefault
+    private String getCostLine(Player p, Research research) {
+        VaultIntegration vault = Slimefun.getIntegrations().getVaultIntegration();
+
+        if (vault != null) {
+            return Slimefun.getLocalization().getMessage(p, "guide.research.cost-money").replace("%price%", vault.formatResearchPrice(research.getCost()));
+        }
+
+        return Slimefun.getLocalization().getMessage(p, "guide.research.cost").replace("%levels%", String.valueOf(research.getCost()));
+    }
+
     private void displaySlimefunItem(ChestMenu menu, ItemGroup itemGroup, Player p, PlayerProfile profile, SlimefunItem sfitem, int page, int index) {
         Research research = sfitem.getResearch();
 
@@ -1004,16 +1016,7 @@ public class SurvivalSlimefunGuide implements SlimefunGuideImplementation {
             menu.addItem(index, CustomItemStack.create(ChestMenuUtils.getNoPermissionItem(), Slimefun.getItemTranslationService().getName(p, sfitem), message.toArray(new String[0])));
             menu.addMenuClickHandler(index, ChestMenuUtils.getEmptyClickHandler());
         } else if (isSurvivalMode() && research != null && !profile.hasUnlocked(research)) {
-            String costLine;
-
-            if (Slimefun.getIntegrations().isEconomyResearchEnabled()) {
-                String price = Slimefun.getIntegrations().getVaultIntegration().formatResearchPrice(research.getCost());
-                costLine = Slimefun.getLocalization().getMessage(p, "guide.research.cost-money").replace("%price%", price);
-            } else {
-                costLine = Slimefun.getLocalization().getMessage(p, "guide.research.cost").replace("%levels%", String.valueOf(research.getCost()));
-            }
-
-            menu.addItem(index, CustomItemStack.create(ChestMenuUtils.getNotResearchedItem(), ChatColor.WHITE + ChatColor.stripColor(Slimefun.getItemTranslationService().getName(p, sfitem)), "&4&l" + Slimefun.getLocalization().getMessage(p, "guide.locked"), "", Slimefun.getLocalization().getMessage(p, "guide.research.unlock"), "", costLine));
+            menu.addItem(index, CustomItemStack.create(ChestMenuUtils.getNotResearchedItem(), ChatColor.WHITE + ChatColor.stripColor(Slimefun.getItemTranslationService().getName(p, sfitem)), "&4&l" + Slimefun.getLocalization().getMessage(p, "guide.locked"), "", Slimefun.getLocalization().getMessage(p, "guide.research.unlock"), "", getCostLine(p, research)));
             menu.addMenuClickHandler(index, (pl, slot, item, action) -> {
                 research.unlockFromGuide(this, p, profile, sfitem, itemGroup, page);
                 return false;

@@ -1,6 +1,12 @@
 package io.github.thebusybiscuit.slimefun5.integrations;
 
+import java.math.BigDecimal;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.logging.Level;
+
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -18,19 +24,29 @@ import net.milkbowl.vault.economy.EconomyResponse;
 public class VaultIntegration {
 
     private final Economy economy;
+    private final Set<String> loggedFailures = new HashSet<>();
 
-    public VaultIntegration() {
-        RegisteredServiceProvider<Economy> registration = Bukkit.getServer().getServicesManager().getRegistration(Economy.class);
-        economy = registration != null ? registration.getProvider() : null;
+    private VaultIntegration(@Nonnull Economy economy) {
+        this.economy = economy;
     }
 
     /**
-     * Returns whether a Vault economy provider is registered.
+     * Returns the integration for the economy that is registered right now.
      *
-     * @return Whether the economy integration can be used
+     * @param known
+     *            The integration returned before, which is kept while its economy is still the registered one
+     *
+     * @return The integration, or null if no economy is registered
      */
-    public boolean isAvailable() {
-        return economy != null;
+    static @Nullable VaultIntegration find(@Nullable VaultIntegration known) {
+        RegisteredServiceProvider<Economy> registration = Bukkit.getServicesManager().getRegistration(Economy.class);
+
+        if (registration == null) {
+            return null;
+        }
+
+        Economy registered = registration.getProvider();
+        return known != null && known.economy == registered ? known : new VaultIntegration(registered);
     }
 
     /**
@@ -46,19 +62,8 @@ public class VaultIntegration {
     }
 
     /**
-     * Returns the player's current balance.
-     *
-     * @param player
-     *            The {@link OfflinePlayer}
-     *
-     * @return The player's balance
-     */
-    public double getBalance(@Nonnull OfflinePlayer player) {
-        return economy.getBalance(player);
-    }
-
-    /**
      * Returns whether the player has enough money to pay for a research.
+     * An economy that fails to answer counts as not enough.
      *
      * @param player
      *            The {@link OfflinePlayer}
@@ -68,15 +73,23 @@ public class VaultIntegration {
      * @return Whether the player can afford the research
      */
     public boolean hasBalance(@Nonnull OfflinePlayer player, int xpCost) {
-        if (economy == null) {
-            return false;
+        double price = getResearchPrice(xpCost);
+
+        if (price == 0) {
+            return true;
         }
 
-        return getBalance(player) >= getResearchPrice(xpCost);
+        try {
+            return economy.getBalance(player) >= price;
+        } catch (Exception | LinkageError x) {
+            logFailure("read a balance", x);
+            return false;
+        }
     }
 
     /**
      * Withdraws the research price from the player.
+     * An economy that fails to answer counts as a refused payment.
      *
      * @param player
      *            The {@link OfflinePlayer}
@@ -86,12 +99,25 @@ public class VaultIntegration {
      * @return Whether the transaction succeeded
      */
     public boolean withdraw(@Nonnull OfflinePlayer player, int xpCost) {
-        if (economy == null) {
-            return false;
+        double price = getResearchPrice(xpCost);
+
+        if (price == 0) {
+            return true;
         }
 
-        EconomyResponse response = economy.withdrawPlayer(player, getResearchPrice(xpCost));
-        return response != null && response.transactionSuccess();
+        try {
+            EconomyResponse response = economy.withdrawPlayer(player, price);
+
+            if (response.transactionSuccess()) {
+                return true;
+            }
+
+            Slimefun.logger().log(Level.WARNING, () -> "The economy refused to take " + toPlainNumber(price) + " from " + player.getName() + " for a research: " + response.errorMessage);
+        } catch (Exception | LinkageError x) {
+            logFailure("take money", x);
+        }
+
+        return false;
     }
 
     /**
@@ -100,10 +126,31 @@ public class VaultIntegration {
      * @param xpCost
      *            The research's XP level cost
      *
-     * @return The formatted price
+     * @return The price as the economy writes it, or the plain number if it fails to
      */
-    @Nonnull
-    public String formatResearchPrice(int xpCost) {
-        return economy != null ? economy.format(getResearchPrice(xpCost)) : String.valueOf(getResearchPrice(xpCost));
+    public @Nonnull String formatResearchPrice(int xpCost) {
+        double price = getResearchPrice(xpCost);
+
+        try {
+            String formatted = economy.format(price);
+
+            if (formatted != null) {
+                return formatted;
+            }
+        } catch (Exception | LinkageError x) {
+            logFailure("format a price", x);
+        }
+
+        return toPlainNumber(price);
+    }
+
+    private @Nonnull String toPlainNumber(double price) {
+        return BigDecimal.valueOf(price).stripTrailingZeros().toPlainString();
+    }
+
+    private void logFailure(@Nonnull String action, @Nonnull Throwable failure) {
+        if (loggedFailures.add(action)) {
+            Slimefun.logger().log(Level.SEVERE, failure, () -> "The economy \"" + economy.getClass().getName() + "\" failed to " + action + " for a research. Further failures of this kind are not logged.");
+        }
     }
 }
