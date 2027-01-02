@@ -13,13 +13,13 @@
 
     Usage:
       ./run-headless.ps1 -McVersion 1.8.8 -AllAddons
-      ./run-headless.ps1 -McVersion 26.1.2 -Addons "Slimefun5/InfinityExpansion@development"
+      ./run-headless.ps1 -McVersion 26.1.2 -Addons "infinityexpansion@development"
       ./run-headless.ps1 -McVersion 26.1.2 -AllAddons -DumpItems -ReadyTimeoutSec 1500
       ./run-headless.ps1 -McVersion 1.20.6            # core only
 #>
 param(
     [string]$McVersion = "26.1.2",
-    [string]$Addons = "",                 # "Owner/Repo@branch,..." (empty = core only, unless -AllAddons)
+    [string]$Addons = "",                 # "id@branch,..." or "Owner/Repo@branch,..." (empty = core only, unless -AllAddons)
     [switch]$AllAddons,                   # build all known addons @ development
     [switch]$LocalAddons,                 # build the addons-src working copies as-is (skip git reset)
     [switch]$DumpItems,                   # write the translation baselines into plugins/Slimefun on boot
@@ -34,16 +34,16 @@ Set-Location $projectRoot
 
 if ($AllAddons -and -not $Addons) {
     $branch = "development"
-    $repos = @(
-        "Slimefun5/InfinityLib", "Slimefun5/InfinityExpansion", "Slimefun5/Networks", "Slimefun5/ExoticGarden",
-        "Slimefun5/DynaTech", "Slimefun5/Galactifun", "Slimefun5/SlimeTinker", "Slimefun5/FluffyMachines",
-        "Slimefun5/LiteXpansion", "Slimefun5/SensibleToolbox", "Slimefun5/ChestTerminal", "Slimefun5/ExtraGear",
-        "Slimefun5/LuckyBlocks", "Slimefun5/MissileWarfare", "Slimefun5/SlimefunAdvancements", "Slimefun5/SoulJars",
-        "Slimefun5/SMG", "Slimefun5/SimpleUtils", "Slimefun5/FoxyMachines", "Slimefun5/GeneticChickengineering",
-        "Slimefun5/Supreme", "Slimefun5/FastMachines", "Slimefun5/ExtraTools",
-        "Slimefun5/SlimeHUD", "Slimefun5/AdvancementAPI", "Slimefun5/Cultivation"
+    $ids = @(
+        "infinitylib", "infinityexpansion", "networks", "exoticgarden",
+        "dynatech", "galactifun", "slimetinker", "fluffymachines",
+        "litexpansion", "sensibletoolbox", "chestterminal", "extragear",
+        "luckyblocks", "missilewarfare", "slimefunadvancements", "souljars",
+        "smg", "simpleutils", "foxymachines", "geneticchickengineering",
+        "supreme", "fastmachines", "extratools",
+        "slimehud", "advancementapi", "cultivation"
     )
-    $Addons = ($repos | ForEach-Object { "$_@$branch" }) -join ','
+    $Addons = ($ids | ForEach-Object { "$_@$branch" }) -join ','
 }
 
 if (-not $LogFile) { $LogFile = Join-Path $projectRoot "build/headless-$McVersion.log" }

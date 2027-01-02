@@ -240,11 +240,12 @@ public final class PostSetup {
         sender.sendMessage(ChatColor.GREEN + "Consider helping us maintain this project by contributing on GitHub!");
 
         if (Slimefun.getUpdater().getBranch().isOfficial()) {
+            String repository = "https://github.com/" + Slimefun.getGitHubService().getRepository();
             sender.sendMessage("");
-            sender.sendMessage(ChatColor.GREEN + " - Source Code:  https://github.com/Slimefun5/Slimefun5");
-            sender.sendMessage(ChatColor.GREEN + " - Wiki:         https://github.com/Slimefun5/Slimefun5/wiki");
-            sender.sendMessage(ChatColor.GREEN + " - Addons:       https://github.com/Slimefun5/Slimefun5/wiki/Addons");
-            sender.sendMessage(ChatColor.GREEN + " - Bug Reports:  https://github.com/Slimefun5/Slimefun5/issues");
+            sender.sendMessage(ChatColor.GREEN + " - Source Code:  " + repository);
+            sender.sendMessage(ChatColor.GREEN + " - Wiki:         " + repository + "/wiki");
+            sender.sendMessage(ChatColor.GREEN + " - Addons:       " + repository + "/wiki/Addons");
+            sender.sendMessage(ChatColor.GREEN + " - Bug Reports:  " + repository + "/issues");
             sender.sendMessage(ChatColor.GREEN + " - Discord:      https://discord.gg/CbBYZBEWdR");
         } else {
             sender.sendMessage(ChatColor.GREEN + " - UNOFFICIALLY MODIFIED BUILD - NO OFFICIAL SUPPORT GIVEN");

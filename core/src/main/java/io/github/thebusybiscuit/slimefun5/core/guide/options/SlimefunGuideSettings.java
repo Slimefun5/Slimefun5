@@ -182,7 +182,7 @@ public final class SlimefunGuideSettings {
                     CustomItemStack.create(Material.BOOKSHELF, "&3" + locale.getMessage(p, "guide.title.addons"), lore.toArray(new String[0])),
                     (pl, slot, item, action) -> {
                         pl.closeInventory();
-                        ChatUtils.sendURL(pl, "https://github.com/Slimefun5/Slimefun5/wiki/Addons");
+                        ChatUtils.sendURL(pl, "https://github.com/" + Slimefun.getGitHubService().getRepository() + "/wiki/Addons");
                         return false;
                     }));
             }

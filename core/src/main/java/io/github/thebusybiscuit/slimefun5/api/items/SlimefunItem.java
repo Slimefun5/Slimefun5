@@ -971,7 +971,7 @@ public class SlimefunItem implements Placeable {
     @Deprecated
     public final void addOfficialWikipage(@Nonnull String page) {
         Validate.notNull(page, "Wiki page cannot be null.");
-        wikiURL = Optional.of("https://github.com/Slimefun5/Slimefun5/wiki/" + page);
+        wikiURL = Optional.of("https://github.com/" + Slimefun.getGitHubService().getRepository() + "/wiki/" + page);
     }
 
     /**

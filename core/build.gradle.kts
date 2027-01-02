@@ -531,12 +531,12 @@ val cloneAndBuildAddons by tasks.registering {
         val pluginsDir = project.layout.projectDirectory.dir("run/$mcVer/plugins").asFile
         pluginsDir.mkdirs()
 
-        // -Paddons accepts a mix of explicit Owner/Repo[@branch] tokens, bare manifest ids (e.g. "networks"),
+        // -Paddons accepts a mix of explicit Owner/Repo[@branch] tokens, manifest ids (e.g. "networks[@branch]"),
         // and the literal "all". Bare ids/"all" are resolved against the manifest and the whole set is
         // topo-sorted by manifest dependencies (libraries before the addons that depend on them) so an
         // addon never builds ahead of a library it needs.
         val rawAddonTokens = addonsProp.split(",").map { it.trim() }.filter { it.isNotEmpty() }
-        val needsManifest = rawAddonTokens.any { !it.contains("/") }
+        val needsManifest = rawAddonTokens.any { !it.substringBefore("@").contains("/") }
         val addons: List<String> = if (!needsManifest) {
             rawAddonTokens
         } else {
@@ -551,10 +551,12 @@ val cloneAndBuildAddons by tasks.registering {
 
             val resolved = LinkedHashSet<String>()
             for (token in rawAddonTokens) {
+                val name = token.substringBefore("@")
+                val branch = token.removePrefix(name)
                 when {
-                    token.equals("all", ignoreCase = true) -> allIds.forEach { resolved.add(repoById.getValue(it)) }
-                    token.contains("/") -> resolved.add(token)
-                    repoById.containsKey(token.lowercase()) -> resolved.add(repoById.getValue(token.lowercase()))
+                    name.equals("all", ignoreCase = true) -> allIds.forEach { resolved.add(repoById.getValue(it) + branch) }
+                    name.contains("/") -> resolved.add(token)
+                    repoById.containsKey(name.lowercase()) -> resolved.add(repoById.getValue(name.lowercase()) + branch)
                     else -> throw GradleException("Unknown addon id: $token (not in the manifest)")
                 }
             }
@@ -575,7 +577,7 @@ val cloneAndBuildAddons by tasks.registering {
             resolved.forEach { visit(it.substringBefore("@")) }
 
             // Re-attach any @branch suffix an explicit token carried for its repo.
-            ordered.map { repo -> rawAddonTokens.firstOrNull { it.substringBefore("@") == repo && it.contains("@") } ?: repo }
+            ordered.map { repo -> resolved.firstOrNull { it.substringBefore("@") == repo && it.contains("@") } ?: repo }
         }
 
         // -PlocalAddons builds the existing addons-src working copy as-is: skips the git fetch/reset

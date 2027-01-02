@@ -617,7 +617,7 @@ public class Slimefun extends JavaPlugin implements SlimefunAddon {
 
     @Override
     public String getBugTrackerURL() {
-        return "https://github.com/Slimefun5/Slimefun5/issues";
+        return "https://github.com/" + gitHubService.getRepository() + "/issues";
     }
 
     /**

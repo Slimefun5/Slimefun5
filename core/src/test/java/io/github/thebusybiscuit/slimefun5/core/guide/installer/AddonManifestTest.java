@@ -29,9 +29,9 @@ class AddonManifestTest {
 
     @Test
     void parsesCoreLibraryAndAddon() {
-        String json = "{\"core\":{\"id\":\"slimefun\",\"repo\":\"Slimefun5/Slimefun5\",\"name\":\"Slimefun\",\"kind\":\"core\",\"dependencies\":[],\"pluginName\":\"Slimefun\"},"
-            + "\"libraries\":[{\"id\":\"infinitylib\",\"repo\":\"Slimefun5/InfinityLib\",\"name\":\"InfinityLib\",\"kind\":\"library\",\"dependencies\":[],\"pluginName\":null}],"
-            + "\"addons\":[{\"id\":\"networks\",\"repo\":\"Slimefun5/Networks\",\"name\":\"Networks\",\"kind\":\"addon\",\"dependencies\":[\"infinitylib\"],\"pluginName\":\"Networks\"}]}";
+        String json = "{\"core\":{\"id\":\"slimefun\",\"repo\":\"owner/Slimefun\",\"name\":\"Slimefun\",\"kind\":\"core\",\"dependencies\":[],\"pluginName\":\"Slimefun\"},"
+            + "\"libraries\":[{\"id\":\"infinitylib\",\"repo\":\"owner/InfinityLib\",\"name\":\"InfinityLib\",\"kind\":\"library\",\"dependencies\":[],\"pluginName\":null}],"
+            + "\"addons\":[{\"id\":\"networks\",\"repo\":\"owner/Networks\",\"name\":\"Networks\",\"kind\":\"addon\",\"dependencies\":[\"infinitylib\"],\"pluginName\":\"Networks\"}]}";
         List<AddonCatalog.Entry> entries = AddonManifest.parse(json);
         assertEquals("slimefun", entries.get(0).getId());
         assertTrue(entries.get(0).isCore());

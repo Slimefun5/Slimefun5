@@ -50,7 +50,7 @@ class TestSlimefunItem {
 
         Optional<String> wiki = item.getWikipage();
         Assertions.assertTrue(wiki.isPresent());
-        Assertions.assertEquals("https://github.com/Slimefun5/Slimefun5/wiki/Test", wiki.get());
+        Assertions.assertEquals("https://github.com/" + Slimefun.getGitHubService().getRepository() + "/wiki/Test", wiki.get());
     }
 
     @Test

@@ -475,7 +475,7 @@ public class PlayerProfile {
             // Make sure we call this after we put the PlayerProfile into the registry.
             // Otherwise, we end up with a race condition where the profile is not in the map just _yet_
             // but the loading flag is gone and we can end up loading it a second time (and thus can dupe items)
-            // Fixes https://github.com/Slimefun5/Slimefun5/issues/4130
+            // Fixes issue 4130
             loading.remove(uuid);
 
             callback.accept(event.getProfile());
@@ -523,7 +523,7 @@ public class PlayerProfile {
                 // Make sure we call this after we put the PlayerProfile into the registry.
                 // Otherwise, we end up with a race condition where the profile is not in the map just _yet_
                 // but the loading flag is gone and we can end up loading it a second time (and thus can dupe items)
-                // Fixes https://github.com/Slimefun5/Slimefun5/issues/4130
+                // Fixes issue 4130
                 loading.remove(uuid);
             });
 
