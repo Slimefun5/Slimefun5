@@ -76,6 +76,7 @@ import io.github.thebusybiscuit.slimefun5.core.services.PermissionsService;
 import io.github.thebusybiscuit.slimefun5.core.services.ThreadService;
 import io.github.thebusybiscuit.slimefun5.core.services.UpdaterService;
 import io.github.thebusybiscuit.slimefun5.core.services.github.GitHubService;
+import io.github.thebusybiscuit.slimefun5.core.services.github.ProjectRepository;
 import io.github.thebusybiscuit.slimefun5.core.services.holograms.HologramsService;
 import io.github.thebusybiscuit.slimefun5.core.services.profiler.SlimefunProfiler;
 import io.github.thebusybiscuit.slimefun5.core.services.sounds.SoundService;
@@ -204,7 +205,7 @@ public class Slimefun extends JavaPlugin implements SlimefunAddon {
     private final CustomItemDataService itemDataService = new CustomItemDataService(this, "slimefun_item");
     private final BlockDataService blockDataService = new BlockDataService(this, "slimefun_block");
     private final CustomTextureService textureService = new CustomTextureService(new Config(this, "item-models.yml"));
-    private final GitHubService gitHubService = new GitHubService("Slimefun5/Slimefun5");
+    private final GitHubService gitHubService = new GitHubService(ProjectRepository.read());
     private final UpdaterService updaterService = new UpdaterService(this, getDescription().getVersion(), getFile());
     private final MetricsService metricsService = new MetricsService(this);
     private final AutoSavingService autoSavingService = new AutoSavingService();

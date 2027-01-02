@@ -21,7 +21,7 @@ group = "com.github.slimefun"
 // The "-UNOFFICIAL" suffix is appended downstream (plugin.yml + jar name), so this is the bare number.
 // Uses providers.exec (not ProcessBuilder) so reading git at configuration time stays compatible
 // with Gradle's configuration cache.
-// Version + displayVersion come from the shared Slimefun5/gradle snippet (the git-tag resolver + build
+// Version + displayVersion come from the shared Gradle snippet (the git-tag resolver + build
 // suffix), reused by every addon so the logic lives in one place. Core's default fallback differs from
 // the addons' (5.0.0 vs 1.0.0) - set it before applying.
 extra["sfDefaultVersion"] = "5.0.0"
@@ -307,6 +307,7 @@ tasks {
         include("**/AddonMenuTest*")
         include("**/CategoryMenuDiagnosticTest*")
         include("**/AddonManifestTest*")
+        include("**/ProjectRepositoryTest*")
         include("**/WikiTopicsResourceTest*")
         include("**/WikiLinksUrlTest*")
         include("**/PacketTranslationChromeIdTest*")

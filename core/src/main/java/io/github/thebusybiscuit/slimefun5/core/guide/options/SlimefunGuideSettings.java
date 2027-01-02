@@ -145,7 +145,7 @@ public final class SlimefunGuideSettings {
                 CustomItemStack.create(XMaterial.COMPARATOR.parseMaterial(), "&e" + locale.getMessage(p, "guide.title.source"), lore.toArray(new String[0])),
                 (pl, slot, item, action) -> {
                     pl.closeInventory();
-                    ChatUtils.sendURL(pl, "https://github.com/Slimefun5/Slimefun5");
+                    ChatUtils.sendURL(pl, "https://github.com/" + github.getRepository());
                     return false;
                 }));
         }

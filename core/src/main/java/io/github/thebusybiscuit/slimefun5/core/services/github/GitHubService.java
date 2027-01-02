@@ -37,7 +37,7 @@ public class GitHubService {
      * so every fork contributor is shown. Maintainers should set this to the branch their fork work
      * lives on; it must be pushed to the fork repository for GitHub to return its commits.
      */
-    private static final String DEVELOPMENT_BRANCH = "experimental";
+    private static final String DEVELOPMENT_BRANCH = "development";
 
     private final String repository;
     private final Set<GitHubConnector> connectors;
@@ -215,7 +215,7 @@ public class GitHubService {
     }
 
     /**
-     * Returns the id of Slimefun's GitHub Repository. (e.g. "Slimefun5/Slimefun5").
+     * Returns the id of Slimefun's GitHub Repository, as owner and name.
      * 
      * @return The id of our GitHub Repository
      */

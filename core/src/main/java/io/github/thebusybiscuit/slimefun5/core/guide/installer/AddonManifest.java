@@ -15,7 +15,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 /**
- * Reads the addon manifest (a Gson snapshot of {@code Slimefun5/manifest}'s {@code addons.json})
+ * Reads the addon manifest (a snapshot of the {@code addons.json} the manifest repository publishes)
  * and maps it to {@link AddonCatalog.Entry} instances.
  */
 final class AddonManifest {
