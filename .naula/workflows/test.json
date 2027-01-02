@@ -1,0 +1,41 @@
+{
+  "jobs": {
+    "change": {
+      "on": {
+        "push": [
+          "any"
+        ],
+        "pull": true,
+        "manual": true
+      },
+      "does": "check"
+    },
+    "test": {
+      "on": {
+        "push": [
+          "any"
+        ],
+        "pull": true,
+        "manual": true
+      },
+      "needs": [
+        "change"
+      ],
+      "systems": [
+        "linux-x64"
+      ],
+      "minutes": 45,
+      "login": "read",
+      "tools": {
+        "jdk": "25.0.5.1+2"
+      },
+      "run": [
+        [
+          "sh",
+          "-c",
+          "GITHUB_TOKEN=\"$NAULA_CI_LOGIN\" exec sh gradlew build -x test --no-daemon --stacktrace"
+        ]
+      ]
+    }
+  }
+}

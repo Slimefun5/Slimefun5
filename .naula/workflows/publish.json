@@ -1,0 +1,16 @@
+{
+  "jobs": {
+    "readme": {
+      "on": {
+        "push": [
+          "default"
+        ],
+        "manual": true
+      },
+      "use": "readme",
+      "with": {
+        "repository": "Slimefun5/Slimefun5"
+      }
+    }
+  }
+}
